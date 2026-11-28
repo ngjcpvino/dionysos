@@ -103,6 +103,10 @@ module.exports = [
   ['plan : glisser d\'une étiquette à l\'autre', ["CONFIG.meubles['Réserve'] = { '1': ['1', '2', '3', '4', '5'] }", "burgerV2Click('emplacements')",
     "document.querySelector(\".emp-rangee[data-meuble='Réserve'][data-rangee='1']\").click()",
     "document.querySelectorAll(\".emp-rangee[data-meuble='Réserve'][data-rangee='1'] .cercle\")[2].click()", "glisserPhotoV2(1)", "glisserPhotoV2(-1)", "glisserPhotoV2(-1)", "fermerPhotoV2()"]],
+  // La fin du Tri (28 nov. 2026, l'utilisateur, sur aperçu : « 3 ») : la liste des bouteilles déplacées, par meuble, la place
+  // à droite ; toucher un vin ouvre sa fiche, le ✕ ramène à la liste
+  ['Tri : la liste de la fin', ["burgerV2Click('emplacements')", "choisirModeEmpV2('menage')"].concat(new Array(10).fill("document.getElementById('empV2-cartes').innerText.indexOf('Tournée terminée') === -1 && document.querySelector('#empV2-cartes .roundel') && document.querySelector('#empV2-cartes .roundel').click()")).concat([
+    "document.querySelector('#empV2-cartes .emp-bloc + .emp-bloc .carte').click()", "fermerFicheV2()"])],
   ['hors tri : arrivée et déplacer', ["traiterResultatScanV2('" + UN + "')", "menuV2Click('arrivee')", "arriveeARangerV2(true)", "burgerV2Click('aranger')", "fermerARangerV2()",
     "traiterResultatScanV2('" + CINQ + "')", "menuV2Click('deplacer')", "document.querySelector('#deplacerV2-bouteille-menu .item-liste').click()", "deplacerARangerV2(true)"]],
   ['importer des achats', ["burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_SAQ] }, "lireImportAchatsV2()", "importerAchatsV2()",

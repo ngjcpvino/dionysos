@@ -922,13 +922,38 @@ function confirmerEtapeMenageV2() {
 }
 
 // La fin du Tri, au modèle des autres écrans (3 nov. 2026, l'utilisateur : « pas joli ») : le bloc, son titre, la phrase ;
-// « Nouveau Tri » seulement après une vraie tournée (n bouteilles déplacées) — rien à déplacer : rien à refaire
+// après une vraie tournée (n bouteilles déplacées), la liste des bouteilles déplacées, puis « Nouveau Tri » — rien à
+// déplacer : rien à refaire
 function afficherFinMenageV2(n) {
   document.getElementById('empV2-compte').innerHTML = 'Tri Dionysos';
   var html = '<div class="emp-bloc"><div class="titre-2">' + (n ? 'Tournée terminée' : 'Rien à déplacer') + '</div>' +
     '<div class="texte-secondaire texte-gauche">' + (n ? (n > 1 ? n + ' bouteilles à leur place' : '1 bouteille à sa place') : 'Les emplacements sont maximisés') + '</div></div>';
-  if (n) html += '<div class="roundel mt-20" onclick="recommencerMenageV2()"><span class="roundel-anneau"></span><span class="roundel-barre">Nouveau Tri</span></div>';
+  if (n) html += listeFinMenageV2() + '<div class="roundel mt-20" onclick="recommencerMenageV2()"><span class="roundel-anneau"></span><span class="roundel-barre">Nouveau Tri</span></div>';
   document.getElementById('empV2-cartes').innerHTML = html;
+}
+
+// Les bouteilles déplacées par la tournée, là où elles sont vraiment (28 nov. 2026, l'utilisateur, sur aperçu : « 3 ») :
+// par meuble, dans l'ordre des places, le nom à gauche et la place à droite, sans photo ; dans « À ranger », rien à droite
+// (on y est). Une bouteille bue ou donnée entre-temps n'y est plus. Toucher un vin = sa fiche (retour à la liste).
+function listeFinMenageV2() {
+  var T = MENAGE_V2.tournee;
+  var deplacees = (T ? T.moves : []).map(function(m) {
+    var w = (ALL_DATA || []).filter(function(i) { return cleBouteilleV2(i) === m.cle && bouteilleEnCaveV2(i); })[0];
+    return w ? { m: m, w: w, ou: emplacementV2(w.Meuble, w.Rangee, w.Espace) } : null;
+  }).filter(Boolean).sort(function(a, b) {
+    return comparerEmplacementsV2(a.ou, b.ou) || a.ou.localeCompare(b.ou) || nomMenageV2(a.m).localeCompare(nomMenageV2(b.m));
+  });
+  var html = '', meuble = null;
+  deplacees.forEach(function(x) {
+    var place = x.w.Meuble && x.w.Rangee && x.w.Espace;
+    var titre = place ? String(x.w.Meuble) : x.ou;
+    if (titre !== meuble) { html += (meuble === null ? '' : '</div>') + '<div class="emp-bloc"><div class="titre-2">' + titre + '</div>'; meuble = titre; }
+    var cb = (x.m.w['Code-barres'] || '').toString().trim();
+    html += carteV2({ classes: x.m.coul, onclick: cb ? 'ouvrirFicheDepuisListeEmpV2(\'' + guillemetMenageV2(cb) + '\')' : '', photo: '', placePhoto: false,
+      titre: nomMenageV2(x.m), sous: null, droite: place ? '<span class="fs-12 color-white">' + emplacementV2(x.w.Meuble, x.w.Rangee, x.w.Espace, true) + '</span>' : '',
+      droiteClasses: 'carte-droite-empilee' });
+  });
+  return html + (meuble === null ? '' : '</div>');
 }
 
 function recommencerMenageV2Html() {
