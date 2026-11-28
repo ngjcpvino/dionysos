@@ -282,11 +282,12 @@ function parcoursMeubleEmpV2(meuble) {
 //    un cépage ou une appellation qu'il n'a pas qui attend ailleurs sans place libre de sa couleur ; l'écran dit pour qui
 //    on fait de la place ; on touche ceux qu'on sort, on confirme. Ceux qu'on garde restent dans leur espace. Sinon, pas
 //    de question. (Au Pigeonnier et à la Réserve, la règle reclasse d'elle-même.)
-// 2. LA RÈGLE (utilisateur, 25-27 oct. ; revue le 1er nov.), la même pour le cellier, le Pigeonnier et la Réserve, dans cet
-//    ordre : CHAQUE MEUBLE regarde SES cépages — d'abord les cépages qu'il n'a pas, puis les appellations qu'il n'a pas (une
-//    famille compte une fois : familleAppellationV2, « Rioja Alta » = « Rioja »), puis le reste — le plus ancien d'abord
-//    (dernière fois bu quand l'Historique le sait, sinon la date d'arrivée) ; ce qui ne rentre pas déborde au meuble
-//    suivant, jusqu'à « À ranger » (la « mini mini SAQ »).
+// 2. LA RÈGLE (utilisateur, 25-27 oct. ; 28 nov. 2026), la même pour le cellier, le Pigeonnier et la Réserve, dans cet
+//    ordre : CHAQUE MEUBLE POURSUIT CEUX DU DESSUS — d'abord les cépages qu'aucun d'eux n'a, puis les appellations
+//    qu'aucun d'eux n'a (une famille compte une fois : familleAppellationV2, « Rioja Alta » = « Rioja »), puis le reste —
+//    le plus ancien d'abord (dernière fois bu quand l'Historique le sait, sinon la date d'arrivée) —, puis, au Pigeonnier
+//    et à la Réserve, un vin déjà là ou plus haut (un double) ; ce qui ne rentre pas déborde au meuble suivant, jusqu'à
+//    « À ranger » (la « mini mini SAQ »).
 //    - cellier : blancs rangées 1-3, rouges 4-6, C-7-1 = une vraie place pour un rouge ; le reste de la rangée 7 est une
 //      tablette pour les formats embêtants : l'app n'y touche pas. Seules ses places libres se remplissent ;
 //    - Pigeonnier et Réserve : tout est reclassé ; à égalité, une bouteille déjà en place garde sa place ; aucune place
@@ -605,9 +606,15 @@ function simulerMenageV2(toutes, groupes) {
 
   // 2-3. Pigeonnier puis Réserve : tout est reclassé, zone par zone ; les déjà-là non retenus descendent
   function reclasser(meuble, ici, zones) {
-    var c = contenu([]);   // chaque meuble regarde SES cépages et appellations seulement (1er nov. ; avant : aussi ceux du dessus)
-    c.vin = {};            // et ses vins : le même vin en double passe après tout le reste (28 nov. 2026)
-    toutes.forEach(function(b) { var p = ou[b.cle]; if (fige(b) && p && p !== TRANSIT && lieu(p) === ici && !tabletteMenageV2(p)) ajouterContenu(c, b); });
+    // Il poursuit les meubles du dessus (28 nov. 2026, l'utilisateur : « Je veux qu'il poursuit le cellier ») : leurs cépages,
+    // leurs appellations et leurs vins comptent comme les siens — un vin déjà plus haut est un double (« le torres est un
+    // double »). Avant : chaque meuble ne regardait que les siens (le 1er nov., jamais décidé par l'utilisateur).
+    var dessus = ici === 'pigeonnier' ? ['cellier'] : ['cellier', 'pigeonnier'];
+    var c = { cep: {}, app: {}, vin: {} };
+    toutes.forEach(function(b) {
+      var p = ou[b.cle];
+      if (p && p !== TRANSIT && !tabletteMenageV2(p) && (dessus.indexOf(lieu(p)) !== -1 || (fige(b) && lieu(p) === ici))) ajouterContenu(c, b);
+    });
     zones.forEach(function(z) {
       var o = occ();
       var places = placesZone(meuble, z);
