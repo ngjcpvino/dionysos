@@ -781,7 +781,9 @@ var PHOTO_V2_LISTE = null;
 var PHOTO_V2_INDEX = -1;
 var PHOTO_V2_TX = 0, PHOTO_V2_TY = 0, PHOTO_V2_GLISSE = false;
 
-function ouvrirPhotoEmpV2(cb, liste, row) {
+// La bouteille touchée se retrouve par sa clé (ligne et numéro) : par la ligne seule, deux bouteilles du même vin se
+// confondaient et le glissement repartait de l'autre (28 nov. 2026, l'utilisateur)
+function ouvrirPhotoEmpV2(cb, liste, cleBouteille) {
   var cible = (cb || '').toString().trim();
   var w = (ALL_DATA || []).filter(function(i) { return memeCodeV2(i['Code-barres'], cible); })[0];
   if (!w) return;
@@ -790,7 +792,7 @@ function ouvrirPhotoEmpV2(cb, liste, row) {
   PHOTO_V2_LISTE = liste || null;
   PHOTO_V2_INDEX = -1;
   if (PHOTO_V2_LISTE) {
-    PHOTO_V2_LISTE.forEach(function(b, i){ if (String(b.row) === String(row)) PHOTO_V2_INDEX = i; });
+    PHOTO_V2_LISTE.forEach(function(b, i){ if (cleBouteilleV2(b) === String(cleBouteille)) PHOTO_V2_INDEX = i; });
   }
   var overlay = document.getElementById('photoV2Overlay');
   overlay.classList.add('photo-ronde');
@@ -849,7 +851,7 @@ function glisserPhotoV2(sens) {
   var i = PHOTO_V2_INDEX + sens;
   if (i < 0 || i >= PHOTO_V2_LISTE.length) return;
   var b = PHOTO_V2_LISTE[i];
-  ouvrirPhotoEmpV2((b['Code-barres'] || '').toString().trim(), PHOTO_V2_LISTE, b.row);
+  ouvrirPhotoEmpV2((b['Code-barres'] || '').toString().trim(), PHOTO_V2_LISTE, cleBouteilleV2(b));
 }
 
 function brancherGlissementPhotoV2() {

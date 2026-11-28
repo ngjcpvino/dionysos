@@ -138,6 +138,9 @@ function wineResultDepuisMemoireV2(code) {
   };
 }
 
+// Clé d'une bouteille : sa ligne et son numéro (deux bouteilles du même vin ont la même ligne)
+function cleBouteilleV2(item) { return item.row + '|' + item.bottle; }
+
 // Clé d'un vin : Code SAQ, sinon code-barres, sinon rien (bouteille non regroupée)
 function cleVinV2(item) {
   var saq = (item['Code SAQ'] || '').toString().trim();

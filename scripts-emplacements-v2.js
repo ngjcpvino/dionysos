@@ -191,7 +191,7 @@ function afficherEmpV2() {
         var photo = (w && w['Photo URL']) ? w['Photo URL'] : '';
         var cb = (w && w['Code-barres']) ? w['Code-barres'].toString().trim().replace(/\s+/g, '') : '';
         var coul = w ? couleurClasseV2(w.Couleur) : '';
-        ronds.push('<div class="emp-espace"><div class="cercle' + estompe + '" data-photo="' + photo + '" data-cb="' + cb + '" data-row="' + (w ? w.row : '') + '" data-couleur="' + coul + '"></div><span class="emp-espace-num">' + esp + '</span></div>');
+        ronds.push('<div class="emp-espace"><div class="cercle' + estompe + '" data-photo="' + photo + '" data-cb="' + cb + '" data-bouteille="' + (w ? cleBouteilleV2(w) : '') + '" data-couleur="' + coul + '"></div><span class="emp-espace-num">' + esp + '</span></div>');
       });
       // 7 espaces = quinconce réel : bas 1-3-5-7, haut 2-4-6
       var lignes;
@@ -217,7 +217,7 @@ function afficherEmpV2() {
       var cb = (w['Code-barres'] || '').toString().trim().replace(/\s+/g, '');
       var coul = couleurClasseV2(w.Couleur);
       var estompe = (filtreVin && !vinPasseFiltresEmpV2(w)) ? ' estompe' : '';
-      return '<div class="cercle' + estompe + '" data-photo="' + photo + '" data-cb="' + cb + '" data-row="' + w.row + '" data-couleur="' + coul + '"></div>';
+      return '<div class="cercle' + estompe + '" data-photo="' + photo + '" data-cb="' + cb + '" data-bouteille="' + cleBouteilleV2(w) + '" data-couleur="' + coul + '"></div>';
     }).join('');
     html += '<div class="emp-bloc"><div class="titre-2">À ranger</div>' +
             '<div class="emp-rangee a-ranger">' +
@@ -247,11 +247,11 @@ function brancherTirerRangeesEmpV2() {
           if (c.getAttribute('data-couleur')) c.classList.add(c.getAttribute('data-couleur'));   // contour à la couleur du vin
           var cb = c.getAttribute('data-cb');
           if (cb) {
-            var rowRond = c.getAttribute('data-row');
+            var bouteilleRond = c.getAttribute('data-bouteille');
             c.addEventListener('click', function(ev){
               ev.stopPropagation();
               var liste = el.classList.contains('a-ranger') ? bouteillesEnCaveV2('aranger') : parcoursMeubleEmpV2(el.getAttribute('data-meuble'));
-              ouvrirApresTap(function(){ ouvrirPhotoEmpV2(cb, liste, rowRond); });
+              ouvrirApresTap(function(){ ouvrirPhotoEmpV2(cb, liste, bouteilleRond); });
             });
           } else {
             c.addEventListener('click', function(ev){
@@ -403,7 +403,7 @@ function bouteillesMenageV2() {
     var codeSaq = (i['Code SAQ'] || '').toString().trim().replace(/^0+/, '');
     var codeCb = (i['Code-barres'] || '').toString().trim().replace(/^0+/, '');
     var b = {
-      w: i, cle: i.row + '|' + i.bottle, vin: cleVinV2(i), lieu: !place && memeTexteV2(i.Meuble || '', HORS_TRI_V2) ? 'horstri' : lieuMenageV2(place),
+      w: i, cle: cleBouteilleV2(i), vin: cleVinV2(i), lieu: !place && memeTexteV2(i.Meuble || '', HORS_TRI_V2) ? 'horstri' : lieuMenageV2(place),
       place: place, tablette: tabletteMenageV2(place),
       coul: couleurClasseV2(i.Couleur), cep: cleCepageV2(cepCommun), cepNom: cepNom, cepCommun: cepCommun,
       app: normaliserRechercheV2(familleAppellationV2(decodeHTML(i.Appellation || ''))), appNom: familleAppellationV2(decodeHTML(i.Appellation || '')),
@@ -490,13 +490,19 @@ function attenteCellierMenageV2(toutes) {
 }
 
 // La règle, en briques communes (le Tri, et le remplaçant proposé après « Boire » ou « Donner ») :
-// ce que contient un meuble (cépages avec leur compte, appellations, par couleur ; la tablette ne compte pas)
+// ce que contient un meuble (cépages avec leur compte, appellations, par couleur ; la tablette ne compte pas ; au Pigeonnier
+// et à la Réserve, aussi ses vins : c.vin)
 function ajouterContenuMenageV2(c, b) {
   if (b.cep) c.cep[b.coul + '|' + b.cep] = (c.cep[b.coul + '|' + b.cep] || 0) + 1;
   if (b.app) c.app[b.coul + '|' + b.app] = true;
+  if (c.vin) c.vin[b.vin] = true;
 }
-// 1 = un cépage que le meuble n'a pas, 2 = une appellation qu'il n'a pas, 3 = le reste
-function palierMenageV2(c, b) { return b.cep && !c.cep[b.coul + '|' + b.cep] ? 1 : b.app && !c.app[b.coul + '|' + b.app] ? 2 : 3; }
+// 1 = un cépage que le meuble n'a pas, 2 = une appellation qu'il n'a pas, 3 = le reste, 4 = un vin que le meuble a déjà
+// (Pigeonnier et Réserve : le même vin en double passe après tout le reste — 28 nov. 2026, l'utilisateur)
+function palierMenageV2(c, b) {
+  if (c.vin && c.vin[b.vin]) return 4;
+  return b.cep && !c.cep[b.coul + '|' + b.cep] ? 1 : b.app && !c.app[b.coul + '|' + b.app] ? 2 : 3;
+}
 var NOMS_LIEUX_MENAGE_V2 = { cellier: 'au cellier', pigeonnier: 'au Pigeonnier', reserve: 'à la Réserve' };
 function texteEntreMenageV2(n, b, ici) {
   return n === 1 ? 'nouveau cépage ' + NOMS_LIEUX_MENAGE_V2[ici] + ' : ' + libelleCepageMenageV2(b)
@@ -504,9 +510,18 @@ function texteEntreMenageV2(n, b, ici) {
 }
 // Le meilleur candidat pour une place de « ici » : le palier, puis le déjà-là (il garde sa place), puis le cépage le moins
 // présent, puis le plus ancien, puis le moins de marches. lieuDe(b) : où est la bouteille en ce moment.
+// Deux bouteilles du même vin ne s'échangent jamais (28 nov. 2026, l'utilisateur : une bouteille montait de la Réserve
+// pendant que l'autre, d'« À ranger », prenait sa place) : d'un même vin, une seule candidate à la fois — celle qui est
+// déjà ici, sinon celle qu'on a en main, sinon celle d'« À ranger », sinon celle d'un autre meuble.
 function meilleurMenageV2(cand, c, ici, lieuDe) {
   var marches = { pigeonnier: 0, reserve: 1, transit: 2, aranger: 3 };
-  return cand.map(function(b) { return { b: b, n: palierMenageV2(c, b) }; }).sort(function(x, y) {
+  var rangLieu = function(b) { var l = lieuDe(b); return l === ici ? 0 : l === 'transit' ? 1 : l === 'aranger' ? 2 : 3; };
+  var uneParVin = {};
+  cand.forEach(function(b) {
+    var x = uneParVin[b.vin];
+    if (!x || (rangLieu(b) - rangLieu(x) || rangRotationMenageV2(b) - rangRotationMenageV2(x)) < 0) uneParVin[b.vin] = b;
+  });
+  return cand.filter(function(b) { return uneParVin[b.vin] === b; }).map(function(b) { return { b: b, n: palierMenageV2(c, b) }; }).sort(function(x, y) {
     var lx = lieuDe(x.b), ly = lieuDe(y.b);
     return (x.n - y.n) || ((lx === ici ? 0 : 1) - (ly === ici ? 0 : 1)) ||
       ((c.cep[x.b.coul + '|' + x.b.cep] || 0) - (c.cep[y.b.coul + '|' + y.b.cep] || 0)) ||
@@ -521,14 +536,17 @@ function simulerMenageV2(toutes, groupes) {
   toutes.forEach(function(b) { ou[b.cle] = b.place; });
   var lieu = function(p) { return p === TRANSIT ? 'transit' : lieuMenageV2(p); };
   var noms = NOMS_LIEUX_MENAGE_V2;
-  // Les doublons d'abord : ceux que l'utilisateur sort partent (jamais vers leur meuble), ceux qu'il garde restent dans leur espace
-  var garde = {};
+  // Les doublons d'abord : ceux que l'utilisateur sort partent (jamais vers leur meuble, ni une autre bouteille du même vin :
+  // 28 nov. 2026, l'utilisateur — un doublon sorti du cellier y faisait remonter son jumeau du Pigeonnier), ceux
+  // qu'il garde restent dans leur espace
+  var garde = {}, vinCede = {};
   groupes.forEach(function(g) {
     var sortis = g.bouteilles.filter(function(b) { return M.cedes[b.cle]; }).slice(0, g.aCeder);
     g.bouteilles.forEach(function(b) {
       if (sortis.indexOf(b) === -1) { garde[b.cle] = true; return; }
       ou[b.cle] = TRANSIT;
       cede[b.cle] = b.lieu;
+      vinCede[b.lieu + '|' + b.vin] = true;
       sort[b.cle] = 'doublon de ' + (libelleCepageMenageV2(b) || g.titre);
     });
   });
@@ -575,7 +593,7 @@ function simulerMenageV2(toutes, groupes) {
     var o = occ();
     placesZone('Cellier', z).filter(function(p) { return !o[placeMenageV2(p)]; }).forEach(function(p) {
       var cand = toutes.filter(function(b) {
-        return b.coul === z.couleur && !fige(b) && !decide[b.cle] && cede[b.cle] !== 'cellier' && lieu(ou[b.cle]) !== 'cellier';
+        return b.coul === z.couleur && !fige(b) && !decide[b.cle] && !vinCede['cellier|' + b.vin] && lieu(ou[b.cle]) !== 'cellier';
       });
       var m = meilleur(cand, cCellier, 'cellier');
       if (!m) return;
@@ -588,13 +606,14 @@ function simulerMenageV2(toutes, groupes) {
   // 2-3. Pigeonnier puis Réserve : tout est reclassé, zone par zone ; les déjà-là non retenus descendent
   function reclasser(meuble, ici, zones) {
     var c = contenu([]);   // chaque meuble regarde SES cépages et appellations seulement (1er nov. ; avant : aussi ceux du dessus)
+    c.vin = {};            // et ses vins : le même vin en double passe après tout le reste (28 nov. 2026)
     toutes.forEach(function(b) { var p = ou[b.cle]; if (fige(b) && p && p !== TRANSIT && lieu(p) === ici && !tabletteMenageV2(p)) ajouterContenu(c, b); });
     zones.forEach(function(z) {
       var o = occ();
       var places = placesZone(meuble, z);
       var libres = places.filter(function(p) { var x = o[placeMenageV2(p)]; return !x || (!fige(x) && !decide[x.cle]); });
       var cand = toutes.filter(function(b) {
-        return (!z.couleur || b.coul === z.couleur) && !fige(b) && !decide[b.cle] && cede[b.cle] !== ici &&
+        return (!z.couleur || b.coul === z.couleur) && !fige(b) && !decide[b.cle] && !vinCede[ici + '|' + b.vin] &&
           [ici, 'reserve', 'aranger', 'transit'].indexOf(lieu(ou[b.cle])) !== -1;
       });
       var retenus = [];
@@ -907,7 +926,7 @@ function confirmerEtapeMenageV2() {
 function afficherFinMenageV2(n) {
   document.getElementById('empV2-compte').innerHTML = 'Tri Dionysos';
   var html = '<div class="emp-bloc"><div class="titre-2">' + (n ? 'Tournée terminée' : 'Rien à déplacer') + '</div>' +
-    '<div class="texte-secondaire texte-gauche">' + (n ? n + ' bouteille' + (n > 1 ? 's' : '') + ' à leur place' : 'Les emplacements sont maximisés') + '</div></div>';
+    '<div class="texte-secondaire texte-gauche">' + (n ? (n > 1 ? n + ' bouteilles à leur place' : '1 bouteille à sa place') : 'Les emplacements sont maximisés') + '</div></div>';
   if (n) html += '<div class="roundel mt-20" onclick="recommencerMenageV2()"><span class="roundel-anneau"></span><span class="roundel-barre">Nouveau Tri</span></div>';
   document.getElementById('empV2-cartes').innerHTML = html;
 }
