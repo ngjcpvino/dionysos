@@ -547,7 +547,8 @@ var PANNEAUX_V2 = {
     remiseAZero: function() { majToggleHautV2('caveV2-dispo', false); },
     filtres: [['couleur', 'Couleur'], ['cepage', 'Cépage'], ['pays', 'Pays'], ['appellation', 'Appellation'], ['accords', 'Accord'], ['pastille', 'Pastille de goût'], ['acidite', 'Acidité']],
     apres: '<div class="panneau-separateur"></div>' +
-           '<input type="text" id="caveV2-f-nom" class="champ-saisie" placeholder="Rechercher par nom" oninput="appliquerFiltresCaveV2()">'
+           '<input type="text" id="caveV2-f-nom" class="champ-saisie" placeholder="Rechercher par nom" oninput="appliquerFiltresCaveV2()">',
+    apresReinit: '<div class="roundel" onclick="partagerCaveV2()"><span class="roundel-anneau"></span><span class="roundel-barre">Partager la liste</span></div>'
   },
   histo: {
     prefixe: 'histoV2',

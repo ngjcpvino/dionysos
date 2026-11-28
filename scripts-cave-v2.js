@@ -69,9 +69,7 @@ function afficherCartesSansCepageV2() {
 
 // Le compte de la Cave (21 nov. 2026, l'utilisateur) : « Liste de 240 vins », « 115 vins en cave », « 134 bouteilles en stock »
 // — les trois suivent ce qui est affiché (filtres, « En cave »)
-function afficherCartesCaveV2(data) {
-  var groups = grouperVinsV2(data);
-  if (filtresCaveV2.dispo) groups = groups.filter(function(g){ return g.count > 0; });
+function afficherCartesCaveV2(groups) {
   var enCave = groups.filter(function(g) { return g.count > 0; }).length;
   var totalBtl = groups.reduce(function(t, g){ return t + (g.count || 0); }, 0);
   afficherCartesVinsV2('caveV2', groups, 'Aucun vin', function(g) { return tapFicheV2(g.cb, 'cave'); },
@@ -96,34 +94,73 @@ function remplirFiltresCaveV2() {
   Object.keys(listes).forEach(function(cle) { remplirMenuFiltreV2('caveV2', cle, listes[cle]); });
 }
 
-function appliquerFiltresCaveV2() {
-  var c = filtresCaveV2.couleur;
-  var cep = filtresCaveV2.cepage;
-  var p = filtresCaveV2.pays;
-  var app = filtresCaveV2.appellation;
-  var a = filtresCaveV2.accords;
-  var past = filtresCaveV2.pastille;
-  var acid = filtresCaveV2.acidite;
-  var dispo = filtresCaveV2.dispo;
-  var nom = normaliserRechercheV2(document.getElementById('caveV2-f-nom').value.trim());
-  var champsExclusCave = { row: 1, bottle: 1, Statut: 1, Meuble: 1, Rangee: 1, Espace: 1, 'Date d\'ajout': 1, 'Date sortie': 1, Source: 1, 'Photo URL': 1 };
+// Le texte de la recherche de la Cave, prêt à comparer
+function rechercheCaveV2() { return normaliserRechercheV2(document.getElementById('caveV2-f-nom').value.trim()); }
 
+// Les vins que la Cave affiche, groupés : ses filtres, sa recherche et « En cave » — les cartes, et ce que « Partager la
+// liste » envoie (28 nov. 2026)
+function groupesCaveV2() {
+  var f = filtresCaveV2;
+  var nom = rechercheCaveV2();
+  var champsExclusCave = { row: 1, bottle: 1, Statut: 1, Meuble: 1, Rangee: 1, Espace: 1, 'Date d\'ajout': 1, 'Date sortie': 1, Source: 1, 'Photo URL': 1 };
   var filtered = vinsCaveV2().filter(function(i) {
-    return passeFiltreV2(c, i.Couleur) &&
-      passeFiltreV2(cep, cepageDominant(i), memeCepageV2) &&
-      passeFiltreV2(p, i.Pays) &&
-      passeFiltreV2(app, i.Appellation) &&
-      passeFiltreV2(a, i.Accords || '', contientChaineV2) &&
-      passeFiltreV2(past, i['Pastille gout'], contientTexteV2) &&
-      passeFiltreV2(acid, i['Acidité'], contientTexteV2) &&
+    return passeFiltreV2(f.couleur, i.Couleur) &&
+      passeFiltreV2(f.cepage, cepageDominant(i), memeCepageV2) &&
+      passeFiltreV2(f.pays, i.Pays) &&
+      passeFiltreV2(f.appellation, i.Appellation) &&
+      passeFiltreV2(f.accords, i.Accords || '', contientChaineV2) &&
+      passeFiltreV2(f.pastille, i['Pastille gout'], contientTexteV2) &&
+      passeFiltreV2(f.acidite, i['Acidité'], contientTexteV2) &&
       (!nom || Object.keys(i).some(function(k) {
         if (champsExclusCave[k]) return false;
         return normaliserRechercheV2(i[k]).indexOf(nom) !== -1;
       }));
   });
-  afficherCartesCaveV2(filtered);
+  var groups = grouperVinsV2(filtered);
+  return f.dispo ? groups.filter(function(g) { return g.count > 0; }) : groups;
+}
+
+function appliquerFiltresCaveV2() {
+  var f = filtresCaveV2;
+  afficherCartesCaveV2(groupesCaveV2());
   remplirFiltresCaveV2();
   var loupe = document.getElementById('caveV2-loupe');
-  if (loupe) loupe.classList.toggle('actif', !!(c || cep || p || app || a || past || acid || nom));
+  if (loupe) loupe.classList.toggle('actif', !!(f.couleur || f.cepage || f.pays || f.appellation || f.accords || f.pastille || f.acidite || rechercheCaveV2()));
+}
+
+// « Partager la liste », en bas du panneau de la Cave (28 nov. 2026, l'utilisateur : « Une liste exportable… partager ma
+// cave de rouge, pinot » ; sur aperçu : « 2 ») : les vins affichés, dans le même ordre. En tête, ce que la liste montre
+// (« Rouge · Pinot noir — 5 vins ») ; puis par vin ce que dit sa carte, sans bouteilles ni emplacement (ni l'étoile du
+// favori), et ses codes SAQ et code-barres (le principal). Le partage de l'appareil (texto, courriel, Notes…) ; sans lui,
+// la liste est copiée.
+function texteCaveV2(groups) {
+  var f = filtresCaveV2;
+  var recherche = document.getElementById('caveV2-f-nom').value.trim();
+  var tete = PANNEAUX_V2.cave.filtres.map(function(x) { return f[x[0]] ? libelleChoixV2(f[x[0]]) : ''; }).filter(Boolean);
+  if (recherche) tete.push('« ' + recherche + ' »');
+  var compte = groups.length + ' vin' + (groups.length > 1 ? 's' : '');
+  var blocs = groups.map(function(g) {
+    var w = g.wine;
+    var codes = [w['Code SAQ'] ? 'SAQ ' + String(w['Code SAQ']).trim() : '', w['Code-barres'] ? 'Code-barres ' + String(w['Code-barres']).trim() : ''];
+    return [decodeHTML(w.Nom || ''), decodeHTML([w.Pays, w.Region].filter(Boolean).join(' • ')), annoterCepagesV2(w.Cepage),
+      decodeHTML(w.Appellation || ''), codes.filter(Boolean).join(' · ')].filter(Boolean).join('\n');
+  });
+  return [(tete.length ? tete.join(' · ') + ' — ' : '') + compte].concat(blocs).join('\n\n');
+}
+
+function partagerCaveV2() {
+  var groups = groupesCaveV2();
+  if (!groups.length) { afficherMessage('Aucun vin à partager'); return; }
+  var texte = texteCaveV2(groups);
+  var copier = function() {
+    if (!navigator.clipboard) { messageErreurV2('Partager : cet appareil ne peut ni partager ni copier'); return; }
+    navigator.clipboard.writeText(texte).then(function() { afficherMessage('Liste copiée'); })
+      .catch(function(err) { messageErreurV2('Partager : ' + causeV2(err)); });
+  };
+  if (!navigator.share) { copier(); return; }
+  navigator.share({ text: texte }).catch(function(err) {
+    if (err && (err.name === 'AbortError' || err.name === 'InvalidStateError')) return;   // annulé, ou déjà ouvert (double toucher)
+    copier();
+  });
 }
 
