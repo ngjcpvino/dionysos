@@ -1149,8 +1149,11 @@ function afficherImportAchatsV2() {
   var e = IMPORT_ACHATS_V2;
   var compte = document.getElementById('importAchatsV2-compte');
   var liste = document.getElementById('importAchatsV2-liste');
+  // « Importer » seulement s'il reste quelque chose à faire (28 nov. 2026, l'utilisateur, l'import fini : « Pourquoi c'est
+  // indiqué importer ? ») : un premier import, une reprise après une panne, des achats pas inscrits ou un vin coché à ajouter
+  var reste = e && (!e.lance || e.erreur || e.vins.some(function(v) { return v.cave ? !v.inscrit : v.coche && e.aVerifier.indexOf(v) === -1; }));
   document.getElementById('importAchatsV2-saisie').style.display = e ? 'none' : '';
-  document.getElementById('importAchatsV2-importer').style.display = (e && !e.enCours) ? '' : 'none';
+  document.getElementById('importAchatsV2-importer').style.display = (reste && !e.enCours) ? '' : 'none';
   if (!e) { compte.textContent = ''; liste.innerHTML = ''; return; }
   if (e.enCours) {
     compte.textContent = '';

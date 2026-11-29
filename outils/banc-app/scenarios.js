@@ -129,7 +129,8 @@ module.exports = [
   ['importer des achats', ["burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_SAQ] }, "lireImportAchatsV2()", "importerAchatsV2()",
     "fermerImportAchatsV2()", "ouvrirFicheV2('" + UN + "', 'cave')"]],
   // Les quantités (29 nov. 2026, l'utilisateur : « Si je veux un portrait exact, les qte sont nécessaires ») : elles complètent les
-  // achats déjà importés, puis les bouteilles achetées jamais vues entrent à l'Historique (« Import SAQ ») ; recommencé : rien
+  // achats déjà importés, puis les bouteilles achetées jamais vues entrent à l'Historique (« Import SAQ ») ; recommencé : rien.
+  // L'import fini, le rond « Importer » disparaît (28 nov. 2026 : il restait affiché sans plus rien à faire)
   ['importer des achats : les quantités', ["burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_APP_SAQ] }, "lireImportAchatsV2()",
     "importerAchatsV2()", "fermerImportAchatsV2()", "burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_APP_SAQ] }, "lireImportAchatsV2()",
     "importerAchatsV2()", "fermerImportAchatsV2()", "burgerV2Click('historique')"]],
