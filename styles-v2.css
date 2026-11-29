@@ -766,9 +766,11 @@ body:has(#accueilV2-horsligne:not([style*="none"])):has(.modal-v2-fullscreen:not
   text-align: right;
   white-space: nowrap;
 }
-/* L'appréciation d'un plat (31 oct. 2026, l'utilisateur) : une pastille de sa couleur devant le plat, sans bande ; les plats resserrés */
-.carte:is(.note-1, .note-2, .note-3, .note-4, .note-5) { margin-bottom: 0; }
-.carte:is(.note-1, .note-2, .note-3, .note-4, .note-5) :is(.carte-centre, .carte-droite) { padding-top: var(--space-5); padding-bottom: var(--space-5); }
+/* L'appréciation d'un plat (31 oct. 2026, l'utilisateur) : une pastille de sa couleur devant le plat, sans bande. Les entrées d'un vin
+   resserrées, toutes (29 nov. 2026 : seuls les plats notés l'étaient — un don, un « Import SAQ », un plat sans appréciation gardaient
+   l'écart d'une carte de vin, et les 98 « Import SAQ » du rattrapage creusaient l'Historique) */
+.carte.entree-histo { margin-bottom: 0; }
+.carte.entree-histo :is(.carte-centre, .carte-droite) { padding-top: var(--space-5); padding-bottom: var(--space-5); }
 .carte:is(.note-1, .note-2, .note-3, .note-4, .note-5) .carte-titre { display: flex; align-items: flex-start; }
 .carte:is(.note-1, .note-2, .note-3, .note-4, .note-5) .carte-titre::before {
   content: ''; flex: 0 0 auto; width: var(--taille-9); height: var(--taille-9); border-radius: 50%; margin: var(--space-5) var(--space-10) 0 0;
