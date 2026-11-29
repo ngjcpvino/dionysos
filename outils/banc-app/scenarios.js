@@ -6,6 +6,10 @@
 const UN = '0061872600004', DEUX = '0778810000012', CINQ = '0099999999993';
 const HISTORIQUE_SAQ = ['1 octobre 2026', 'SAQ Laval', 'Château Un', 'Vin rouge | 750 ml | France', 'Nouveau Vin', 'Vin rosé | 750 ml | France',
   '15 septembre 2026', 'SAQ Joliette', 'Blanc Deux', 'Vin blanc | 750 ml | France', 'Whisky Sept', 'Whisky | 700 ml | Écosse'].join('\n');
+// L'historique d'achat de l'app SAQ (29 nov. 2026) : « Qté achetée » sous chaque produit, une caissette qui n'est pas du vin
+const HISTORIQUE_APP_SAQ = ['1 septembre 2026', 'SAQ Laval', 'Château Un', 'Vin rouge | 750 | France', 'Aromatique et souple', '(34)', 'Qté achetée: 3',
+  'En ligne', 'En succursale', 'Caissette de 12 réutilisable', 'Caissette réutilisable | false | false', 'false', 'Qté achetée: 1',
+  '15 août 2026', 'SAQ Joliette', 'Blanc Deux', 'Vin blanc | 750 | France', 'Qté achetée: 2'].join('\n');
 
 module.exports = [
   ['accueil et menu', ["toggleMenuV2()", "toggleMenuV2()"]],
@@ -124,6 +128,11 @@ module.exports = [
     "traiterResultatScanV2('" + CINQ + "')", "menuV2Click('deplacer')", "document.querySelector('#deplacerV2-bouteille-menu .item-liste').click()", "deplacerARangerV2(true)"]],
   ['importer des achats', ["burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_SAQ] }, "lireImportAchatsV2()", "importerAchatsV2()",
     "fermerImportAchatsV2()", "ouvrirFicheV2('" + UN + "', 'cave')"]],
+  // Les quantités (29 nov. 2026, l'utilisateur : « Si je veux un portrait exact, les qte sont nécessaires ») : elles complètent les
+  // achats déjà importés, puis les bouteilles achetées jamais vues entrent à l'Historique (« Import SAQ ») ; recommencé : rien
+  ['importer des achats : les quantités', ["burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_APP_SAQ] }, "lireImportAchatsV2()",
+    "importerAchatsV2()", "fermerImportAchatsV2()", "burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_APP_SAQ] }, "lireImportAchatsV2()",
+    "importerAchatsV2()", "fermerImportAchatsV2()", "burgerV2Click('historique')"]],
   // 27 nov. 2026 (trois vins d'une Facture « introuvables ») : le 1er, déjà dans la cave, entre sans demander à la SAQ ; un vin
   // sans code-barres nulle part : « Pas de code-barres à la SAQ pour ce vin » ; un vin dont la SAQ refuse la page : le
   // catalogue donne sa fiche et son code-barres, il entre

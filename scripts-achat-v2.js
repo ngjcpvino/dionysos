@@ -990,26 +990,31 @@ function mlFormatV2(f) {
   return m ? Math.round(parseFloat(m[1]) * (m[2] === 'l' ? 1000 : 1)) : 0;
 }
 
-// Le texte collé → { visites, vins: [{ nom, couleur, format, pays, achats: [{ date, succursale }] }] }, un vin par nom et couleur.
-// Une visite = une ligne « 1 novembre 2024 » suivie de la succursale ; un produit = sa ligne « Vin rouge | 750 ml | France »,
-// précédée de son nom (millésime retiré). Une caissette n'a pas cette ligne : ignorée.
+// Le texte collé → { visites, vins: [{ nom, couleur, format, pays, achats: [{ date, succursale, quantite }] }] }, un vin par nom
+// et couleur. Une visite = une ligne « 1 novembre 2024 » suivie de la succursale ; un produit = sa ligne « Vin rouge | 750 ml |
+// France », précédée de son nom (millésime retiré), puis, dans l'app SAQ, « Qté achetée: 2 » (29 nov. 2026 ; sans elle : 1).
+// Une caissette n'a pas de ligne de vin (« Caissette réutilisable | false | false ») : ignorée, sa quantité aussi.
 function lireAchatsSaqV2(texte) {
   var lignes = (texte || '').split(/\r?\n/).map(function(l) { return l.trim(); });
-  var vins = {}, ordre = [], visite = null, visites = 0;
+  var vins = {}, ordre = [], visite = null, visites = 0, dernier = null;
   lignes.forEach(function(l, i) {
     var d = normaliserRechercheV2(l).match(/^(\d{1,2})(?:er)? ([a-z]+) (\d{4})$/);
     if (d && MOIS_ACHATS_V2[d[2]]) {
       visite = { date: d[3] + '-' + ('0' + MOIS_ACHATS_V2[d[2]]).slice(-2) + '-' + ('0' + d[1]).slice(-2), succursale: lignes[i + 1] || '' };
       visites++;
+      dernier = null;
       return;
     }
+    var q = normaliserRechercheV2(l).match(/^qte achetee\s*:\s*(\d+)$/);
+    if (q) { if (dernier) dernier.quantite = parseInt(q[1], 10); dernier = null; return; }
     var t = l.split('|').map(function(x) { return x.trim(); });
-    if (!visite || t.length !== 3 || !t[1] || !lignes[i - 1]) return;
+    if (t.length === 3) dernier = null;
+    if (!visite || t.length !== 3 || !t[1] || t[1] === 'false' || !lignes[i - 1]) return;
     var nom = lignes[i - 1].replace(/\s+(19|20)\d{2}$/, '');
     var couleur = couleurAchatV2(t[0]);
     var cle = cleNomAchatV2(nom) + '|' + couleur;
     if (!vins[cle]) { vins[cle] = { nom: nom, couleur: couleur, format: t[1], pays: t[2], achats: [] }; ordre.push(cle); }
-    vins[cle].achats.push({ date: visite.date, succursale: visite.succursale });
+    vins[cle].achats.push(dernier = { date: visite.date, succursale: visite.succursale });
   });
   return { visites: visites, vins: ordre.map(function(k) { return vins[k]; }) };
 }
@@ -1025,7 +1030,7 @@ function lireImportAchatsV2() {
       v.cave = (cave[cleNomAchatV2(v.nom)] || []).filter(function(i) { return memeCouleurAchatV2(i.Couleur, v.couleur); })[0] || null;
       v.coche = !v.cave && v.couleur !== 'Spiritueux' && mlFormatV2(v.format) === 750;
     });
-    IMPORT_ACHATS_V2 = { visites: lu.visites, vins: lu.vins, aVerifier: [], ajoutes: 0, achats: 0 };
+    IMPORT_ACHATS_V2 = { visites: lu.visites, vins: lu.vins, aVerifier: [], ajoutes: 0, achats: 0, quantites: 0, bus: 0 };
     afficherImportAchatsV2();
   }).catch(function(err) { messageErreurV2('Importer des achats : ' + causeServeurV2(err)); });
 }
@@ -1098,14 +1103,15 @@ function creerVinAchatV2(e, v, p, spinner) {
   });
 }
 
-// Les achats des vins de la cave pas encore inscrits (le serveur saute ceux qu'il a déjà) ; une proposition achetée
-// redevient un vin (« Racheter » à Oui, comme à l'Arrivée)
+// Les achats des vins de la cave pas encore inscrits (le serveur ne double pas ceux qu'il a déjà, il complète leur quantité,
+// puis inscrit à l'Historique les bouteilles achetées jamais vues) ; une proposition achetée redevient un vin (« Racheter »
+// à Oui, comme à l'Arrivée)
 function inscrireAchatsV2(e, spinner) {
   var vins = e.vins.filter(function(v) { return v.cave && !v.inscrit; });
   var achats = [];
   vins.forEach(function(v) {
     var saq = (v.cave['Code SAQ'] || '').toString().trim(), cb = (v.cave['Code-barres'] || '').toString().trim();
-    v.achats.forEach(function(a) { achats.push({ date: a.date, succursale: a.succursale, nom: v.nom, codeSAQ: saq, codebarre: cb }); });
+    v.achats.forEach(function(a) { achats.push({ date: a.date, succursale: a.succursale, nom: v.nom, codeSAQ: saq, codebarre: cb, quantite: a.quantite }); });
   });
   if (!achats.length) return Promise.resolve();
   return appelBackend('ajouterAchats', { achats: JSON.stringify(achats) }, { spinner: spinner }).then(function(res) {
@@ -1113,7 +1119,10 @@ function inscrireAchatsV2(e, spinner) {
     if (!res || !res.success) throw new Error((res && res.message) || 'Achats refusés');
     vins.forEach(function(v) { v.inscrit = true; });
     e.achats += res.ajoutes || 0;
+    e.quantites += res.quantites || 0;
+    e.bus += res.bus || 0;
     ALL_ACHATS = null;
+    if (res.bus) ALL_HISTORIQUE = [];
     return vins.filter(function(v) { return estPropositionV2(v.cave) && v.cave['Code-barres']; }).reduce(function(suite, v) {
       return suite.then(function() {
         return appelBackend('updateWineField', { codebarre: v.cave['Code-barres'], field: 'Racheter', value: 'Oui' }, { spinner: spinner });
@@ -1153,6 +1162,8 @@ function afficherImportAchatsV2() {
   var pluriel = function(n, mot) { return n + ' ' + mot + (n > 1 ? 's' : ''); };
   var lignes = [pluriel(e.visites, 'visite') + ' · ' + pluriel(e.vins.length, 'vin') + ' · ' + e.vins.filter(function(v) { return v.cave; }).length + ' dans Dionysos'];
   if (e.lance) lignes.push(pluriel(e.ajoutes, 'vin') + ' ajouté' + (e.ajoutes > 1 ? 's' : '') + ' · ' + pluriel(e.achats, 'achat') + ' inscrit' + (e.achats > 1 ? 's' : ''));
+  if (e.quantites) lignes.push(pluriel(e.quantites, 'quantité') + ' complétée' + (e.quantites > 1 ? 's' : ''));
+  if (e.bus) lignes.push(pluriel(e.bus, 'bouteille') + ' « Import SAQ » ajoutée' + (e.bus > 1 ? 's' : '') + ' à l\'Historique');
   if (e.erreur) lignes.push('Import arrêté : ' + e.erreur + ' — touche Importer pour continuer');
   compte.innerHTML = lignes.join('<br>');
 

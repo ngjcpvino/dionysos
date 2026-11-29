@@ -355,9 +355,9 @@ function confirmerHistoAjoutV2() {
 
 // ===================== PROFIL =====================
 // Les vraies bouteilles (21 nov. 2026, l'utilisateur : « il faut partir de ces données pour toutes les tartes ») : chaque
-// ligne de l'Historique — bue, donnée, ou « Import » (un vin connu seulement par l'import de saq.com, bu avant l'app : un
-// achat importé = une bouteille, inscrite par l'outil inscrireBusImport) — et chaque bouteille en cave : une bouteille, une
-// part. L'onglet Achats n'y compte plus (l'import n'a pas les quantités : mêlé aux vraies, il faussait tout). Se lit d'un
+// ligne de l'Historique — bue, donnée, ou « Import » (une bouteille achetée que Dionysos n'a jamais vue, bue avant l'app ou
+// partie sans elle : inscrite par le serveur à l'import des achats, rattraperBusImport_, quantités comprises) — et chaque
+// bouteille en cave : une bouteille, une part. L'onglet Achats n'y compte pas directement (mêlé aux vraies, il faussait tout). Se lit d'un
 // coup : pas de phrase, pas de liste.
 // Une part a au moins 2 % de sa tarte (27 nov. 2026, l'utilisateur : « 2 % de la tarte c'est le minimum ») : plus petite, elle
 // va dans « Autres ». Le nombre de parts suit la cave (avant : 7 pays, un nombre fixe — « Il doit bien avoir une façon de
