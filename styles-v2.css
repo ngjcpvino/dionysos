@@ -766,11 +766,13 @@ body:has(#accueilV2-horsligne:not([style*="none"])):has(.modal-v2-fullscreen:not
   text-align: right;
   white-space: nowrap;
 }
-/* L'appréciation d'un plat (31 oct. 2026, l'utilisateur) : une pastille de sa couleur devant le plat, sans bande ; les plats resserrés */
-.carte:is(.note-1, .note-2, .note-3, .note-4, .note-5) { margin-bottom: 0; }
-.carte:is(.note-1, .note-2, .note-3, .note-4, .note-5) :is(.carte-centre, .carte-droite) { padding-top: var(--space-5); padding-bottom: var(--space-5); }
-.carte:is(.note-1, .note-2, .note-3, .note-4, .note-5) .carte-titre { display: flex; align-items: flex-start; }
-.carte:is(.note-1, .note-2, .note-3, .note-4, .note-5) .carte-titre::before {
+/* L'appréciation d'un plat (31 oct. 2026, l'utilisateur) : une pastille de sa couleur devant le plat, sans bande. Les lignes d'un vin
+   toutes serrées pareil, et un rond blanc devant chaque « Import SAQ » (29 nov. 2026, l'utilisateur, sur aperçu : « 2, mais avec un
+   rond blanc pour tous les imports pour un équilibre » ; avant, seuls les plats notés étaient serrés) */
+.carte.entree-histo { margin-bottom: 0; }
+.carte.entree-histo :is(.carte-centre, .carte-droite) { padding-top: var(--space-5); padding-bottom: var(--space-5); }
+.carte:is(.note-1, .note-2, .note-3, .note-4, .note-5, .entree-import) .carte-titre { display: flex; align-items: flex-start; }
+.carte:is(.note-1, .note-2, .note-3, .note-4, .note-5, .entree-import) .carte-titre::before {
   content: ''; flex: 0 0 auto; width: var(--taille-9); height: var(--taille-9); border-radius: 50%; margin: var(--space-5) var(--space-10) 0 0;
 }
 .carte.note-1 .carte-titre::before { background: var(--note-1); }
@@ -778,6 +780,7 @@ body:has(#accueilV2-horsligne:not([style*="none"])):has(.modal-v2-fullscreen:not
 .carte.note-3 .carte-titre::before { background: var(--note-3); }
 .carte.note-4 .carte-titre::before { background: var(--note-4); }
 .carte.note-5 .carte-titre::before { background: var(--note-5); }
+.carte.entree-import .carte-titre::before { background: var(--white); }
 .carte.vin-rouge  { border-bottom-color: var(--vin-rouge); border-left: none; }
 .carte.vin-blanc  { border-bottom-color: var(--vin-blanc); border-left: none; }
 .carte.vin-rose   { border-bottom-color: var(--vin-rose); border-left: none; }
