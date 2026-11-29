@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- « En cave » (29 nov. 2026, l'utilisateur, sur aperçu : « 2 ») : une bouteille de vin couchée, comme dans le cellier, au trait blanc -->
+  <g fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" transform="rotate(90 12 12)">
+    <path d="M10.9 1.5h2.2v6.3c0 1.1 3.4 2.2 3.4 5.3v8.4a1 1 0 0 1-1 1H8.5a1 1 0 0 1-1-1v-8.4c0-3.1 3.4-4.2 3.4-5.3z"/>
+    <path d="M10.9 4.3h2.2"/>
+    <rect x="9.2" y="14.6" width="5.6" height="3.6" rx="0.4"/>
+  </g>
+</svg>

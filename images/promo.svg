@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- « En promo » (28 nov. 2026, l'utilisateur : « la bulle promo saq ») : la forme des points bonis de la SAQ (250.png…), sans
+       les chiffres — une goutte coupée en biais, rouge en haut, bordeaux en bas, au contour blanc pour ressortir sur le fond sombre -->
+  <defs><clipPath id="goutte"><path d="M12 1.2C7.9 1.2 4.5 4.6 4.5 8.7c0 5 7.5 14.6 7.5 14.6s7.5-9.6 7.5-14.6c0-4.1-3.4-7.5-7.5-7.5z"/></clipPath></defs>
+  <g clip-path="url(#goutte)">
+    <rect width="24" height="24" fill="#7D003E"/>
+    <path d="M0 0H24V3L0 15.2Z" fill="#DE3038"/>
+  </g>
+  <path d="M12 1.2C7.9 1.2 4.5 4.6 4.5 8.7c0 5 7.5 14.6 7.5 14.6s7.5-9.6 7.5-14.6c0-4.1-3.4-7.5-7.5-7.5z" fill="none" stroke="#ffffff" stroke-width="1.1"/>
+</svg>

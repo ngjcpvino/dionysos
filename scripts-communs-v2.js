@@ -647,7 +647,7 @@ var PANNEAUX_V2 = {
 // Synchronise l'état ✓/✗ d'un rond « en haut » (interrupteur sorti du panneau)
 function majToggleHautV2(id, actif) {
   var el = document.getElementById(id);
-  if (el) { el.classList.toggle('actif', !!actif); el.textContent = actif ? '✓' : '✗'; }
+  if (el) el.classList.toggle('actif', !!actif);   // une image dans le rond, doré quand il est allumé (29 nov. 2026 ; avant : ✓ / ✗ et un mot)
 }
 
 function clicLoupeV2(prefixe, reinitFn) {

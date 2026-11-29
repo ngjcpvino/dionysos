@@ -17,6 +17,7 @@ var FICHIERS = [
   'scripts-emplacements-v2.js', 'scripts-historique-v2.js', 'scripts-fiche-v2.js', 'scripts-mode-emploi-v2.js',
   'images/scan.png', 'images/saq1.PNG', 'images/partager-spinner-3.svg', 'images/ne-pas-racheter.svg',
   'images/interdit.svg', 'images/lampe.svg', 'images/icone-ipad.png', 'images/vin.ico',
+  'images/promo.svg', 'images/cepage-absent.svg', 'images/en-cave.svg',
   'lecteur/zxing-wasm-3.1.6.js', 'lecteur/zxing_reader-3.1.6.wasm'
 ];
 // Hors du site, mais nécessaires sans réseau : l'ancien lecteur de codes-barres (secours) et l'image de fond

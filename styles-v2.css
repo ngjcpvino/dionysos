@@ -1256,8 +1256,9 @@ input[type="date"].champ-saisie::-webkit-date-and-time-value { text-align: left;
 /* Liste d'achat — zone de droite empilée (rond à cocher, prix, dispo). Réutilisable (couleurs via .color-*, tailles via .fs-*). */
 .carte-droite-empilee { flex-direction: column; align-items: flex-end; justify-content: center; gap: var(--space-5); }
 .achat-bonis { height: var(--taille-48); margin-top: var(--space-10); }
-/* Ronds d'interrupteur « en haut » (En cave ; En promo et Cépage absent sur la Liste d'achat), à droite de l'entonnoir, chacun
-   suivi de son libellé. Sortis du panneau (fixes), montrés seulement quand LEUR panneau est ouvert. */
+/* Ronds d'interrupteur « en haut » (En cave ; En promo et Cépage absent sur la Liste d'achat), à droite de l'entonnoir, en rangée :
+   une image dans le rond (.icone-loupe, comme l'entonnoir et la lampe), doré quand il est allumé (29 nov. 2026, l'utilisateur :
+   « J'aime pas le texte avec des boutons »). Sortis du panneau (fixes), montrés seulement quand LEUR panneau est ouvert. */
 .filtre-toggle-haut {
   display: none;
   position: fixed;
@@ -1270,11 +1271,6 @@ input[type="date"].champ-saisie::-webkit-date-and-time-value { text-align: left;
 .panneau-gauche.ouvert ~ .filtre-toggle-haut { display: flex; }
 /* Repère 🍇 : cépage jamais eu en principal dans la cave (Découvertes) */
 .cepage-nouveau { font-size: var(--fs-16); }
-.filtre-toggle-haut .libelle-haut {
-  color: var(--white);
-  font-size: var(--fs-11);
-  white-space: nowrap;
-}
 /* Recette corrigeable (fiche SAQ) : le nom ouvre la fiche SAQ, le crayon ouvre la correction */
 .corriger-nom { flex: 1; cursor: pointer; }
 .corriger-crayon { flex: none; cursor: pointer; color: var(--gold-2); padding-left: var(--space-10); }
