@@ -577,7 +577,7 @@ var PANNEAUX_V2 = {
   },
   achat: {
     prefixe: 'achatV2',
-    etat: function() { return filtresAchatV2; }, vide: { couleur: '', pays: '', cepage: '', appellation: '', pastille: '', succ: '', sommelier: '' },
+    etat: function() { return filtresAchatV2; }, vide: { couleur: '', pays: '', cepage: '', appellation: '', pastille: '', succ: '', sommelier: '', absent: false },
     rafraichir: function() { remplirFiltresAchatV2(); appliquerFiltresAchatV2(); },
     sansSauf: ['succ'], vider: { couleur: ['pays', 'cepage', 'appellation', 'pastille'], pays: ['cepage', 'appellation', 'pastille'], cepage: ['appellation', 'pastille'], appellation: ['pastille'] },
     remiseAZero: function() { achatV2PromoSeul = false; },

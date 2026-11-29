@@ -1256,24 +1256,21 @@ input[type="date"].champ-saisie::-webkit-date-and-time-value { text-align: left;
 /* Liste d'achat — zone de droite empilée (rond à cocher, prix, dispo). Réutilisable (couleurs via .color-*, tailles via .fs-*). */
 .carte-droite-empilee { flex-direction: column; align-items: flex-end; justify-content: center; gap: var(--space-5); }
 .achat-bonis { height: var(--taille-48); margin-top: var(--space-10); }
-/* Rond « En promo » centré en haut de la Liste d'achat, aligné avec l'entonnoir et le ✕ (visible quand le panneau de filtre est ouvert) */
-/* Rond d'interrupteur « en haut » (En promo / En cave), centré et aligné avec l'entonnoir et le ✕.
-   Sorti du panneau (fixe, centré écran), montré seulement quand SON panneau est ouvert. */
+/* Ronds d'interrupteur « en haut » (En cave ; En promo et Cépage absent sur la Liste d'achat), à droite de l'entonnoir, chacun
+   suivi de son libellé. Sortis du panneau (fixes), montrés seulement quand LEUR panneau est ouvert. */
 .filtre-toggle-haut {
   display: none;
   position: fixed;
   top: var(--space-10);
   left: calc(var(--space-10) + var(--taille-44) + var(--space-10));
   z-index: 10002;
+  align-items: center;
+  gap: var(--space-10);
 }
 .panneau-gauche.ouvert ~ .filtre-toggle-haut { display: flex; }
 /* Repère 🍇 : cépage jamais eu en principal dans la cave (Découvertes) */
 .cepage-nouveau { font-size: var(--fs-16); }
 .filtre-toggle-haut .libelle-haut {
-  position: absolute;
-  left: calc(100% + var(--space-10));
-  top: 50%;
-  transform: translateY(-50%);
   color: var(--white);
   font-size: var(--fs-11);
   white-space: nowrap;

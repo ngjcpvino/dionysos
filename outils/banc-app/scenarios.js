@@ -64,6 +64,11 @@ module.exports = [
     "fermerSuggestionEditV2()", "fermerSuggestionsV2()"]],
   ['liste d\'achat', ["burgerV2Click('racheter')", "choisirModeAchatV2('favoris')", "choisirModeAchatV2('suggestions')", "choisirModeAchatV2('nepasracheter')",
     "choisirModeAchatV2('achat')", "toggleAchatPromoSeulV2()", "toggleAchatPromoSeulV2()", "choisirModeAchatV2('decouvertes')", "fermerAchatV2()"]],
+  // Le rond « Cépage absent » (28 nov. 2026, l'utilisateur, sur aperçu : « 1 ») : seulement les vins dont le cépage principal n'a
+  // plus aucune bouteille en cave ; il reste allumé d'une liste à l'autre et au choix d'une couleur ; l'entonnoir doré le remet à zéro
+  ['liste d\'achat : cépage absent', ["burgerV2Click('racheter')", "ouvrirFiltresV2('achatV2')", "basculerInterrupteurV2('achatV2', 'absent')",
+    "choisirModeAchatV2('suggestions')", "choisirModeAchatV2('favoris')", "choisirFiltreV2('achatV2', 'couleur', 'Rouge')", "choisirModeAchatV2('decouvertes')",
+    "ouvrirFiltresV2('achatV2')", "ouvrirFiltresV2('achatV2')", "fermerAchatV2()"]],
   ['emplacements', ["burgerV2Click('emplacements')"].concat(['fammanquante', 'menage', 'plan'].map(m => "choisirModeEmpV2('" + m + "')"),
     ["ouvrirFiltresV2('empV2')", "basculerFiltreV2('empV2', 'meuble')", "choisirFiltreV2('empV2', 'meuble', 'Cellier')", "choisirModeEmpV2('fammanquante')",
      "choisirModeEmpV2('listemeuble')", "reinitialiserFiltresV2('empV2')", "fermerEmpV2()"])],

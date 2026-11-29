@@ -291,7 +291,17 @@ function fermerAchatV2() {
   cacherPageV2('achatV2Container');
 }
 
+// Le rond « Cépage absent » (28 nov. 2026, l'utilisateur, à la SAQ : « j'ai toute la liste des 0 bouteilles = 119 vins !
+// J'achèterai jamais ça. Par contre un filtre comme ça me permettrait de faire un choix ») : seulement les vins dont le cépage
+// principal n'a plus aucune bouteille en cave (synonymes compris) ; un vin sans cépage n'y passe pas. Toutes les listes.
 function baseAchatV2() {
+  var vins = baseListeAchatV2();
+  if (!filtresAchatV2.absent) return vins;
+  var dans = cepagesPrincipauxCaveV2(true);
+  return vins.filter(function(w) { var c = cleCommuneCepageV2(cepageDominant(w)); return c && !dans[c]; });
+}
+
+function baseListeAchatV2() {
   if (achatV2Mode === 'decouvertes') {
     return (promosDecV2 || []).map(function(p) {
       return {
@@ -336,6 +346,7 @@ function remplirFiltresAchatV2() {
     if (el) el.classList.toggle('actif', achatV2Mode === m);
   });
   majToggleHautV2('achatV2-promo', achatV2PromoSeul);
+  majToggleHautV2('achatV2-absent', f.absent);
 
   var base = baseAchatV2();
   var forCouleur = base;
@@ -402,7 +413,7 @@ function choisirModeAchatV2(mode) {
 function majEntonnoirAchatV2() {
   var f = filtresAchatV2;
   var loupe = document.getElementById('achatV2-loupe');
-  if (loupe) loupe.classList.toggle('actif', !!(achatV2PromoSeul || f.couleur || f.pays || f.cepage || f.appellation || f.pastille || f.succ || f.sommelier));
+  if (loupe) loupe.classList.toggle('actif', !!(achatV2PromoSeul || f.absent || f.couleur || f.pays || f.cepage || f.appellation || f.pastille || f.succ || f.sommelier));
 }
 
 function appliquerFiltresAchatV2() {
@@ -471,10 +482,12 @@ function blocPrixAchatV2(w) {
 }
 
 // Cépages PRINCIPAUX déjà eus dans la cave (tout ALL_DATA, sauf les propositions — Racheter vide) — pour marquer les cépages nouveaux en Découvertes
-function cepagesPrincipauxCaveV2() {
+// Les cépages principaux (nom commun) de la cave : de tous ses vins, bus compris (la 🍇 des Découvertes), ou, enCave, de ses
+// seules bouteilles en cave, « À ranger » compris (le rond « Cépage absent », 28 nov. 2026)
+function cepagesPrincipauxCaveV2(enCave) {
   var s = {};
-  (ALL_DATA || []).forEach(function(w){
-    if (estPropositionV2(w)) return;
+  (enCave ? bouteillesEnCaveV2() : ALL_DATA || []).forEach(function(w){
+    if (!enCave && estPropositionV2(w)) return;
     var c = cleCommuneCepageV2(cepageDominant(w));
     if (c) s[c] = true;
   });
