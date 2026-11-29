@@ -1019,7 +1019,10 @@ function lireAchatsSaqV2(texte) {
   return { visites: visites, vins: ordre.map(function(k) { return vins[k]; }) };
 }
 
-// Lire : l'inventaire frais, puis chaque vin retrouvé dans la cave (même nom, même couleur) ou coché pour l'ajouter
+// Le rond « Importer » sous le texte collé (28 nov. 2026, l'utilisateur : « Si il faut que tu m'expliques la fonction c'est pas
+// bon signe » ; avant : « Lire », puis « Importer » même sans rien à choisir) : l'inventaire frais, chaque vin retrouvé dans la
+// cave (même nom, même couleur) voit ses achats inscrits tout de suite ; un vin absent attend dans la liste, coché pour l'ajouter
+// (le rond « Importer » sous la liste)
 function lireImportAchatsV2() {
   var lu = lireAchatsSaqV2(document.getElementById('importAchatsV2-texte').value);
   if (!lu.vins.length) { afficherMessage('Aucun achat reconnu : colle l\'historique d\'achat de saq.com'); return; }
@@ -1030,9 +1033,9 @@ function lireImportAchatsV2() {
       v.cave = (cave[cleNomAchatV2(v.nom)] || []).filter(function(i) { return memeCouleurAchatV2(i.Couleur, v.couleur); })[0] || null;
       v.coche = !v.cave && v.couleur !== 'Spiritueux' && mlFormatV2(v.format) === 750;
     });
-    IMPORT_ACHATS_V2 = { visites: lu.visites, vins: lu.vins, aVerifier: [], ajoutes: 0, achats: 0, quantites: 0, bus: 0 };
-    afficherImportAchatsV2();
-  }).catch(function(err) { messageErreurV2('Importer des achats : ' + causeServeurV2(err)); });
+    var e = IMPORT_ACHATS_V2 = { visites: lu.visites, vins: lu.vins, aVerifier: [], ajoutes: 0, achats: 0, quantites: 0, bus: 0, lance: true };
+    return inscrireAchatsV2(e, 'Import').catch(function(err) { e.erreur = causeServeurV2(err); });
+  }).then(afficherImportAchatsV2).catch(function(err) { messageErreurV2('Importer des achats : ' + causeServeurV2(err)); });
 }
 
 function basculerAchatV2(i) {
