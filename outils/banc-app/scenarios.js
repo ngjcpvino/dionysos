@@ -104,6 +104,11 @@ module.exports = [
     "window.__vieille = document.querySelector('#menuActionV2-photo img'); ouvrirMenuActionV2(menuActionV2Context.code, menuActionV2Context.wineResult); window.__vieille.dispatchEvent(new Event('error'))",
     "document.querySelector('#menuActionV2-photo img').dispatchEvent(new Event('error'))", "fermerMenuActionV2()",
     "burgerV2Click('cave')", "document.querySelector('#caveV2Container .carte-photo img').dispatchEvent(new Event('error'))", "fermerCaveV2()"]],
+  // La connexion qui coupe pendant la mise à jour de Curieux Bégin (30 nov. 2026, sur l'iPad : « Load failed ») : le serveur a
+  // pu écrire, la page relit donc la liste en la rouvrant (avant : l'ancienne, gardée en mémoire) ; le message en français
+  ['Curieux Bégin : la connexion coupe pendant la mise à jour', ["burgerV2Click('curieuxbegin')", "fermerCurieuxBeginV2()",
+    "var f = window.fetch; window.fetch = function() { window.fetch = f; return Promise.reject(new TypeError('Load failed')); }; majCurieuxBeginBoucleV2(0)",
+    "burgerV2Click('curieuxbegin')", "fermerCurieuxBeginV2()"]],
   ['Tri : doublons puis tournée', ["burgerV2Click('emplacements')", "choisirModeEmpV2('menage')", "document.querySelector('#empV2-cartes .coche-panier') && document.querySelector('#empV2-cartes .coche-panier').click()",
     "document.querySelector('#empV2-cartes .roundel').click()"].concat(new Array(8).fill("document.querySelector('#empV2-cartes .roundel') && document.querySelector('#empV2-cartes .roundel').click()"))],
   // Le même vin en double au Tri (28 nov. 2026, l'utilisateur, sur sa tournée du matin) : un doublon sorti du cellier n'y fait

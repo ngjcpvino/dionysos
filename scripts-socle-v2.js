@@ -147,7 +147,7 @@ function demarrerAppV2(essai) {
       if (msg === 'Mot de passe incorrect') return;
       // Pas de réseau : démarrer sur la copie gardée dans le téléphone
       if (copie) { demarrerSurCopieV2(); return; }
-      // Réseau/serveur momentané (« Failed to fetch », « Le serveur ne répond pas ») : réessayer avant d'abandonner.
+      // Réseau/serveur momentané (« La connexion a coupé », « Le serveur ne répond pas ») : réessayer avant d'abandonner.
       if (essai < 3) { setTimeout(function() { demarrerAppV2(essai + 1); }, 1500); return; }
       messageErreurV2('Connexion au serveur impossible (' + msg + '). Vérifiez le réseau, puis rechargez.');
     });
@@ -352,7 +352,8 @@ async function appelBackend(action, data = {}, options = {}) {
     return json.result;
   } catch (e) {
     // Une panne du réseau (pas de réponse, ou trop lente) : l'app passe hors ligne, et l'appelant le sait (err.reseau)
-    var err = (e.name === 'AbortError') ? new Error('Le serveur ne répond pas') : e;
+    // (la coupure en français : l'iPad disait « Load failed », 30 nov. 2026)
+    var err = (e.name === 'AbortError') ? new Error('Le serveur ne répond pas') : (e instanceof TypeError) ? new Error('La connexion a coupé') : e;
     if (e.name === 'AbortError' || e instanceof TypeError) { err.reseau = true; passerHorsLigneV2(); }
     throw err;
   } finally {

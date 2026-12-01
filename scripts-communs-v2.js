@@ -367,7 +367,10 @@ function burgerV2Click(cible) {
 
 // Mise à jour Curieux Bégin — relance automatique tant que le backend n'a pas fini (garde-fou 5 min côté serveur).
 // Affiche le VRAI message d'erreur (utile sans console) et s'arrête si l'action n'est pas déployée (res.error).
+// La liste en mémoire est oubliée dès le départ : même si la connexion coupe, le serveur a pu écrire (30 nov. 2026 : la
+// page gardait l'ancienne liste, un vin ajouté ce soir-là n'y paraissait pas).
 function majCurieuxBeginBoucleV2(ajoutsCumul) {
+  ALL_CURIEUXBEGIN = null;
   appelBackend('majCurieuxBegin', {}, { spinner: 'Mise à jour Curieux Bégin', timeout: 330000 }).then(function(res) {
     if (!res || res.success === false || res.error) {
       messageErreurV2('Curieux Bégin : ' + ((res && res.error) ? res.error : 'réponse inattendue'));
@@ -375,14 +378,14 @@ function majCurieuxBeginBoucleV2(ajoutsCumul) {
     }
     var ajouts = ajoutsCumul + (res.ajoutees || 0);
     if (!res.termine) { majCurieuxBeginBoucleV2(ajouts); return; }
-    ALL_CURIEUXBEGIN = null;
     afficherMessage('✓ Curieux Bégin à jour (' + ajouts + ' ajout' + (ajouts > 1 ? 's' : '') + ')');
-  }).catch(function(e) { messageErreurV2('Curieux Bégin : ' + causeV2(e)); });
+  }).catch(function(e) { messageErreurV2('Curieux Bégin : ' + causeV2(e) + (e && e.reseau ? ' — ce qui est fait est gardé' : '')); });
 }
 
 // Mise à jour Accords SAQ — remplit les familles des vins (relance auto s'il en reste) puis les recettes,
 // enfin resynchronise les données (les familles s'écrivent sur les vins). Affiche le vrai message d'erreur.
 function majAccordsSaqBoucleV2(faitsCumul) {
+  ALL_RECETTES = null;   // comme Curieux Bégin : oubliée dès le départ
   appelBackend('majAccordsSAQ', {}, { spinner: 'Mise à jour Accords SAQ', timeout: 330000 }).then(function(res) {
     if (!res || res.success === false || res.error) {
       messageErreurV2('Accords SAQ : ' + ((res && res.error) ? res.error : 'réponse inattendue'));
@@ -390,13 +393,12 @@ function majAccordsSaqBoucleV2(faitsCumul) {
     }
     var faits = faitsCumul + (res.faits || 0);
     if (!res.termine) { majAccordsSaqBoucleV2(faits); return; }
-    ALL_RECETTES = null;
     appelBackend('getInventoryData', {}, { spinner: 'Mise à jour Accords SAQ' }).then(function(data) {
       ALL_DATA = data || [];
       ALL_HISTORIQUE = [];
       afficherMessage('✓ Accords SAQ à jour (' + (res.ajoutees || 0) + ' recette' + ((res.ajoutees > 1) ? 's' : '') + ')');
     }).catch(function(err) { messageErreurV2('Accords SAQ à jour, mais les vins pas relus : ' + causeV2(err)); });
-  }).catch(function(e) { messageErreurV2('Accords SAQ : ' + causeV2(e)); });
+  }).catch(function(e) { messageErreurV2('Accords SAQ : ' + causeV2(e) + (e && e.reseau ? ' — ce qui est fait est gardé' : '')); });
 }
 
 // ==================== RESTAURATION DES DONNÉES (Outils, 27 nov. 2026, l'utilisateur) ====================
