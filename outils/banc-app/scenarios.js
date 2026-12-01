@@ -111,10 +111,12 @@ module.exports = [
     "document.querySelector('#menuActionV2-photo img').dispatchEvent(new Event('error'))", "fermerMenuActionV2()",
     "burgerV2Click('cave')", "document.querySelector('#caveV2Container .carte-photo img').dispatchEvent(new Event('error'))", "fermerCaveV2()"]],
   // Supprimer une note (30 nov. 2026, l'utilisateur, sur aperçu : « A ») : la note d'un sommelier, depuis Propositions — la
-  // confirmation (le ✕ y renonce), puis « Supprimer » touché deux fois (une seule suppression) ; une note d'accord, la même
+  // confirmation (le ✕ y renonce ; Curieux Bégin le recommande aussi : « le vin reste dans À découvrir »), puis, sa seule
+  // recommandation, « Supprimer » touché deux fois (une seule suppression : il quitte À découvrir) ; une note d'accord, la même
   // confirmation (avant : effacée sans rien demander)
   ['supprimer une note', ["burgerV2Click('suggestions')", "document.querySelector('#suggestionsV2Container .histo-mets[onclick*=ouvrirSuggestionV2]').click()",
-    "ouvrirSuppressionSuggestionV2()", "fermerRetraitV2()", "ouvrirSuppressionSuggestionV2()", "confirmerRetraitV2(); confirmerRetraitV2()",
+    "ALL_CURIEUXBEGIN.push({ codeSAQ: '10006', vin: 'Proposé Six', plat: 'Frites sauce', saison: '19', episode: '7', date: '2026-10-23' }); ouvrirSuppressionSuggestionV2()",
+    "fermerRetraitV2(); ALL_CURIEUXBEGIN.pop()", "ouvrirSuppressionSuggestionV2()", "confirmerRetraitV2(); confirmerRetraitV2()",
     "fermerSuggestionsV2()", "burgerV2Click('notes')", "ouvrirNoteEditV2(2)", "supprimerNoteEditV2()", "confirmerRetraitV2()", "fermerNotesV2()"]],
   // Curieux Bégin, « Afficher » (30 nov. 2026, l'utilisateur : « Quand j'entre sur curieux, j'ai toutes les émissions et leurs
   // suggestions ») : en entrant, tout, rien de coché ; « Mes vins » = ceux que j'ai eus (Château Un, acheté) — une proposition

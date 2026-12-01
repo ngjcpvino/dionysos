@@ -161,13 +161,22 @@ function ouvrirSuggestionV2(codeSAQ, retour, row, sommelier, note, nomVin) {
 function ouvrirSuppressionSuggestionV2() {
   var e = suggestionEditV2;
   if (!e.row) return;
-  var w = vinParCodeSAQV2(e.codeSAQ);
-  var seule = !(ALL_SUGGESTIONS || []).some(function(s) { return s.row !== e.row && memeCodeV2(s.codeSAQ, e.codeSAQ); });
-  var eu = !!w && vinEuV2(w);
-  var fiche = !!w && seule && estPropositionV2(w) && !eu;
-  RETRAIT_V2 = { confirmer: confirmerSuppressionSuggestionV2 };
-  montrerConfirmationV2(document.getElementById('suggestionEditV2-nom').textContent, document.getElementById('suggestionEditV2-origine').textContent,
-    'Supprimer', 'Supprimer cette note ?' + (fiche ? ' Ce vin n\'a jamais été acheté : sa fiche part aussi.' : w ? ' Le vin reste' + (eu ? ', avec son historique.' : '.') : ''));
+  // ce que tu verras ensuite (30 nov. 2026, l'utilisateur : « le message n'est pas représentatif ») : un vin eu reste dans tes vins ;
+  // un vin à découvrir que plus rien ne recommande (ni une autre note, ni Curieux Bégin) quitte « À découvrir » — sa fiche part,
+  // comme au serveur (supprimerSuggestion) ; sinon il y reste. Curieux Bégin est lu au besoin, pour le savoir.
+  var charger = chargeurCurieuxBeginV2();
+  (charger ? charger() : Promise.resolve()).then(function() {
+    var w = vinParCodeSAQV2(e.codeSAQ);
+    var eu = !!w && vinEuV2(w);
+    var autres = (ALL_SUGGESTIONS || []).some(function(s) { return s.row !== e.row && memeCodeV2(s.codeSAQ, e.codeSAQ); }) ||
+      (ALL_CURIEUXBEGIN || []).some(function(a) { return memeCodeV2(a.codeSAQ, e.codeSAQ); });
+    var part = !eu && !autres && (!w || estPropositionV2(w));
+    RETRAIT_V2 = { confirmer: confirmerSuppressionSuggestionV2, part: part };
+    montrerConfirmationV2(document.getElementById('suggestionEditV2-nom').textContent, document.getElementById('suggestionEditV2-origine').textContent,
+      'Supprimer', 'Supprimer cette note ?' + (eu ? ' Le vin reste dans tes vins, avec son historique.'
+        : part ? ' C\'était sa seule recommandation : le vin quitte « À découvrir ».'
+        : ' Le vin reste dans « À découvrir »' + (autres ? ', avec ses autres recommandations.' : '.')));
+  }).catch(signalerErreurV2);
 }
 
 function confirmerSuppressionSuggestionV2(r) {
@@ -189,7 +198,7 @@ function confirmerSuppressionSuggestionV2(r) {
       afficherSuggestionsV2();
       rafraichirRechercheSiOuverteV2();
     }
-    afficherMessage(fiche ? 'Note et fiche supprimées' : 'Note supprimée');
+    afficherMessage(r.part ? 'Note supprimée : le vin quitte « À découvrir »' : 'Note supprimée');
   }).catch(function(err) {
     r.enCours = false;
     messageErreurV2('Erreur : ' + causeServeurV2(err));
