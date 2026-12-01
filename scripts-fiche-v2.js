@@ -1187,6 +1187,10 @@ function ouvrirRetraitV2(row, bottle) {
   if (row && !b) return;
   var n = bouteilles.length, saq = ((CURRENT_WINE_DATA || {})['Code SAQ'] || '').toString().trim();
   var notes = saq ? (ALL_SUGGESTIONS || []).filter(function(s) { return memeCodeV2(s.codeSAQ, saq); }).length : 0;   // ses notes de sommelier
+  var achats = achatsVinFicheV2(ALL_ACHATS || []).length;
+  // ce qui part avec lui, seulement ce qui existe (30 nov. 2026 : une proposition disait « Ses achats… » sans en avoir)
+  var partent = [achats ? 'ses achats' : '', notes > 1 ? 'ses ' + notes + ' notes de sommelier' : notes ? 'sa note de sommelier' : ''].filter(Boolean);
+  var suite = partent.length ? ' ' + partent.join(' et ').replace(/^s/, 'S') + (achats || notes > 1 ? ' disparaissent aussi.' : ' disparaît aussi.') : '';
   RETRAIT_V2 = b ? { row: row, bottle: bottle, entree: entreeBouteilleV2(b), enTrop: false } : { vin: true };
   document.getElementById('retraitV2-nom').textContent = document.getElementById('ficheV2-nom').textContent;
   document.getElementById('retraitV2-origine').textContent = document.getElementById('ficheV2-origine').textContent;
@@ -1194,8 +1198,7 @@ function ouvrirRetraitV2(row, bottle) {
   document.getElementById('retraitV2-barre').textContent = b ? 'Retirer' : 'Supprimer';
   document.getElementById('retraitV2-texte').textContent = b
     ? 'Retirer la bouteille ' + texteBouteilleRetraitV2(b) + ' ? Elle sort de la cave, sans rien à l\'historique.'
-    : 'Supprimer ce vin' + (n > 1 ? ' et ses ' + n + ' bouteilles' : n ? ' et sa bouteille' : '') + ' ? Ses achats' +
-      (notes > 1 ? ' et ses ' + notes + ' notes de sommelier' : notes ? ' et sa note de sommelier' : '') + ' disparaissent aussi.';
+    : 'Supprimer ce vin' + (n > 1 ? ' et ses ' + n + ' bouteilles' : n ? ' et sa bouteille' : '') + ' ?' + suite;
   rendreEnTropRetraitV2();
   montrerPageV2('retraitV2Overlay');
 }
