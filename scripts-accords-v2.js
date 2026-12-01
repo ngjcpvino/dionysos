@@ -120,7 +120,7 @@ function ouvrirNoteEditV2(row) {
   var n = row ? (ALL_NOTES || []).filter(function(x) { return String(x.row) === String(row); })[0] : null;
   // une ancienne note (texte libre seulement) : son texte est rappelé pour le reprendre en cépages / appellations
   var ancien = n && !listeNoteV2(n.cepages).length && !listeNoteV2(n.appellations).length ? (n.appelle || '') : '';
-  noteEditV2 = { row: row || 0, ancien: ancien };
+  noteEditV2 = { row: row || 0, ancien: ancien, aliments: n ? (n.aliments || '') : '' };
   PASTILLES_V2.noteEditV2 = { valeurs: { cepages: listeNoteV2(n && n.cepages), appellations: listeNoteV2(n && n.appellations) }, connues: valeursConnuesNoteV2, champs: ['cepages', 'appellations'] };
   ['cepages', 'appellations'].forEach(function(champ) {
     var menu = document.getElementById('noteEditV2-' + champ + '-menu');
@@ -159,11 +159,23 @@ function confirmerNoteEditV2() {
   }).catch(signalerErreurV2);
 }
 
+// Supprimer une note d'accord : la même confirmation que partout (30 nov. 2026 ; avant, elle partait sans rien demander) ;
+// le serveur n'efface que si la ligne porte encore ces aliments
 function supprimerNoteEditV2() {
   if (!noteEditV2.row) return;
-  appelBackend('supprimerNoteAccord', { row: noteEditV2.row }, { spinner: 'Suppression' }).then(function() {
+  RETRAIT_V2 = { confirmer: confirmerSuppressionNoteV2 };
+  montrerConfirmationV2('Note d\'accord', noteEditV2.aliments, 'Supprimer', 'Supprimer cette note ?');
+}
+
+function confirmerSuppressionNoteV2(r) {
+  appelBackend('supprimerNoteAccord', { row: noteEditV2.row, aliments: noteEditV2.aliments }, { spinner: 'Suppression' }).then(function(res) {
+    verifierReponseV2(res);
+    if (!res || res.success === false) throw new Error((res && res.message) || 'refusé');
     return rechargerNotesV2('Suppression', 'Note supprimée');
-  }).catch(signalerErreurV2);
+  }).then(fermerRetraitV2).catch(function(err) {
+    r.enCours = false;
+    messageErreurV2('Erreur : ' + causeServeurV2(err));
+  });
 }
 
 // Après une écriture dans Nos notes : les notes relues, l'éditeur fermé, la page et la Recherche redessinées, puis le message

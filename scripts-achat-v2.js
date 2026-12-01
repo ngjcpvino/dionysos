@@ -100,7 +100,52 @@ function ouvrirSuggestionV2(codeSAQ, retour, row, sommelier, note, nomVin) {
   document.getElementById('suggestionEditV2-origine').textContent = [w.Pays, w.Region, w.Appellation].filter(Boolean).map(decodeHTML).join(' • ');
   document.getElementById('suggestionEditV2-note').value = note || '';
   remplirMenuSommelierSuggestionV2(sommelier || '', !row);
+  document.getElementById('suggestionEditV2-btn-supprimer').style.display = row ? 'flex' : 'none';
   document.getElementById('suggestionEditV2Overlay').style.display = 'flex';
+}
+
+// Supprimer la note (30 nov. 2026, l'utilisateur : « pour un vin que j'ai déjà bu, je ne peux pas supprimer la fiche pour
+// enlever une proposition » ; sur aperçu, le rond sous « Enregistrer » : « A ») : la confirmation dit ce qui part. Une
+// proposition jamais eue dont c'est la seule note perd aussi sa fiche — le serveur en décide pareil (supprimerSuggestion).
+function ouvrirSuppressionSuggestionV2() {
+  var e = suggestionEditV2;
+  if (!e.row) return;
+  Promise.all([achatsV2(' '), ALL_HISTORIQUE.length ? null :
+    appelBackend('getHistorique', {}, { spinner: ' ' }).then(function(data) { ALL_HISTORIQUE = data || []; })]).then(function() {
+    var w = vinParCodeSAQV2(e.codeSAQ);
+    var seule = !(ALL_SUGGESTIONS || []).some(function(s) { return s.row !== e.row && memeCodeV2(s.codeSAQ, e.codeSAQ); });
+    var eu = !!w && vinEuV2(w);
+    var fiche = !!w && seule && estPropositionV2(w) && !eu;
+    RETRAIT_V2 = { confirmer: confirmerSuppressionSuggestionV2 };
+    montrerConfirmationV2(document.getElementById('suggestionEditV2-nom').textContent, document.getElementById('suggestionEditV2-origine').textContent,
+      'Supprimer', 'Supprimer cette note ?' + (fiche ? ' Ce vin n\'a jamais été acheté : sa fiche part aussi.' : w ? ' Le vin reste' + (eu ? ', avec son historique.' : '.') : ''));
+  }).catch(signalerErreurV2);
+}
+
+function confirmerSuppressionSuggestionV2(r) {
+  var e = suggestionEditV2, fiche = false;
+  appelBackend('supprimerSuggestion', { row: e.row, codeSAQ: e.codeSAQ }, { spinner: 'Suppression' }).then(function(res) {
+    verifierReponseV2(res);
+    if (!res || res.success === false) throw new Error((res && res.message) || 'refusé');
+    fiche = !!res.fiche;
+    if (fiche) { ALL_ACHATS = null; return rechargerInventaireV2('Suppression'); }
+  }).then(function() {
+    return appelBackend('getSuggestions', {}, { spinner: 'Suppression' });
+  }).then(function(data) {
+    ALL_SUGGESTIONS = data || [];
+    fermerRetraitV2();
+    fermerSuggestionEditV2();
+    if (e.retour === 'fiche') {
+      if (fiche) finSuppressionVinV2(); else chargerSuggestionsFicheV2(e.codeSAQ);
+    } else {
+      afficherSuggestionsV2();
+      rafraichirRechercheSiOuverteV2();
+    }
+    afficherMessage(fiche ? 'Note et fiche supprimées' : 'Note supprimée');
+  }).catch(function(err) {
+    r.enCours = false;
+    messageErreurV2('Erreur : ' + causeServeurV2(err));
+  });
 }
 
 function remplirMenuSommelierSuggestionV2(actuel, modifiable) {

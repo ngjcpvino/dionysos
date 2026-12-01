@@ -1192,13 +1192,19 @@ function ouvrirRetraitV2(row, bottle) {
   var partent = [achats ? 'ses achats' : '', notes > 1 ? 'ses ' + notes + ' notes de sommelier' : notes ? 'sa note de sommelier' : ''].filter(Boolean);
   var suite = partent.length ? ' ' + partent.join(' et ').replace(/^s/, 'S') + (achats || notes > 1 ? ' disparaissent aussi.' : ' disparaît aussi.') : '';
   RETRAIT_V2 = b ? { row: row, bottle: bottle, entree: entreeBouteilleV2(b), enTrop: false } : { vin: true };
-  document.getElementById('retraitV2-nom').textContent = document.getElementById('ficheV2-nom').textContent;
-  document.getElementById('retraitV2-origine').textContent = document.getElementById('ficheV2-origine').textContent;
-  document.getElementById('retraitV2-action').textContent = b ? 'Retirer' : 'Supprimer';
-  document.getElementById('retraitV2-barre').textContent = b ? 'Retirer' : 'Supprimer';
-  document.getElementById('retraitV2-texte').textContent = b
+  montrerConfirmationV2(document.getElementById('ficheV2-nom').textContent, document.getElementById('ficheV2-origine').textContent, b ? 'Retirer' : 'Supprimer', b
     ? 'Retirer la bouteille ' + texteBouteilleRetraitV2(b) + ' ? Elle sort de la cave, sans rien à l\'historique.'
-    : 'Supprimer ce vin' + (n > 1 ? ' et ses ' + n + ' bouteilles' : n ? ' et sa bouteille' : '') + ' ?' + suite;
+    : 'Supprimer ce vin' + (n > 1 ? ' et ses ' + n + ' bouteilles' : n ? ' et sa bouteille' : '') + ' ?' + suite);
+}
+// La confirmation, par-dessus la page qui la demande (le gabarit des pages vin) : retirer une bouteille, supprimer un vin,
+// une note de sommelier ou une note d'accord (30 nov. 2026). RETRAIT_V2 est posé avant ; RETRAIT_V2.confirmer : ce que fait
+// « Supprimer » ailleurs que dans la fiche (il remet enCours à faux s'il échoue).
+function montrerConfirmationV2(nom, origine, action, texte) {
+  document.getElementById('retraitV2-nom').textContent = nom;
+  document.getElementById('retraitV2-origine').textContent = origine;
+  document.getElementById('retraitV2-action').textContent = action;
+  document.getElementById('retraitV2-barre').textContent = action;
+  document.getElementById('retraitV2-texte').textContent = texte;
   rendreEnTropRetraitV2();
   montrerPageV2('retraitV2Overlay');
 }
@@ -1225,6 +1231,7 @@ function confirmerRetraitV2() {
   var r = RETRAIT_V2;
   if (!r || r.enCours) return;
   r.enCours = true;
+  if (r.confirmer) { r.confirmer(r); return; }
   var appel = r.vin
     ? appelBackend('supprimerVin', { codebarre: CURRENT_WINE_CODEBARRE }, { spinner: 'Suppression' })
     : appelBackend('actionBouteille', { row: r.row, action: 'retirer', bottle: r.bottle, enTrop: r.enTrop }, { spinner: 'Retrait' });
