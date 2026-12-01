@@ -56,10 +56,15 @@ function attributsADecouvrirV2(g) { return attributsVinV2(g.wine, g.cbRef); }
 // Qui l'a recommandé : les sommeliers de ses notes, « Curieux Bégin »
 function quisADecouvrirV2(g) { return g.mentions.map(function(m) { return m.s ? m.s.sommelier : 'Curieux Bégin'; }); }
 
-// Un vin à découvrir et ses mentions — sans fiche, ce que Curieux Bégin en sait tient lieu de fiche
-function groupeADecouvrirV2(g) {
+// Le vin d'un vin à découvrir : sa fiche, ou ce que Curieux Bégin en sait (la page, la Liste d'achat)
+function vinADecouvrirV2(g) {
   var a = g.cbRef || {};
-  var w = g.wine || { Nom: a.vin, Couleur: a.type, Pays: a.pays, Cepage: a.cepage, Appellation: a.appellation, Prix: (a.prix || '').toString().replace(',', '.'), 'Photo URL': a.photo, 'Code SAQ': g.codeSAQ };
+  return g.wine || { Nom: a.vin, Couleur: a.type, Pays: a.pays, Cepage: a.cepage, Appellation: a.appellation, Prix: (a.prix || '').toString().replace(',', '.'),
+    'Photo URL': a.photo, 'Code SAQ': g.codeSAQ, 'Code-barres': '' };
+}
+// Un vin à découvrir et ses mentions
+function groupeADecouvrirV2(g) {
+  var w = vinADecouvrirV2(g);
   var nom = nomADecouvrirV2(g) || '—';
   var onclick = g.codeSAQ.indexOf('cb:') === 0 ? tapFicheV2(g.codeSAQ.slice(3), 'suggestions') : 'window.open(\'https://www.saq.com/fr/' + g.codeSAQ + '\', \'_blank\')';
   var carteVin = carteV2({ classes: 'histo-vin ' + couleurClasseV2(w.Couleur), onclick: onclick, photo: w['Photo URL'], titre: nom,
@@ -341,7 +346,7 @@ function chargerDecouvertesV2() {
     promosDecEnCours = false;
     // sinon le verre tournerait pour rien ; rechoisir la liste relance le chargement
     if (achatV2Ouvert() && achatV2Mode === 'decouvertes') {
-      document.getElementById('achatV2-cartes').innerHTML = '<div class="texte-secondaire">Découvertes indisponibles' + (e && e.message ? ' : ' + e.message : '') + ' — rechoisis la liste pour réessayer</div>';
+      document.getElementById('achatV2-cartes').innerHTML = '<div class="texte-secondaire">Promos SAQ indisponibles' + (e && e.message ? ' : ' + e.message : '') + ' — rechoisis la liste pour réessayer</div>';
     }
   });
 }
@@ -400,6 +405,16 @@ function baseListeAchatV2() {
       };
     });
   }
+  // « À découvrir » (30 nov. 2026, l'utilisateur : « Oui ») : les mêmes vins que la page (Curieux Bégin compris), toucher → la
+  // SAQ ; dessous, qui l'a recommandé. Copiés : une fiche en mémoire n'est jamais marquée pour les autres listes.
+  if (achatV2Mode === 'suggestions') {
+    var aDecouvrir = vinsADecouvrirV2().map(function(g) {
+      var quis = [];
+      quisADecouvrirV2(g).forEach(function(q) { if (q && quis.indexOf(q) === -1) quis.push(q); });
+      return Object.assign({}, vinADecouvrirV2(g), { __decouverte: g.codeSAQ.indexOf('cb:') !== 0, __quis: quis });
+    });
+    return achatV2PromoSeul ? aDecouvrir.filter(function(w) { return !!promoDuVinV2(w); }) : aDecouvrir;
+  }
   var grouped = {};
   (ALL_DATA || []).forEach(function(item) {
     var key = cleVinV2(item);
@@ -410,8 +425,6 @@ function baseListeAchatV2() {
   var out;
   if (achatV2Mode === 'favoris') {
     out = arr.filter(function(g) { return (g.wine.Favori || '') === 'Oui'; });
-  } else if (achatV2Mode === 'suggestions') {
-    out = arr.filter(function(g) { return (g.wine.Racheter || '').toString().trim() === ''; });
   } else if (achatV2Mode === 'nepasracheter') {
     out = arr.filter(function(g) { return (g.wine.Racheter || '') === 'Non'; });
   } else {
@@ -479,7 +492,8 @@ function remplirFiltresAchatV2() {
     }
   }
 
-  remplirMenuFiltreV2('achatV2', 'sommelier', sommeliersConnusV2());
+  remplirMenuFiltreV2('achatV2', 'sommelier', achatV2Mode === 'suggestions'
+    ? valeursUniquesV2(base.reduce(function(l, w) { return l.concat(w.__quis.map(function(q) { return { q: q }; })); }, []), 'q') : sommeliersConnusV2());
 }
 
 function toggleAchatPromoSeulV2() {
@@ -510,7 +524,7 @@ function appliquerFiltresAchatV2() {
     remplirFiltresAchatV2();
     document.getElementById('achatV2-compte').textContent = '';
     document.getElementById('achatV2-cartes').innerHTML = '<div class="spinner-en-ligne">' + verreSpinnerHtmlV2() +
-      '<div class="spinner-texte">Découvertes · <span id="achatV2-compteur">' + dureeDecouvertesV2() + '</span></div>' +
+      '<div class="spinner-texte">Promos SAQ · <span id="achatV2-compteur">' + dureeDecouvertesV2() + '</span></div>' +
       '<div class="texte-secondaire sans-majuscules">Patience… la SAQ envoie toutes ses promotions. Ça peut prendre une minute ou deux.</div></div>';
     if (!COMPTEUR_DEC_V2) COMPTEUR_DEC_V2 = setInterval(function() {
       var el = document.getElementById('achatV2-compteur');
@@ -528,7 +542,7 @@ function appliquerFiltresAchatV2() {
       passeFiltreV2(f.cepage, i.Cepage, contientCepageV2) &&
       passeFiltreV2(f.appellation, i.Appellation) &&
       passeFiltreV2(f.pastille, i['Pastille gout'], contientTexteV2) &&
-      (!f.sommelier || passeFiltreV2(f.sommelier, sommeliersDuVinV2((i['Code SAQ'] || '').toString().trim()), listeContientV2));
+      (!f.sommelier || passeFiltreV2(f.sommelier, quisDuVinAchatV2(i), listeContientV2));
   });
   afficherCartesAchatV2(filtered);
   majEntonnoirAchatV2();
@@ -537,6 +551,9 @@ function appliquerFiltresAchatV2() {
 function cleCartePanierV2(w) {
   return ((w['Code-barres'] || w['Code SAQ'] || w.Nom || '') + '').toString().trim().replace(/\s+/g, '');
 }
+
+// Qui a recommandé ce vin : « À découvrir » le sait déjà (Curieux Bégin compris) ; sinon, les notes des sommeliers
+function quisDuVinAchatV2(w) { return w.__quis || sommeliersDuVinV2((w['Code SAQ'] || '').toString().trim()); }
 
 function sommeliersDuVinV2(codeSAQ) {
   var c = (codeSAQ || '').toString().trim();
@@ -625,7 +642,7 @@ function afficherCartesAchatV2(liste) {
     var nom = decodeHTML(w.Nom || '—');
     var sous = sousVinV2(w);
     if (achatV2Mode === 'suggestions') {
-      var soms = sommeliersDuVinV2(codeSAQ);
+      var soms = quisDuVinAchatV2(w);
       if (soms.length) sous = [sous, '<span class="color-primary">' + soms.join(', ') + '</span>'].filter(Boolean).join('<br>');
     }
     var onclick;
@@ -662,7 +679,7 @@ function togglePanierSessionV2(cle, ev) {
 function libelleCompteAchatV2(n) {
   var txt;
   if (achatV2Mode === 'decouvertes') txt = n + ' vin' + (n > 1 ? 's' : '') + ' en promotion';
-  else if (achatV2Mode === 'suggestions') txt = n + ' proposition' + (n > 1 ? 's' : '');
+  else if (achatV2Mode === 'suggestions') txt = n + ' vin' + (n > 1 ? 's' : '') + ' à découvrir';
   else if (achatV2Mode === 'nepasracheter') txt = n + ' vin' + (n > 1 ? 's' : '') + ' à ne pas racheter';
   else if (achatV2Mode === 'favoris') txt = n + ' vin' + (n > 1 ? 's' : '');
   else txt = n + ' vin' + (n > 1 ? 's' : '');
