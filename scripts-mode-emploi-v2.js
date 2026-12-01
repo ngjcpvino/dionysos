@@ -140,7 +140,7 @@ var VISITES_V2 = [
     { ecran: 'notesFiltres', cible: "#notesV2-filtres .roundel", question: "Je veux garder un accord entendu quelque part",
       texte: "Nos notes : une phrase entendue, comme « asperge et crabe appellent un chablis ». Tu dis ce qu'elle appelle — cépages, appellations — et Dionysos montre tes vins qui y répondent." },
     { ecran: 'suggestionsFiltres', cible: "#suggestionsV2-filtres .roundel", question: "Je veux noter le conseil d'un sommelier",
-      texte: "Propositions : les vins que les sommeliers t'ont conseillés. « Ajouter » en garde un nouveau, avec ce qu'il en a dit." },
+      texte: "À découvrir : les vins qu'on t'a recommandés et que tu n'as jamais eus — les notes des sommeliers et Curieux Bégin, la plus récente en haut. Touche un vin : la SAQ. « Ajouter » (dans l'entonnoir) en garde un nouveau, avec ce qu'on en a dit." },
     { ecran: 'recherche', cible: "#rechercheV2-champ", question: "Je veux chercher un mot partout",
       texte: "La loupe de l'accueil cherche partout d'un coup : tes vins, Nos notes, les propositions, Chartier, les recettes de la SAQ et Curieux Bégin." }
   ] },

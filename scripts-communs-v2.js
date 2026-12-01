@@ -219,12 +219,23 @@ function carteSuggestionV2(s, codeSAQ, nom, retour) {
     onclick: 'ouvrirApresTap(function(){ouvrirSuggestionV2(\'' + codeSAQ + '\', \'' + retour + '\', ' + s.row + ', \'' + esc(s.sommelier) + '\', \'' + esc(s.note) + '\', \'' + esc(nom) + '\')})' });
 }
 // …un plat de Curieux Bégin → sa recette sur le site de l'émission
-function cartePlatCurieuxBeginV2(a, sous) {
+// (titre : à la place du plat — « Curieux Bégin » dans À découvrir, le plat passe alors dessous)
+function cartePlatCurieuxBeginV2(a, sous, titre) {
   var url = 'https://cuisinez.telequebec.tv/recettes/' + a.recetteId + '/' + a.slug;
-  return carteV2({ classes: 'histo-mets', onclick: 'window.open(\'' + url + '\', \'_blank\')', titre: decodeHTML(a.plat || ''), sous: sous,
+  return carteV2({ classes: 'histo-mets', onclick: 'window.open(\'' + url + '\', \'_blank\')', titre: titre || decodeHTML(a.plat || ''), sous: sous,
     droite: a.saison ? 'Saison ' + a.saison + (a.episode ? '-' + a.episode : '') : '' });
 }
 
+// Un vin que j'ai eu (30 nov. 2026, l'utilisateur : « Mes vins » = la cave, ceux que j'ai eus ; les autres sont « À découvrir ») :
+// le serveur le dit pour chaque vin (« Eu » de l'inventaire : une bouteille inscrite, un achat ou une ligne de l'Historique).
+// Un serveur pas encore à jour : l'ancienne règle (une proposition sans bouteille en cave n'est pas eue).
+function vinEuV2(w) { return w.Eu !== undefined ? !!w.Eu : !(estPropositionV2(w) && !bouteilleEnCaveV2(w)); }
+// Un nouveau pays : une appellation choisie qui n'y existe pas se vide (jamais une liste vide sans raison) — attrs : le pays
+// et l'appellation de chaque vin que la page peut montrer (Curieux Bégin, À découvrir)
+function viderAppellationHorsPaysV2(f, cle, attrs) {
+  if (cle !== 'pays' || !f.appellation) return;
+  if (!attrs.some(function(x) { return passeFiltreV2(f.pays, x.pays, memeTexteV2) && memeTexteV2(x.appellation, valeurChoixV2(f.appellation)); })) f.appellation = '';
+}
 // Une bouteille encore en cave : ni bue, ni sortie. (Le serveur rend un vin sans bouteille active en « Bu »,
 // bouteille 0 ; le Statut « Suggestion » n'existe pas dans les données.)
 function bouteilleEnCaveV2(i) { var s = i.Statut || 'En stock'; return s !== 'Bu' && s !== 'Sorti'; }
@@ -280,9 +291,9 @@ function grouperVinsV2(data) {
   });
 }
 
-// Un vin qui a une bouteille n'est jamais une proposition (même si sa case Racheter est restée vide)
+// Un vin jamais eu, sans bouteille : « À découvrir » (30 nov. 2026 ; avant : « Proposition », d'après « Racheter » vide)
 function caseDroiteV2(w, count) {
-  return (!count && w && estPropositionV2(w)) ? 'Proposition' : (count + ' btl');
+  return (!count && w && !vinEuV2(w)) ? 'À découvrir' : (count + ' btl');
 }
 
 // ==================== MENU BURGER V2 ====================
@@ -613,11 +624,12 @@ var PANNEAUX_V2 = {
   },
   suggestions: {
     prefixe: 'suggestionsV2',
-    etat: function() { return filtresSuggestionsV2; }, vide: { sommelier: '', couleur: '', cave: false },
+    etat: function() { return filtresSuggestionsV2; }, vide: { sommelier: '', couleur: '', cepage: '', pays: '', appellation: '' },
     rafraichir: function() { remplirFiltresSuggestionsV2(); afficherSuggestionsV2(); }, champs: ['suggestionsV2-f-texte'],
-    filtres: [['sommelier', 'Sommelier'], ['couleur', 'Couleur']],
+    apresChoix: function(cle) { viderAppellationHorsPaysV2(filtresSuggestionsV2, cle, vinsADecouvrirV2().map(attributsADecouvrirV2)); },
+    filtres: [['sommelier', 'Sommelier'], ['couleur', 'Couleur'], ['cepage', 'Cépage'], ['pays', 'Pays'], ['appellation', 'Appellation']],
     apres: '<div class="panneau-separateur"></div>' +
-           '<input type="text" id="suggestionsV2-f-texte" class="champ-saisie" placeholder="Chercher dans les notes" oninput="afficherSuggestionsV2()">',
+           '<input type="text" id="suggestionsV2-f-texte" class="champ-saisie" placeholder="Chercher un vin, une note, un plat" oninput="afficherSuggestionsV2()">',
     apresReinit: '<div class="roundel" onclick="ajouterDepuisSuggestionsV2()"><span class="roundel-anneau"></span><span class="roundel-barre">Ajouter</span></div>'
   },
   curieuxbegin: {

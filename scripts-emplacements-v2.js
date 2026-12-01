@@ -92,7 +92,7 @@ function appellationsEmpV2(baseVin) {
 function baseFiltresVinEmpV2() {
   var f = filtresEmpV2;
   if (empV2Mode === 'fammanquante') {
-    return (ALL_DATA || []).filter(function(i){ return !estPropositionV2(i); });
+    return (ALL_DATA || []).filter(vinEuV2);
   }
   if (f.meuble === 'À ranger') return bouteillesEnCaveV2('aranger');
   return (f.meuble ? bouteillesDuMeubleV2(f.meuble) : bouteillesEnCaveV2('rangees')).filter(function(i){

@@ -43,7 +43,7 @@ function vinsDeLaNoteV2(n, groupes) {
   var cles = {};
   ceps.forEach(function(c) { cles[cleCepageV2(cepageCommunV2(c))] = true; });
   return groupes.filter(function(g) {
-    if (estPropositionV2(g.wine)) return false;
+    if (!vinEuV2(g.wine)) return false;
     if (filtresNotesV2.cave && !g.count) return false;
     if (!ceps.length && !apps.length) {
       return [g.wine.Cepage, g.wine.Appellation].some(function(v) {
@@ -632,9 +632,13 @@ function retourVinsSelonSaqV2() {
 var filtresCurieuxBeginV2 = filtresVidesV2('curieuxBeginV2');
 
 function ouvrirCurieuxBeginV2() {
-  ouvrirPageFiltreeV2('curieuxBeginV2', ALL_CURIEUXBEGIN ? null : function() {
+  ouvrirPageFiltreeV2('curieuxBeginV2', chargeurCurieuxBeginV2(), 'Curieux Bégin');
+}
+// Curieux Bégin en mémoire, lu au besoin (sa page, À découvrir) : null s'il y est déjà
+function chargeurCurieuxBeginV2() {
+  return ALL_CURIEUXBEGIN ? null : function() {
     return appelBackend('getCurieuxBegin', {}, { spinner: ' ' }).then(function(data) { ALL_CURIEUXBEGIN = data || []; });
-  }, 'Curieux Bégin');
+  };
 }
 
 function fermerCurieuxBeginV2() {
@@ -644,15 +648,9 @@ function fermerCurieuxBeginV2() {
 // Après un choix dans le panneau (moteur commun : choisirFiltreV2) — nouveau pays : une appellation qui n'y
 // existe pas se vide (jamais une liste vide sans raison)
 function apresChoixFiltreCurieuxBeginV2(cle) {
-  var f = filtresCurieuxBeginV2;
-  if (cle !== 'pays' || !f.appellation) return;
   var infos = saqInfosV2();
-  var garde = (ALL_CURIEUXBEGIN || []).some(function(a) {
-    if (!cbDansModeV2(a, infos)) return false;
-    var x = attributsVinCbV2(a, infos);
-    return passeFiltreV2(f.pays, x.pays, memeTexteV2) && memeTexteV2(x.appellation, valeurChoixV2(f.appellation));
-  });
-  if (!garde) f.appellation = '';
+  viderAppellationHorsPaysV2(filtresCurieuxBeginV2, cle, (ALL_CURIEUXBEGIN || []).filter(function(a) { return cbDansModeV2(a, infos); })
+    .map(function(a) { return attributsVinCbV2(a, infos); }));
 }
 
 function remplirFiltresCurieuxBeginV2() {
@@ -687,31 +685,14 @@ function remplirFiltresCurieuxBeginV2() {
 
 // « Afficher » (30 nov. 2026, l'utilisateur : « Quand j'entre sur curieux, j'ai toutes les émissions et leurs suggestions.
 // Le filtre mes vins ne devrait pas être coché ») : rien de coché en entrant = tout ; le choix coché, retouché, se décoche.
-// « Mes vins » et « Vins à découvrir » ont besoin des achats et de l'Historique (vinEuV2) : lus au besoin.
+// « Mes vins » = ceux que j'ai eus (vinEuV2 : 30 nov. 2026, « j'ai 31 vins qui dit que ce sont mes vins, ben c'est pas vrai » —
+// ses propositions jamais achetées y étaient) ; une proposition jamais achetée va avec les vins à découvrir.
 function choisirModeCurieuxBeginV2(mode) {
   var f = filtresCurieuxBeginV2;
   f.mode = (f.mode === mode) ? '' : mode;
   if (f.mode === 'horscave') f.cave = false; // « en cave » n'a pas de sens pour les vins à découvrir
-  var lire = !f.mode ? [] : [achatsV2(' '), ALL_HISTORIQUE.length ? null :
-    appelBackend('getHistorique', {}, { spinner: ' ' }).then(function(data) { ALL_HISTORIQUE = data || []; })];
-  Promise.all(lire).catch(function(err) {
-    f.mode = '';
-    messageErreurV2('Curieux Bégin : ' + causeV2(err));
-  }).then(function() {
-    remplirFiltresCurieuxBeginV2();
-    chargerCurieuxBeginV2();
-  });
-}
-
-// Un vin que j'ai eu (30 nov. 2026, l'utilisateur : « j'ai 31 vins qui dit que ce sont mes vins, ben c'est pas vrai » — ses
-// propositions jamais achetées y étaient) : une bouteille en cave, un achat ou une ligne de l'Historique (bu, donné,
-// « Import »), par son code SAQ ou l'un de ses codes-barres. Une proposition jamais achetée va avec les vins à découvrir.
-function vinEuV2(w) {
-  var saq = (w['Code SAQ'] || '').toString().trim(), codes = codesBarresDuVinV2(w);
-  function sien(x) {
-    return (saq && memeCodeV2(x.codeSAQ, saq)) || (x.codebarre || '').toString().split(',').some(function(c) { return codes.some(function(k) { return memeCodeV2(c, k); }); });
-  }
-  return (saq && vinEnCaveV2(saq, 'Code SAQ')) || (ALL_ACHATS || []).some(sien) || ALL_HISTORIQUE.some(sien);
+  remplirFiltresCurieuxBeginV2();
+  chargerCurieuxBeginV2();
 }
 
 // Vrai si l'accord appartient au mode affiché : rien de coché = tout ; « Mes vins » = un vin que j'ai eu ; « Vins à découvrir » = les autres.
@@ -725,8 +706,10 @@ function cbDansModeV2(a, infos) {
 
 // Couleur, cépage principal, pays et appellation d'un vin de Curieux Bégin : ceux de ma fiche si je l'ai,
 // sinon ceux que l'enrichissement SAQ a gardés (couleur d'après le type ; pays et appellation depuis le 25 oct. 2026).
-function attributsVinCbV2(a, infos) {
-  var w = infos[(a.codeSAQ || '').toString().trim()];
+function attributsVinCbV2(a, infos) { return attributsVinV2(infos[(a.codeSAQ || '').toString().trim()], a); }
+// …d'un vin : ma fiche (w) si je l'ai, sinon ce que Curieux Bégin en sait (a) — Curieux Bégin et À découvrir
+function attributsVinV2(w, a) {
+  a = a || {};
   if (w) return { couleur: couleurClasseV2(w.Couleur), cepage: decodeHTML(cepageDominant(w)), pays: decodeHTML(w.Pays || ''), appellation: decodeHTML(w.Appellation || '') };
   return { couleur: couleurClasseV2(a.type), cepage: cepagesDuTexteV2(a.cepage)[0] || '', pays: decodeHTML(a.pays || ''), appellation: decodeHTML(a.appellation || '') };
 }

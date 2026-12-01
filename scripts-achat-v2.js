@@ -1,7 +1,7 @@
 /* ============================================================
    © 2026 Dionysos — Tous droits réservés
    SCRIPTS-ACHAT-V2.JS
-   Liste d'achat, Propositions, inventaire de la succursale, succursales favorites, Facture SAQ
+   Liste d'achat, À découvrir (l'ancienne page Propositions), inventaire de la succursale, succursales favorites, Facture SAQ
 ============================================================ */
 
 // ==================== SUGGESTIONS V2 ====================
@@ -11,14 +11,62 @@ var filtresSuggestionsV2 = filtresVidesV2('suggestionsV2');
 // abandonnerAjoutSuggestionV2 (fermé ou erreur : retour aux Propositions) et oublierAjoutSuggestionV2 (autre route).
 var suggestionsV2Attente = false;
 
+// ==================== À DÉCOUVRIR (l'ancienne page Propositions ; le code garde « suggestions ») ====================
+// 30 nov. 2026, l'utilisateur : « Mes vins » = la cave, ceux que j'ai eus ; les recommandations = les vins à découvrir ; sur
+// aperçu : « A, mais avec les filtres habituels ». Tout vin recommandé que je n'ai jamais eu (vinEuV2) : une fiche jamais eue
+// (« il ne faut rien perdre » : elle reste dans la feuille, l'app la range ici) ou un vin de Curieux Bégin sans fiche. Une
+// carte par vin (toucher → la SAQ), dessous ses mentions, la plus récente d'abord : la note d'un sommelier (toucher → la
+// corriger, la supprimer) ou « Curieux Bégin » (le plat, la saison ; toucher → la recette). Le plus récent en haut.
 function ouvrirSuggestionsV2() {
-  montrerPageV2('suggestionsV2Container');
-  filtresSuggestionsV2 = filtresVidesV2('suggestionsV2');
-  var champTexte = document.getElementById('suggestionsV2-f-texte');
-  if (champTexte) champTexte.value = '';
-  remplirFiltresSuggestionsV2();
-  afficherSuggestionsV2();
+  ouvrirPageFiltreeV2('suggestionsV2', chargeurCurieuxBeginV2(), 'À découvrir');
   chargerPromosMesV2();   // en fond : les prix promo remplacent les prix réguliers à l'arrivée
+}
+
+// Les vins à découvrir : { codeSAQ, wine (ma fiche, ou null), cbRef (une ligne de Curieux Bégin), mentions, recent (aaaa-mm-jj) }
+function vinsADecouvrirV2() {
+  var infos = saqInfosV2(), parCode = {}, liste = [];
+  function vin(code, w) {
+    if (!parCode[code]) liste.push(parCode[code] = { codeSAQ: code, wine: w || null, cbRef: null, mentions: [], recent: '' });
+    return parCode[code];
+  }
+  function mention(code, m) {
+    var w = infos[code];
+    if (w && vinEuV2(w)) return;   // un vin que j'ai eu : sa recommandation reste dans sa fiche
+    var g = vin(code, w);
+    g.mentions.push(m);
+    if (m.jour > g.recent) g.recent = m.jour;
+    return g;
+  }
+  (ALL_DATA || []).forEach(function(w) {
+    if (!vinEuV2(w)) vin((w['Code SAQ'] || '').toString().trim() || 'cb:' + (w['Code-barres'] || ''), w);
+  });
+  (ALL_SUGGESTIONS || []).forEach(function(s) {
+    var d = s.date || '';   // jj-mm-aaaa
+    mention((s.codeSAQ || '').toString().trim(), { s: s, jour: d ? d.slice(6, 10) + '-' + d.slice(3, 5) + '-' + d.slice(0, 2) : '' });
+  });
+  (ALL_CURIEUXBEGIN || []).forEach(function(a) {
+    var g = mention((a.codeSAQ || '').toString().trim(), { a: a, jour: a.date || '' });
+    if (g && !g.cbRef) g.cbRef = a;
+  });
+  liste.forEach(function(g) { g.mentions.sort(function(x, y) { return y.jour.localeCompare(x.jour); }); });
+  return liste.sort(function(x, y) { return y.recent.localeCompare(x.recent) || nomADecouvrirV2(x).localeCompare(nomADecouvrirV2(y)); });
+}
+function nomADecouvrirV2(g) { return decodeHTML((g.wine ? g.wine.Nom : (g.cbRef || {}).vin) || ''); }
+function attributsADecouvrirV2(g) { return attributsVinV2(g.wine, g.cbRef); }
+// Qui l'a recommandé : les sommeliers de ses notes, « Curieux Bégin »
+function quisADecouvrirV2(g) { return g.mentions.map(function(m) { return m.s ? m.s.sommelier : 'Curieux Bégin'; }); }
+
+// Un vin à découvrir et ses mentions — sans fiche, ce que Curieux Bégin en sait tient lieu de fiche
+function groupeADecouvrirV2(g) {
+  var a = g.cbRef || {};
+  var w = g.wine || { Nom: a.vin, Couleur: a.type, Pays: a.pays, Cepage: a.cepage, Appellation: a.appellation, Prix: (a.prix || '').toString().replace(',', '.'), 'Photo URL': a.photo, 'Code SAQ': g.codeSAQ };
+  var nom = nomADecouvrirV2(g) || '—';
+  var onclick = g.codeSAQ.indexOf('cb:') === 0 ? tapFicheV2(g.codeSAQ.slice(3), 'suggestions') : 'window.open(\'https://www.saq.com/fr/' + g.codeSAQ + '\', \'_blank\')';
+  var carteVin = carteV2({ classes: 'histo-vin ' + couleurClasseV2(w.Couleur), onclick: onclick, photo: w['Photo URL'], titre: nom,
+    sous: sousVinV2(w), droite: blocPrixAchatV2(w) || null, droiteClasses: 'carte-droite-empilee' });
+  return '<div class="histo-groupe">' + carteVin + g.mentions.map(function(m) {
+    return m.s ? carteSuggestionV2(m.s, g.codeSAQ, nom, 'liste') : cartePlatCurieuxBeginV2(m.a, decodeHTML(m.a.plat || ''), 'Curieux Bégin');
+  }).join('') + '</div>';
 }
 
 function fermerSuggestionsV2() {
@@ -35,46 +83,44 @@ function saqInfosV2() {
 }
 
 function remplirFiltresSuggestionsV2() {
-  var f = filtresSuggestionsV2;
-  remplirMenuFiltreV2('suggestionsV2', 'sommelier', sommeliersConnusV2());
+  var f = filtresSuggestionsV2, vins = vinsADecouvrirV2(), quis = {};
+  vins.forEach(function(g) { quisADecouvrirV2(g).forEach(function(q) { if (q) quis[q] = true; }); });
+  var attrs = vins.map(attributsADecouvrirV2);
+  remplirMenuFiltreV2('suggestionsV2', 'sommelier', Object.keys(quis).sort(function(a, b) { return a.localeCompare(b); }));
   remplirMenuFiltreV2('suggestionsV2', 'couleur', valeursUniquesV2(ALL_DATA || [], 'Couleur'));
-
-  majToggleHautV2('suggestionsV2-cave', f.cave);
+  remplirMenuFiltreV2('suggestionsV2', 'cepage', menuCepagesV2(attrs.map(function(x) { return x.cepage; })));
+  remplirMenuFiltreV2('suggestionsV2', 'pays', valeursUniquesV2(attrs, 'pays'));
+  remplirMenuFiltreV2('suggestionsV2', 'appellation', valeursUniquesV2(attrs.filter(function(x) { return passeFiltreV2(f.pays, x.pays, memeTexteV2); }), 'appellation'));
 }
 
 function afficherSuggestionsV2() {
   var f = filtresSuggestionsV2;
   var champTexte = document.getElementById('suggestionsV2-f-texte');
   var texte = normaliserRechercheV2(champTexte ? champTexte.value.trim() : '');
-  var infos = saqInfosV2();
 
   var loupeS = document.getElementById('suggestionsV2-loupe');
-  if (loupeS) loupeS.classList.toggle('actif', !!(f.sommelier || f.couleur || f.cave || texte));
+  if (loupeS) loupeS.classList.toggle('actif', !!(f.sommelier || f.couleur || f.cepage || f.pays || f.appellation || texte));
 
-  var base = (ALL_SUGGESTIONS || []).filter(function(s) {
-    if (!passeFiltreV2(f.sommelier, s.sommelier)) return false;
-    if (texte && normaliserRechercheV2(s.note).indexOf(texte) === -1) return false;
-    var info = infos[s.codeSAQ] || {};
-    if (!passeFiltreV2(f.couleur, info.Couleur)) return false;
-    if (f.cave && !vinEnCaveV2(s.codeSAQ, 'Code SAQ')) return false;
-    return true;
+  var groupes = vinsADecouvrirV2().filter(function(g) {
+    var x = attributsADecouvrirV2(g);
+    if (!passeFiltreV2(f.sommelier, quisADecouvrirV2(g), listeContientV2)) return false;
+    if (!passeFiltreV2(f.couleur, x.couleur, function(classe, v) { return classe === couleurClasseV2(v); })) return false;
+    if (!passeFiltreV2(f.cepage, x.cepage, memeCepageV2)) return false;
+    if (!passeFiltreV2(f.pays, x.pays, memeTexteV2)) return false;
+    if (!passeFiltreV2(f.appellation, x.appellation, memeTexteV2)) return false;
+    return !texte || normaliserRechercheV2([nomADecouvrirV2(g)].concat(g.mentions.map(function(m) {
+      return m.s ? m.s.sommelier + ' ' + m.s.note : 'Curieux Bégin ' + m.a.plat;
+    })).join(' ')).indexOf(texte) !== -1;
   });
-
-  var grouped = {};
-  base.forEach(function(s) {
-    if (!grouped[s.codeSAQ]) grouped[s.codeSAQ] = { codeSAQ: s.codeSAQ, wine: infos[s.codeSAQ] || {}, items: [] };
-    grouped[s.codeSAQ].items.push(s);
-  });
-  var groupes = Object.values(grouped);
 
   var div = document.getElementById('suggestionsV2-cartes');
   document.getElementById('suggestionsV2-compte').textContent = groupes.length + ' vin' + (groupes.length > 1 ? 's' : '');
-  if (groupes.length === 0) { div.innerHTML = '<div class="texte-secondaire">Aucune proposition</div>'; return; }
+  if (groupes.length === 0) { div.innerHTML = '<div class="texte-secondaire">Aucun vin à découvrir</div>'; return; }
 
-  div.innerHTML = groupes.map(groupeSuggestionV2).join('');
+  div.innerHTML = groupes.map(groupeADecouvrirV2).join('');
 }
 
-// Un vin + ses propositions : même bloc sur la page Propositions et dans la recherche.
+// Un vin + ses propositions (les notes des sommeliers) : la section Propositions de la Recherche.
 function groupeSuggestionV2(g) {
   var w = g.wine;
   var cb = (w['Code-barres'] || '').toString().trim();
@@ -110,16 +156,13 @@ function ouvrirSuggestionV2(codeSAQ, retour, row, sommelier, note, nomVin) {
 function ouvrirSuppressionSuggestionV2() {
   var e = suggestionEditV2;
   if (!e.row) return;
-  Promise.all([achatsV2(' '), ALL_HISTORIQUE.length ? null :
-    appelBackend('getHistorique', {}, { spinner: ' ' }).then(function(data) { ALL_HISTORIQUE = data || []; })]).then(function() {
-    var w = vinParCodeSAQV2(e.codeSAQ);
-    var seule = !(ALL_SUGGESTIONS || []).some(function(s) { return s.row !== e.row && memeCodeV2(s.codeSAQ, e.codeSAQ); });
-    var eu = !!w && vinEuV2(w);
-    var fiche = !!w && seule && estPropositionV2(w) && !eu;
-    RETRAIT_V2 = { confirmer: confirmerSuppressionSuggestionV2 };
-    montrerConfirmationV2(document.getElementById('suggestionEditV2-nom').textContent, document.getElementById('suggestionEditV2-origine').textContent,
-      'Supprimer', 'Supprimer cette note ?' + (fiche ? ' Ce vin n\'a jamais été acheté : sa fiche part aussi.' : w ? ' Le vin reste' + (eu ? ', avec son historique.' : '.') : ''));
-  }).catch(signalerErreurV2);
+  var w = vinParCodeSAQV2(e.codeSAQ);
+  var seule = !(ALL_SUGGESTIONS || []).some(function(s) { return s.row !== e.row && memeCodeV2(s.codeSAQ, e.codeSAQ); });
+  var eu = !!w && vinEuV2(w);
+  var fiche = !!w && seule && estPropositionV2(w) && !eu;
+  RETRAIT_V2 = { confirmer: confirmerSuppressionSuggestionV2 };
+  montrerConfirmationV2(document.getElementById('suggestionEditV2-nom').textContent, document.getElementById('suggestionEditV2-origine').textContent,
+    'Supprimer', 'Supprimer cette note ?' + (fiche ? ' Ce vin n\'a jamais été acheté : sa fiche part aussi.' : w ? ' Le vin reste' + (eu ? ', avec son historique.' : '.') : ''));
 }
 
 function confirmerSuppressionSuggestionV2(r) {
@@ -526,13 +569,13 @@ function blocPrixAchatV2(w) {
   return prix ? '<div class="fs-12 color-white">' + prix + '</div>' : '';
 }
 
-// Cépages PRINCIPAUX déjà eus dans la cave (tout ALL_DATA, sauf les propositions — Racheter vide) — pour marquer les cépages nouveaux en Découvertes
+// Cépages PRINCIPAUX déjà eus (tout ALL_DATA, sauf les vins jamais eus : vinEuV2) — pour marquer les cépages nouveaux en Découvertes
 // Les cépages principaux (nom commun) de la cave : de tous ses vins, bus compris (la 🍇 des Découvertes), ou, enCave, de ses
 // seules bouteilles en cave, « À ranger » compris (le rond « Cépage absent », 28 nov. 2026)
 function cepagesPrincipauxCaveV2(enCave) {
   var s = {};
   (enCave ? bouteillesEnCaveV2() : ALL_DATA || []).forEach(function(w){
-    if (!enCave && estPropositionV2(w)) return;
+    if (!enCave && !vinEuV2(w)) return;
     var c = cleCommuneCepageV2(cepageDominant(w));
     if (c) s[c] = true;
   });

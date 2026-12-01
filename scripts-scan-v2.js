@@ -553,7 +553,7 @@ function rendreBlocsScanV2(scan) {
   var app = decodeHTML((scan.appellation || '').toString()).trim();
   var cep = decodeHTML((scan.cepage || '').toString()).replace(/\d+\s*%/g, '').trim();
   var groupes = grouperVinsV2((ALL_DATA || []).filter(function(w) {
-    if (estPropositionV2(w)) return false;
+    if (!vinEuV2(w)) return false;
     if (saq && (w['Code SAQ'] || '').toString().trim() === saq) return false;
     return !(scan.cb && memeCodeV2(w['Code-barres'], scan.cb));
   }));

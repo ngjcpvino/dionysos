@@ -60,8 +60,14 @@ module.exports = [
     "ALL_DATA.push(...['France', 'Espagne', 'Chili', 'Liban', 'Grèce', 'Hongrie'].map((p, k) => ({ 'Code-barres': '990' + k, 'Code SAQ': '990' + k, Nom: 'Essai ' + p, Pays: p, Couleur: 'Rouge' }))); " +
       "ALL_HISTORIQUE = ALL_HISTORIQUE.concat([[0, 30], [1, 20], [2, 6], [3, 3]].flatMap(([k, n]) => Array.from({ length: n }, () => ({ codebarre: '990' + k })))); rendreProfilV2();",
     "toucherPartProfilV2('pays', PARTS_PROFIL_V2.pays.findIndex(p => p.membres))", "toutProfilV2('pays')", "fermerProfilV2()"]],
-  ['propositions', ["burgerV2Click('suggestions')", "ouvrirFiltresV2('suggestionsV2')", "fermerFiltresV2('suggestionsV2')", "document.querySelector('#suggestionsV2Container .histo-mets').click()",
-    "fermerSuggestionEditV2()", "fermerSuggestionsV2()"]],
+  // À découvrir (30 nov. 2026, l'ancienne page Propositions ; sur aperçu : « A, mais avec les filtres habituels ») : les vins
+  // jamais eus — la fiche de Proposé Six et sa note, un vin de Curieux Bégin sans fiche (ajouté en mémoire) —, le plus récent
+  // en haut ; « Seulement » puis « Sauf » Curieux Bégin ; une note touchée s'ouvre pour être corrigée
+  ['propositions', ["burgerV2Click('suggestions')",
+    "ALL_CURIEUXBEGIN.push({ codeSAQ: '77777', vin: 'Vin Télé 2024', type: 'Vin blanc', prix: '19.95', plat: 'Frites sauce', recetteId: '8182', slug: 'frites-sauce', saison: '19', episode: '7', date: '2026-10-23', cepage: 'Chardonnay', photo: '', pays: 'France', appellation: 'Chablis' }); afficherSuggestionsV2()",
+    "ouvrirFiltresV2('suggestionsV2')", "basculerFiltreV2('suggestionsV2', 'sommelier')", "choisirFiltreV2('suggestionsV2', 'sommelier', 'Curieux Bégin')",
+    "choisirFiltreV2('suggestionsV2', 'sommelier', 'Curieux Bégin')", "reinitialiserFiltresV2('suggestionsV2')", "fermerFiltresV2('suggestionsV2')",
+    "document.querySelector('#suggestionsV2Container .histo-mets[onclick*=ouvrirSuggestionV2]').click()", "fermerSuggestionEditV2()", "fermerSuggestionsV2()"]],
   ['liste d\'achat', ["burgerV2Click('racheter')", "choisirModeAchatV2('favoris')", "choisirModeAchatV2('suggestions')", "choisirModeAchatV2('nepasracheter')",
     "choisirModeAchatV2('achat')", "toggleAchatPromoSeulV2()", "toggleAchatPromoSeulV2()", "choisirModeAchatV2('decouvertes')", "fermerAchatV2()"]],
   // Le rond « Cépage absent » (28 nov. 2026, l'utilisateur, sur aperçu : « 1 ») : seulement les vins dont le cépage principal n'a
@@ -107,7 +113,7 @@ module.exports = [
   // Supprimer une note (30 nov. 2026, l'utilisateur, sur aperçu : « A ») : la note d'un sommelier, depuis Propositions — la
   // confirmation (le ✕ y renonce), puis « Supprimer » touché deux fois (une seule suppression) ; une note d'accord, la même
   // confirmation (avant : effacée sans rien demander)
-  ['supprimer une note', ["burgerV2Click('suggestions')", "document.querySelector('#suggestionsV2Container .histo-mets').click()",
+  ['supprimer une note', ["burgerV2Click('suggestions')", "document.querySelector('#suggestionsV2Container .histo-mets[onclick*=ouvrirSuggestionV2]').click()",
     "ouvrirSuppressionSuggestionV2()", "fermerRetraitV2()", "ouvrirSuppressionSuggestionV2()", "confirmerRetraitV2(); confirmerRetraitV2()",
     "fermerSuggestionsV2()", "burgerV2Click('notes')", "ouvrirNoteEditV2(2)", "supprimerNoteEditV2()", "confirmerRetraitV2()", "fermerNotesV2()"]],
   // Curieux Bégin, « Afficher » (30 nov. 2026, l'utilisateur : « Quand j'entre sur curieux, j'ai toutes les émissions et leurs

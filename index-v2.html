@@ -58,7 +58,7 @@
   <div class="item-liste" onclick="burgerV2Click('racheter')">LISTE D'ACHAT</div>
   <div class="item-liste" onclick="basculerSousMenuV2('burgerV2-accord')">ACCORD SELON…</div>
   <div id="burgerV2-accord" style="display:none;">
-    <div class="item-liste accordeon-1" onclick="burgerV2Click('suggestions')">Propositions</div>
+    <div class="item-liste accordeon-1" onclick="burgerV2Click('suggestions')">À découvrir</div>
     <div class="item-liste accordeon-1" onclick="burgerV2Click('notes')">Nos notes</div>
     <div class="item-liste accordeon-1" onclick="burgerV2Click('curieuxbegin')">Curieux Bégin</div>
     <div class="item-liste accordeon-1" onclick="burgerV2Click('accords')">Chartier</div>
@@ -341,15 +341,12 @@
       <img src="https://res.cloudinary.com/dym93w23h/image/upload/v1786985550/entonnoire_lqpv39.png" alt="Filtres" class="icone-loupe">
     </div>
     <div class="btn-fermer" onclick="fermerSuggestionsV2()">✕</div>
-    <h2 class="titre-1">Propositions</h2>
+    <h2 class="titre-1">À découvrir</h2>
     <div id="suggestionsV2-compte" class="texte-secondaire"></div>
     <div id="suggestionsV2-cartes" class="contenu"></div>
   </div>
   <div id="suggestionsV2-filtres-voile" class="panneau-voile" onclick="fermerFiltresV2('suggestionsV2')"></div>
   <div id="suggestionsV2-filtres" class="panneau-gauche"></div>
-  <div class="filtre-toggle-haut">
-    <div class="cercle" id="suggestionsV2-cave" onclick="basculerInterrupteurV2('suggestionsV2', 'cave')"><img src="images/en-cave.svg" alt="En cave" class="icone-loupe"></div>
-  </div>
 </div>
 
 <!-- ====================== HISTORIQUE V2 ====================== -->

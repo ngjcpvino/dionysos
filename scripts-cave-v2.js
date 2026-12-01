@@ -80,7 +80,7 @@ var filtresCaveV2 = filtresVidesV2('caveV2');
 
 // Les vins de la Cave : tout le classeur, sauf les propositions sans bouteille (elles sont dans Propositions et la Liste d'achat)
 function vinsCaveV2() {
-  return (ALL_DATA || []).filter(function(i) { return !(estPropositionV2(i) && !bouteilleEnCaveV2(i)); });
+  return (ALL_DATA || []).filter(vinEuV2);   // mes vins : ceux que j'ai eus (30 nov. 2026 ; les autres sont dans À découvrir)
 }
 
 function remplirFiltresCaveV2() {
