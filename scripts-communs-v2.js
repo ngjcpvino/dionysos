@@ -622,7 +622,7 @@ var PANNEAUX_V2 = {
   },
   curieuxbegin: {
     prefixe: 'curieuxBeginV2',
-    etat: function() { return filtresCurieuxBeginV2; }, vide: { saison: '', couleur: '', cepage: '', pays: '', appellation: '', cave: false, mode: 'mesvins' },
+    etat: function() { return filtresCurieuxBeginV2; }, vide: { saison: '', couleur: '', cepage: '', pays: '', appellation: '', cave: false, mode: '' },
     rafraichir: function() { remplirFiltresCurieuxBeginV2(); chargerCurieuxBeginV2(); }, champs: ['curieuxBeginV2-f-texte'],
     apresChoix: function(cle) { apresChoixFiltreCurieuxBeginV2(cle); },
     avant: '<div class="titre-3">Afficher</div>' +

@@ -669,21 +669,46 @@ function remplirFiltresCurieuxBeginV2() {
   majToggleHautV2('curieuxBeginV2-cave', f.cave);
   var elMes = document.getElementById('curieuxBeginV2-mode-mesvins');
   var elHors = document.getElementById('curieuxBeginV2-mode-horscave');
-  if (elMes) elMes.classList.toggle('actif', f.mode !== 'horscave');
+  if (elMes) elMes.classList.toggle('actif', f.mode === 'mesvins');
   if (elHors) elHors.classList.toggle('actif', f.mode === 'horscave');
 }
 
+// « Afficher » (30 nov. 2026, l'utilisateur : « Quand j'entre sur curieux, j'ai toutes les émissions et leurs suggestions.
+// Le filtre mes vins ne devrait pas être coché ») : rien de coché en entrant = tout ; le choix coché, retouché, se décoche.
+// « Mes vins » et « Vins à découvrir » ont besoin des achats et de l'Historique (vinEuV2) : lus au besoin.
 function choisirModeCurieuxBeginV2(mode) {
-  filtresCurieuxBeginV2.mode = mode;
-  if (mode === 'horscave') filtresCurieuxBeginV2.cave = false; // « en cave » n'a pas de sens pour les vins à découvrir
-  remplirFiltresCurieuxBeginV2();
-  chargerCurieuxBeginV2();
+  var f = filtresCurieuxBeginV2;
+  f.mode = (f.mode === mode) ? '' : mode;
+  if (f.mode === 'horscave') f.cave = false; // « en cave » n'a pas de sens pour les vins à découvrir
+  var lire = !f.mode ? [] : [achatsV2(' '), ALL_HISTORIQUE.length ? null :
+    appelBackend('getHistorique', {}, { spinner: ' ' }).then(function(data) { ALL_HISTORIQUE = data || []; })];
+  Promise.all(lire).catch(function(err) {
+    f.mode = '';
+    messageErreurV2('Curieux Bégin : ' + causeV2(err));
+  }).then(function() {
+    remplirFiltresCurieuxBeginV2();
+    chargerCurieuxBeginV2();
+  });
 }
 
-// Vrai si l'accord appartient au mode affiché : « Mes vins » = j'ai ce code SAQ ; « Vins à découvrir » = je ne l'ai pas.
+// Un vin que j'ai eu (30 nov. 2026, l'utilisateur : « j'ai 31 vins qui dit que ce sont mes vins, ben c'est pas vrai » — ses
+// propositions jamais achetées y étaient) : une bouteille en cave, un achat ou une ligne de l'Historique (bu, donné,
+// « Import »), par son code SAQ ou l'un de ses codes-barres. Une proposition jamais achetée va avec les vins à découvrir.
+function vinEuV2(w) {
+  var saq = (w['Code SAQ'] || '').toString().trim(), codes = codesBarresDuVinV2(w);
+  function sien(x) {
+    return (saq && memeCodeV2(x.codeSAQ, saq)) || (x.codebarre || '').toString().split(',').some(function(c) { return codes.some(function(k) { return memeCodeV2(c, k); }); });
+  }
+  return (saq && vinEnCaveV2(saq, 'Code SAQ')) || (ALL_ACHATS || []).some(sien) || ALL_HISTORIQUE.some(sien);
+}
+
+// Vrai si l'accord appartient au mode affiché : rien de coché = tout ; « Mes vins » = un vin que j'ai eu ; « Vins à découvrir » = les autres.
 function cbDansModeV2(a, infos) {
-  var possede = !!infos[(a.codeSAQ || '').toString().trim()];
-  return filtresCurieuxBeginV2.mode === 'horscave' ? !possede : possede;
+  var mode = filtresCurieuxBeginV2.mode;
+  if (!mode) return true;
+  var w = infos[(a.codeSAQ || '').toString().trim()];
+  var eu = !!w && vinEuV2(w);
+  return mode === 'horscave' ? !eu : eu;
 }
 
 // Couleur, cépage principal, pays et appellation d'un vin de Curieux Bégin : ceux de ma fiche si je l'ai,
@@ -714,9 +739,9 @@ function chargerCurieuxBeginV2() {
     var cs = (a.codeSAQ || '').toString().trim();
     var w = infos[cs];
     var possede = !!w;
-    // modes exclusifs : « Mes vins » = mes vins ; « Vins à découvrir » = les autres
+    // rien de coché : tout ; « Mes vins » : ceux que j'ai eus ; « Vins à découvrir » : les autres ; « En cave » : seulement ceux de ma cave
     if (!cbDansModeV2(a, infos)) return false;
-    if (possede && f.cave && !vinEnCaveV2(cs, 'Code SAQ')) return false;
+    if (f.cave && !vinEnCaveV2(cs, 'Code SAQ')) return false;
     if (!passeFiltreV2(f.saison, (a.saison || '').toString().trim())) return false;
     var x = attributsVinCbV2(a, infos);
     if (!passeFiltreV2(f.couleur, x.couleur, function(classe, v) { return classe === couleurClasseV2(v); })) return false;

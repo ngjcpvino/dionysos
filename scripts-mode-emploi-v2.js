@@ -136,7 +136,7 @@ var VISITES_V2 = [
     { ecran: 'selonsaq', cible: "#selonSaqV2-loupe", question: "Je veux un vin qui va avec plusieurs ingrédients",
       texte: "Selon la SAQ : choisis des ingrédients ou des plats, et tes vins qui vont avec apparaissent. Sous chaque choix, « les recettes » de la SAQ." },
     { ecran: 'curieuxbegin', cible: "#curieuxBeginV2-loupe", question: "Je veux les vins de Curieux Bégin",
-      texte: "Curieux Bégin : les vins proposés à l'émission, saison par saison, avec leurs recettes. « Mes vins » ou « Vins à découvrir »." },
+      texte: "Curieux Bégin : les vins proposés à l'émission, saison par saison, avec leurs recettes. Tout, ou seulement « Mes vins » (ceux que tu as eus), ou les « Vins à découvrir »." },
     { ecran: 'notesFiltres', cible: "#notesV2-filtres .roundel", question: "Je veux garder un accord entendu quelque part",
       texte: "Nos notes : une phrase entendue, comme « asperge et crabe appellent un chablis ». Tu dis ce qu'elle appelle — cépages, appellations — et Dionysos montre tes vins qui y répondent." },
     { ecran: 'suggestionsFiltres', cible: "#suggestionsV2-filtres .roundel", question: "Je veux noter le conseil d'un sommelier",

@@ -104,6 +104,13 @@ module.exports = [
     "window.__vieille = document.querySelector('#menuActionV2-photo img'); ouvrirMenuActionV2(menuActionV2Context.code, menuActionV2Context.wineResult); window.__vieille.dispatchEvent(new Event('error'))",
     "document.querySelector('#menuActionV2-photo img').dispatchEvent(new Event('error'))", "fermerMenuActionV2()",
     "burgerV2Click('cave')", "document.querySelector('#caveV2Container .carte-photo img').dispatchEvent(new Event('error'))", "fermerCaveV2()"]],
+  // Curieux Bégin, « Afficher » (30 nov. 2026, l'utilisateur : « Quand j'entre sur curieux, j'ai toutes les émissions et leurs
+  // suggestions ») : en entrant, tout, rien de coché ; « Mes vins » = ceux que j'ai eus (Château Un, acheté) — une proposition
+  // jamais achetée (Proposé Six, un accord ajouté en mémoire) va avec les « Vins à découvrir » ; le choix retouché se décoche
+  ['Curieux Bégin : tout, mes vins, à découvrir', ["burgerV2Click('curieuxbegin')",
+    "ALL_CURIEUXBEGIN.push({ codeSAQ: '10006', vin: 'Proposé Six', type: 'Vin rouge', prix: '22', plat: 'Frites sauce', recetteId: '8182', slug: 'frites-sauce', saison: '19', episode: '7', cepage: 'Merlot', photo: '', pays: 'France', appellation: 'Bordeaux' }); chargerCurieuxBeginV2()",
+    "ouvrirFiltresV2('curieuxBeginV2')", "choisirModeCurieuxBeginV2('mesvins')", "choisirModeCurieuxBeginV2('horscave')",
+    "choisirModeCurieuxBeginV2('horscave')", "fermerFiltresV2('curieuxBeginV2')", "fermerCurieuxBeginV2()"]],
   // La connexion qui coupe pendant la mise à jour de Curieux Bégin (30 nov. 2026, sur l'iPad : « Load failed ») : le serveur a
   // pu écrire, la page relit donc la liste en la rouvrant (avant : l'ancienne, gardée en mémoire) ; le message en français
   ['Curieux Bégin : la connexion coupe pendant la mise à jour', ["burgerV2Click('curieuxbegin')", "fermerCurieuxBeginV2()",
