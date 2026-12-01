@@ -212,17 +212,18 @@ function carteMetHistoV2(m, nom, provenance) {
 // Une entrée de l'Historique qui est un don (21 nov. 2026 : Donner y inscrit « Donné », colonne Sortie) — pas un passage à table.
 // (« Import » dans Sortie : un vin bu avant l'app, connu par l'import de saq.com — compté avec les bus, affiché « Import SAQ ».)
 function estDonV2(h) { return h.sortie === 'Donné'; }
-// …une proposition d'un sommelier → la corriger (retour : la page où revenir)
+// …une proposition d'un sommelier → la corriger (retour : la page où revenir). Les notes et les plats sous un vin : serrés comme les
+// lignes d'un vin de l'Historique (.entree-histo ; 30 nov. 2026, l'utilisateur, sur aperçu : « 1. J'aime le "pareil partout" »)
 function carteSuggestionV2(s, codeSAQ, nom, retour) {
   var esc = function(v) { return (v || '').toString().replace(/'/g, "\\'"); };
-  return carteV2({ classes: 'histo-mets', titre: s.sommelier || '—', sous: s.note || '', droite: s.date || '',
+  return carteV2({ classes: 'histo-mets entree-histo', titre: s.sommelier || '—', sous: s.note || '', droite: s.date || '',
     onclick: 'ouvrirApresTap(function(){ouvrirSuggestionV2(\'' + codeSAQ + '\', \'' + retour + '\', ' + s.row + ', \'' + esc(s.sommelier) + '\', \'' + esc(s.note) + '\', \'' + esc(nom) + '\')})' });
 }
 // …un plat de Curieux Bégin → sa recette sur le site de l'émission
 // (titre : à la place du plat — « Curieux Bégin » dans À découvrir, le plat passe alors dessous)
 function cartePlatCurieuxBeginV2(a, sous, titre) {
   var url = 'https://cuisinez.telequebec.tv/recettes/' + a.recetteId + '/' + a.slug;
-  return carteV2({ classes: 'histo-mets', onclick: 'window.open(\'' + url + '\', \'_blank\')', titre: titre || decodeHTML(a.plat || ''), sous: sous,
+  return carteV2({ classes: 'histo-mets entree-histo', onclick: 'window.open(\'' + url + '\', \'_blank\')', titre: titre || decodeHTML(a.plat || ''), sous: sous,
     droite: a.saison ? 'Saison ' + a.saison + (a.episode ? '-' + a.episode : '') : '' });
 }
 
