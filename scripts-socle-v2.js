@@ -494,6 +494,14 @@ function afficherMessageImage(src) {
 }
 
 // ==================== UTILITAIRES ====================
+// Une photo qui ne se charge pas se cache : elle seule (garderPlace : sa place reste) ou le cadre qui la porte. Partout pareil.
+// Elle a pu quitter l'écran avant la fin de son chargement (le menu d'action redessiné) : alors, rien à cacher
+// (30 nov. 2026, sur l'iPad : « null is not an object (evaluating 'this.parentNode.style') »).
+function photoRateeV2(img, garderPlace) {
+  var cible = garderPlace ? img : img.parentNode;
+  if (cible) cible.style.display = 'none';
+}
+
 function decodeHTML(html) {
   const txt = document.createElement('textarea');
   txt.innerHTML = html;

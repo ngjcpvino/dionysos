@@ -769,7 +769,7 @@ function ouvrirMenuActionV2(code, wineResult) {
   var photoEl = document.getElementById('menuActionV2-photo');
   if (photoEl) {
     if (w.photoURL) {
-      photoEl.innerHTML = '<img src="' + w.photoURL + '" alt="" onerror="this.parentNode.style.display=\'none\'">';
+      photoEl.innerHTML = '<img src="' + w.photoURL + '" alt="" onerror="photoRateeV2(this)">';
       photoEl.style.display = 'flex';
     } else {
       photoEl.innerHTML = '';

@@ -97,6 +97,13 @@ module.exports = [
   ['scan, arrivée', ["traiterResultatScanV2('" + UN + "')", "menuV2Click('arrivee')", "basculerListePlacementV2('arriveeV2', 'meuble')",
     "choisirPlacementV2('arriveeV2', 'meuble', 'Réserve')", "fermerArriveeV2()"]],
   ['scan d\'un vin inconnu', ["traiterResultatScanV2('0036000291452')", "fermerVinInconnuV2()"]],
+  // Une photo qui rate après avoir quitté l'écran (30 nov. 2026, sur l'iPad : « null is not an object (evaluating
+  // 'this.parentNode.style') ») : le menu d'action redessiné pendant que sa photo charge, puis l'ancienne qui échoue — rien ne
+  // plante, la nouvelle reste ; puis la photo du menu qui rate (son cadre caché) et celle d'une carte de la Cave (sa place gardée)
+  ['photo qui rate', ["traiterResultatScanV2('" + UN + "')",
+    "window.__vieille = document.querySelector('#menuActionV2-photo img'); ouvrirMenuActionV2(menuActionV2Context.code, menuActionV2Context.wineResult); window.__vieille.dispatchEvent(new Event('error'))",
+    "document.querySelector('#menuActionV2-photo img').dispatchEvent(new Event('error'))", "fermerMenuActionV2()",
+    "burgerV2Click('cave')", "document.querySelector('#caveV2Container .carte-photo img').dispatchEvent(new Event('error'))", "fermerCaveV2()"]],
   ['Tri : doublons puis tournée', ["burgerV2Click('emplacements')", "choisirModeEmpV2('menage')", "document.querySelector('#empV2-cartes .coche-panier') && document.querySelector('#empV2-cartes .coche-panier').click()",
     "document.querySelector('#empV2-cartes .roundel').click()"].concat(new Array(8).fill("document.querySelector('#empV2-cartes .roundel') && document.querySelector('#empV2-cartes .roundel').click()"))],
   // Le même vin en double au Tri (28 nov. 2026, l'utilisateur, sur sa tournée du matin) : un doublon sorti du cellier n'y fait

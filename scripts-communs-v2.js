@@ -178,7 +178,7 @@ function sousVinV2(w) {
 //       photo : URL (placePhoto : la place gardée même sans photo) ; titre ; sous et droite : facultatifs (null : pas de ligne,
 //       pas de case) ; droiteClasses : carte-droite-empilee… }
 function carteV2(c) {
-  var img = c.photo ? '<img src="' + c.photo + '" alt="" loading="lazy" onerror="' + (c.placePhoto ? 'this' : 'this.parentNode') + '.style.display=\'none\'">' : '';
+  var img = c.photo ? '<img src="' + c.photo + '" alt="" loading="lazy" onerror="photoRateeV2(this' + (c.placePhoto ? ', true' : '') + ')">' : '';
   return '<div class="carte' + (c.classes ? ' ' + c.classes : '') + '"' + (c.onclick ? ' onclick="' + c.onclick + '"' : '') + '>' +
     (img || c.placePhoto ? '<div class="carte-photo">' + img + '</div>' : '') +
     '<div class="carte-centre"><span class="carte-titre">' + c.titre + '</span>' + (c.sous == null ? '' : '<span class="carte-sous">' + c.sous + '</span>') + '</div>' +

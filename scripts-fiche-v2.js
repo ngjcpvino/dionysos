@@ -253,7 +253,7 @@ function afficherFicheV2(result) {
   html += '</div>';
 
   if (wine['Photo URL']) {
-    html += '<div class="photo"><img src="' + wine['Photo URL'] + '" alt="" loading="lazy" onclick="ouvrirPhotoV2(\'' + wine['Photo URL'] + '\')" onerror="this.style.display=\'none\'"></div>';
+    html += '<div class="photo"><img src="' + wine['Photo URL'] + '" alt="" loading="lazy" onclick="ouvrirPhotoV2(\'' + wine['Photo URL'] + '\')" onerror="photoRateeV2(this, true)"></div>';
   }
 
   html += '<div class="roundel" onclick="ouvrirActionDepuisFicheV2()"><span class="roundel-anneau"></span><span class="roundel-barre">ACTION</span></div>';
