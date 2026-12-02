@@ -1,7 +1,7 @@
 /* ============================================================
    © 2026 Dionysos — Tous droits réservés
    SCRIPTS-ACCORDS-V2.JS
-   Accord selon… : Nos notes, Chartier, SAQ, Curieux Bégin
+   Accord selon… : les notes d'accord (« Nos notes » avant le 1er déc. 2026), Chartier, SAQ, Curieux Bégin
 ============================================================ */
 
 // ==================== NOS NOTES D'ACCORD V2 ====================

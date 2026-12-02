@@ -135,7 +135,7 @@ function lancerRechercheV2() {
 
     // --- Nos notes : aliments, ce que ça appelle, qui l'a dit
     var notes = (ALL_NOTES || []).filter(function(n) { return contient([n.aliments, n.appelle, n.source, n.cepages, n.appellations]); });
-    ajouterSectionRechercheV2(sections, 'Nos notes', notes, function(n) { return groupeNoteV2(n, tousVins, 'recherche'); });
+    ajouterSectionRechercheV2(sections, 'Notes d\'accord', notes, function(n) { return groupeNoteV2(n, tousVins, 'recherche'); });
 
     // --- Propositions : sommelier, note, nom du vin
     var props = (ALL_SUGGESTIONS || []).filter(function(sg) {

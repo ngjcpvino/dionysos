@@ -21,7 +21,7 @@ var PRESENTATION_V2 = {
     ["🛒 Une liste d'achat qui fait ses devoirs", "Elle a cinq listes : à racheter, favoris, à découvrir, les promos SAQ sur des vins que tu n'as jamais eus, et à ne jamais racheter. Elle montre les prix, les promos, les points bonis et ce qui est disponible dans ta succursale. Elle te donne même le chemin dans Plans vers celle qui a le vin."],
     ["🧾 Prends ta facture en photo, et c'est rentré", "Dionysos lit la facture et tu valides chaque vin. Si l'un d'eux est passé chez Curieux Bégin, il crie « Bingo ! » et te montre la recette."],
     ["🧹 Le Tri Dionysos : tes meubles, optimisés", "Le but : le plus de cépages possible par meuble, puis le plus d'appellations. Dionysos calcule la tournée, étape par étape, et te dit dans quelle boîte va chaque bouteille. Toi, tu les portes. À la fin : « Les emplacements sont maximisés. » Satisfaction garantie."],
-    ["🍽️ « Qu'est-ce que je sers avec ça ? » Quatre réponses", "Selon Chartier, par cépage. Selon la SAQ, par ingrédient et par recette. Selon Curieux Bégin, saison par saison. Selon Nos notes, ces phrases qu'on entend une fois puis qu'on oublie (« asperge et crabe appellent un chablis »). Avec Dionysos, tu ne les oublies plus."],
+    ["🍽️ « Qu'est-ce que je sers avec ça ? » Quatre réponses", "Selon Chartier, par cépage. Selon la SAQ, par ingrédient et par recette. Selon Curieux Bégin, saison par saison. Selon les notes d'accord, ces phrases qu'on entend une fois puis qu'on oublie (« asperge et crabe appellent un chablis »). Avec Dionysos, tu ne les oublies plus."],
     ["🥂 Chaque bouteille a une mémoire", "Avec quel plat tu l'as bue, combien de verres elle méritait, combien de fois tu l'as achetée. Une place se libère dans le meuble n° 1 ? Dionysos te propose déjà le vin du meuble n° 2 à monter."],
     ["📊 Ton profil en tartes dorées", "Tes pays, tes couleurs, tes pastilles de goût et tes cépages. Touche une part et la cave s'ouvre sur ses vins."],
     ["🔒 Ta cave t'appartient", "Pas d'abonnement, pas de pub. Tes vins vivent dans ton propre classeur Google, protégé par ton mot de passe."],
@@ -138,11 +138,11 @@ var VISITES_V2 = [
     { ecran: 'curieuxbegin', cible: "#curieuxBeginV2-loupe", question: "Je veux les vins de Curieux Bégin",
       texte: "Curieux Bégin : les vins proposés à l'émission, saison par saison, avec leurs recettes. Tout, ou seulement « Mes vins » (ceux que tu as eus), ou les « Vins à découvrir »." },
     { ecran: 'notesFiltres', cible: "#notesV2-filtres .roundel", question: "Je veux garder un accord entendu quelque part",
-      texte: "Nos notes : une phrase entendue, comme « asperge et crabe appellent un chablis ». Tu dis ce qu'elle appelle — cépages, appellations — et Dionysos montre tes vins qui y répondent." },
+      texte: "Les notes d'accord : une phrase entendue, comme « asperge et crabe appellent un chablis ». Tu dis ce qu'elle appelle — cépages, appellations — et Dionysos montre tes vins qui y répondent." },
     { ecran: 'suggestionsFiltres', cible: "#suggestionsV2-filtres .roundel", question: "Je veux noter le conseil d'un sommelier",
       texte: "À découvrir : les vins qu'on t'a recommandés et que tu n'as jamais eus — les notes des sommeliers et Curieux Bégin, la plus récente en haut. Touche un vin : la SAQ. « Ajouter » (dans l'entonnoir) en garde un nouveau, avec ce qu'on en a dit." },
     { ecran: 'recherche', cible: "#rechercheV2-champ", question: "Je veux chercher un mot partout",
-      texte: "La loupe de l'accueil cherche partout d'un coup : tes vins, Nos notes, les propositions, Chartier, les recettes de la SAQ et Curieux Bégin." }
+      texte: "La loupe de l'accueil cherche partout d'un coup : tes vins, les notes d'accord, les propositions, Chartier, les recettes de la SAQ et Curieux Bégin." }
   ] },
   { titre: "La fiche d'un vin", etapes: [
     { ecran: 'fiche', cible: "#ficheV2-nom", question: "Je veux tout savoir d'un vin",
