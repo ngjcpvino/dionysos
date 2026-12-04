@@ -58,7 +58,10 @@ module.exports = [
     { saisir: ['#rechercheV2-champ', 'pates'] }, "lancerRechercheV2()", "fermerRechercheV2()"]],
   ['historique', ["burgerV2Click('historique')", "ouvrirFiltresV2('histoV2')", "basculerFiltreV2('histoV2', 'note')", "choisirFiltreV2('histoV2', 'note', '5 verres')",
     "reinitialiserFiltresV2('histoV2')", "fermerFiltresV2('histoV2')", "document.querySelector('#histoV2-cartes .histo-mets').click()", "choisirNoteHistoEditV2(4)",
-    "sauverHistoEditV2()", "document.querySelector('#histoV2-cartes .histo-mets').click()", "annulerHistoEditV2()",
+    "sauverHistoEditV2()", "document.querySelector('#histoV2-cartes .histo-mets').click()",
+    // Supprimer une entrée (4 déc. 2026 : le rond « Annuler » partait sans rien demander) : la confirmation, le ✕ ramène à
+    // l'entrée sans rien écrire ; puis confirmé deux fois de suite : une seule écriture
+    "supprimerHistoEditV2()", "fermerRetraitV2()", "supprimerHistoEditV2()", "confirmerRetraitV2(); confirmerRetraitV2()",
     "ouvrirHistoAjoutV2()", "fermerHistoAjoutV2()", "fermerHistoV2()"]],
   ['profil', ["burgerV2Click('profil')", "toucherPartProfilV2('pays', 0)", "fermerCaveV2()", "fermerProfilV2()"]],
   // La tarte des Pays (27 nov. 2026) : une part a au moins 2 % de sa tarte, le reste va dans « Autres » (ici la Grèce et la

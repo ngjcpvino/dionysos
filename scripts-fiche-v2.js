@@ -1208,6 +1208,18 @@ function montrerConfirmationV2(nom, origine, action, texte) {
   rendreEnTropRetraitV2();
   montrerPageV2('retraitV2Overlay');
 }
+// « Supprimer » confirmé, ailleurs que dans la fiche (une note d'accord, une entrée de l'Historique) : l'écriture au serveur,
+// la liste relue (avec son message), puis la confirmation se ferme ; une panne le dit et « Supprimer » peut réessayer
+function confirmerSuppressionV2(r, route, params, relire) {
+  appelBackend(route, params, { spinner: 'Suppression' }).then(function(res) {
+    verifierReponseV2(res);
+    if (!res || res.success === false) throw new Error((res && res.message) || 'refusé');
+    return relire();
+  }).then(fermerRetraitV2).catch(function(err) {
+    r.enCours = false;
+    messageErreurV2('Erreur : ' + causeServeurV2(err));
+  });
+}
 // « Entrée en trop » : seulement pour une bouteille dont on connaît le jour d'entrée (c'est ce jour-là que l'achat baisse)
 function rendreEnTropRetraitV2() {
   var r = RETRAIT_V2;
