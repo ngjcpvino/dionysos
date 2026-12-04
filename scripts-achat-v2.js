@@ -838,7 +838,7 @@ function dispoProchesAchatV2(codeSAQ) {
         var adresseMaps = encodeURIComponent([s.adresse, s.ville, 'QC'].filter(Boolean).join(', '));
         return '<br><span class="dispo-oui" onclick="event.stopPropagation(); window.open(\'https://maps.apple.com/?daddr=' + adresseMaps + '\', \'_blank\')">' + s.nom + ' ' + s.quantite + '</span>';
       }).join('');
-    }).catch(function(){ el.innerHTML = ''; });
+    }).catch(function(err) { el.innerHTML = ''; journaliserV2('Succursales proches')(err); });
   }
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(

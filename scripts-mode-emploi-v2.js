@@ -1,7 +1,8 @@
 /* ============================================================
    © 2026 Dionysos — Tous droits réservés
    SCRIPTS-MODE-EMPLOI-V2.JS
-   Le Mode d'emploi (menu, 5 nov. 2026, l'utilisateur) : la présentation (le laïus « comme sur l'App Store »),
+   Le Mode d'emploi (menu, 5 nov. 2026, l'utilisateur) : la présentation (« un sommelier dans ta poche » : Dionysos se
+   présente lui-même, au « je », 4 déc. 2026),
    les visites guidées, les questions (« Je veux… » → la visite part de l'étape qui y répond).
    Une visite montre les VRAIS écrans de l'app, avec les vrais vins : ce dont on parle s'allume en or (.visite-cible),
    une bulle l'explique. Rien ne s'enregistre pendant une visite : un voile (.visite) couvre l'app, seule la bulle
@@ -9,26 +10,25 @@
 ============================================================ */
 
 // ==================== LA PRÉSENTATION ====================
+// Dionysos parle, au « je » ; la cave d'abord, puis la SAQ, ses listes, quoi servir, le rangement, sa mémoire. Des meubles
+// en exemple (le cellier, l'armoire, le sous-sol), jamais les nôtres.
 var PRESENTATION_V2 = {
-  titre: "Ta cave, ton goût, ta SAQ",
+  titre: "Un sommelier dans ta poche",
   accroche: [
-    "Dionysos tient l'inventaire de ta cave : chaque bouteille, sa place, son histoire.",
-    "Un cellier, une armoire, des caisses au sous-sol ? Donne un nom à chaque meuble et classe-les par ordre d'importance. Le n° 1, c'est celui que tu soignes le plus ; chez nous, le cellier réfrigéré. Il reçoit la plus belle sélection : le plus de cépages possible, puis le plus d'appellations. Le reste descend au n° 2, au n° 3…",
-    "Et à la SAQ, une bouteille à la main : « Est-ce que j'en ai déjà ? » Scanne-la. Dionysos te répond avant que tu aies fini de te poser la question."
+    "Je suis Dionysos. Oui, le dieu du vin : j'ai quitté l'Olympe pour ta poche.",
+    "Je tiens ta cave et je te parle d'elle : ce que tu as, ce qui te manque, quoi servir ce soir."
   ],
   blocs: [
-    ["📷 À la SAQ, tout se voit d'un coup d'œil", "Scanne une bouteille. Tu sais si tu l'as déjà, combien tu en as et où elle dort. Tu vois aussi ce que les sommeliers en ont dit, si Curieux Bégin l'a proposée et quels autres vins de la même appellation tu as. Il fait sombre ? La lampe s'allume. Pas de réseau entre les murs de béton ? Dionysos a déjà la succursale en mémoire."],
-    ["🛒 Une liste d'achat qui fait ses devoirs", "Elle a cinq listes : à racheter, favoris, à découvrir, les promos SAQ sur des vins que tu n'as jamais eus, et à ne jamais racheter. Elle montre les prix, les promos, les points bonis et ce qui est disponible dans ta succursale. Elle te donne même le chemin dans Plans vers celle qui a le vin."],
-    ["🧾 Prends ta facture en photo, et c'est rentré", "Dionysos lit la facture et tu valides chaque vin. Si l'un d'eux est passé chez Curieux Bégin, il crie « Bingo ! » et te montre la recette."],
-    ["🧹 Le Tri Dionysos : tes meubles, optimisés", "Le but : le plus de cépages possible par meuble, puis le plus d'appellations. Dionysos calcule la tournée, étape par étape, et te dit dans quelle boîte va chaque bouteille. Toi, tu les portes. À la fin : « Les emplacements sont maximisés. » Satisfaction garantie."],
-    ["🍽️ « Qu'est-ce que je sers avec ça ? » Quatre réponses", "Selon Chartier, par cépage. Selon la SAQ, par ingrédient et par recette. Selon Curieux Bégin, saison par saison. Selon les notes d'accord, ces phrases qu'on entend une fois puis qu'on oublie (« asperge et crabe appellent un chablis »). Avec Dionysos, tu ne les oublies plus."],
-    ["🥂 Chaque bouteille a une mémoire", "Avec quel plat tu l'as bue, combien de verres elle méritait, combien de fois tu l'as achetée. Une place se libère dans le meuble n° 1 ? Dionysos te propose déjà le vin du meuble n° 2 à monter."],
-    ["📊 Ton profil en tartes dorées", "Tes pays, tes couleurs, tes pastilles de goût et tes cépages. Touche une part et la cave s'ouvre sur ses vins."],
-    ["🔒 Ta cave t'appartient", "Pas d'abonnement, pas de pub. Tes vins vivent dans ton propre classeur Google, protégé par ton mot de passe."],
-    ["Nouveautés, version 1.0", "Un nouveau lecteur de codes-barres qui lit même dans la pénombre (60 étiquettes sur 60 aux essais).<br>Une lampe pour les celliers sombres.<br>Le Tri en une seule tournée.<br>Le scan marche hors ligne en succursale."],
+    ["🍾 Ta cave, je la connais par cœur", "Le cellier, l'armoire, les caisses du sous-sol : je sais ce qui dort où, bouteille par bouteille. Les caisses arrivent de la SAQ ? Prends la facture en photo. Je lis les vins, tu valides, et les voilà dans ta cave, prêts à ranger."],
+    ["📷 À la SAQ, je suis avec toi", "Une bouteille à la main : « Est-ce que j'en ai déjà ? » Scanne-la. Je te dis combien tu en as et où elle dort, ce qu'en disent les autres sommeliers, et si Curieux Bégin l'a proposée. Il fait sombre ? J'ai une lampe. Pas de réseau entre les murs de béton ? J'ai ta succursale en mémoire."],
+    ["🛒 Cinq listes pour la SAQ", "Ce qu'il faut racheter.<br>Tes favoris de chaque cépage.<br>Les vins qu'on t'a recommandés.<br>Les vins en promo que tu n'as jamais eus.<br>Ceux à ne plus racheter.<br>Avec les prix, les rabais, les points bonis et ce que ta succursale a en stock. Je te montre même le chemin vers celle qui l'a."],
+    ["🍽️ Ce soir, je te dis quoi servir", "C'est saumon ? Je sors tes bouteilles qui vont avec. Je connais les accords de Chartier, de la SAQ et de Curieux Bégin. Et les phrases entendues ici et là (« asperge et crabe appellent un chablis ») : je les retiens pour toi."],
+    ["🧹 Je range ta cave", "Tes meubles ont un rang. Le premier reçoit la plus belle sélection : le plus de cépages possible, puis le plus d'appellations. Je calcule la tournée et je te dis quoi sortir, quoi ranger. Toi, tu portes. Tu viens de boire une bouteille du cellier ? Je te dis laquelle prendre dans l'armoire pour la remplacer."],
+    ["🥂 Je me souviens de tout", "Avec quel plat tu l'as bue, et combien de verres elle méritait. Tes goûts en tartes dorées : tes pays, tes couleurs, tes pastilles, tes cépages. Touche une part : je t'ouvre ses vins."],
+    ["🔒 Ta cave t'appartient", "Je ne travaille que pour toi : pas d'abonnement, pas de pub. Tes vins vivent dans ton propre classeur Google, protégé par ton mot de passe."],
     ["Confidentialité de l'app", "Aucune donnée collectée."]
   ],
-  avis: "★★★★★<br>« Enfin quelqu'un qui range mon cellier mieux que moi. »<br>— D., dieu du vin"
+  avis: "★★★★★<br>« Modestement, je me donne cinq étoiles. »<br>— Dionysos"
 };
 
 // ==================== LES ÉCRANS D'UNE VISITE ====================
@@ -159,8 +159,8 @@ var VISITES_V2 = [
       texte: "Sur-inventaire ? : il reste sur la Liste d'achat même s'il t'en reste." },
     { ecran: 'fiche', cible: "#ficheV2-favori", question: "Je veux marquer mon vin préféré d'un cépage",
       texte: "Vin favori Cépage ? : ton préféré pour ce cépage. Une ★ s'allume à côté de ses cépages." },
-    { ecran: 'fiche', cible: "#ficheV2-plats-section .ligne-ajout .cercle", question: "Je veux savoir combien de fois j'ai acheté ou bu un vin",
-      texte: "Historique : acheté combien de fois, bu combien de fois, avec quels plats. « + » ajoute un vin bu." },
+    { ecran: 'fiche', cible: "#ficheV2-plats-section .ligne-ajout .cercle", question: "Je veux savoir quand j'ai bu un vin, et avec quoi",
+      texte: "Historique : chaque fois que tu l'as bu, et avec quel plat. « + » ajoute un vin bu." },
     { ecran: 'fiche', cible: "#ficheV2-selon-som-titre",
       texte: "Accords selon… : ce qu'en disent les sommeliers, Curieux Bégin, Chartier et la SAQ. Touche une ligne pour la déplier." },
     { ecran: 'fiche', cible: "#ficheV2Overlay .roundel[onclick*='ouvrirActionDepuisFicheV2']",
