@@ -279,8 +279,8 @@ function parcoursMeubleEmpV2(meuble) {
 // Emplacements → Afficher → « Tri Dionysos ». But (utilisateur) : le plus de cépages possible par meuble, puis le plus
 // d'appellations. Le Tri, c'est l'app qui applique la règle ; l'utilisateur ne décide que de ses doublons.
 // 1. LES DOUBLONS DU CELLIER, seulement quand ça sert (1er nov.) : même cépage principal de même couleur au cellier, et
-//    un cépage ou une appellation qu'il n'a pas qui attend ailleurs sans place libre de sa couleur ; l'écran dit pour qui
-//    on fait de la place ; on touche ceux qu'on sort, on confirme. Ceux qu'on garde restent dans leur espace. Sinon, pas
+//    un cépage ou une appellation qu'il n'a pas qui attend ailleurs sans place libre de sa couleur ; l'écran dit seulement
+//    « Coche ceux que tu sors. » (27 nov.) ; on touche ceux qu'on sort, on confirme. Ceux qu'on garde restent dans leur espace. Sinon, pas
 //    de question. (Au Pigeonnier et à la Réserve, la règle reclasse d'elle-même.)
 // 2. LA RÈGLE (utilisateur, 25-27 oct. ; 28 nov. 2026), la même pour le cellier, le Pigeonnier et la Réserve, dans cet
 //    ordre : CHAQUE MEUBLE POURSUIT CEUX DU DESSUS — d'abord les cépages qu'aucun d'eux n'a, puis les appellations
