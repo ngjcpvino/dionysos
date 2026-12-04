@@ -59,6 +59,7 @@ var RECHERCHE_V2_SECTION_OUVERTE = '';
 // le bouton « Données » les revide).
 function chargerSourcesRechercheV2() {
   var aFaire = [];
+  if (!ALL_HISTORIQUE || !ALL_HISTORIQUE.length) aFaire.push({ action: 'getHistorique', poser: function(d) { ALL_HISTORIQUE = d || []; } });
   if (!ALL_NOTES || !ALL_NOTES.length) aFaire.push({ action: 'getNotesAccord', poser: function(d) { ALL_NOTES = d || []; } });
   if (!ALL_ACCORDS) aFaire.push({ action: 'getChartier', poser: function(d) { ALL_ACCORDS = d || []; } });
   if (!ALL_RECETTES) aFaire.push({ action: 'getRecettes', poser: function(d) { ALL_RECETTES = d || []; } });
@@ -84,8 +85,8 @@ function ouvrirChartierCepageV2(cep) {
   choisirFiltreV2('chartierV2', 'cepage', cep);
 }
 
-// La recherche fouille TOUT : vins, notes, propositions, Chartier, recettes SAQ,
-// Curieux Bégin. Une section par source, dans l'ordre du menu « Accord selon… ».
+// La recherche fouille TOUT : Historique (les plats), vins, notes, propositions, Chartier, recettes SAQ,
+// Curieux Bégin. Une section par source : l'Historique en tête, les vins, puis l'ordre du menu « Accord selon… ».
 // Les filtres du panneau (couleur, cépage, sommelier…) ne portent que sur les vins.
 function lancerRechercheV2() {
   var terme = normaliserRechercheV2(document.getElementById('rechercheV2-champ').value.trim());
@@ -124,6 +125,12 @@ function lancerRechercheV2() {
   if (f.cave) groups = groups.filter(function(g) { return g.count > 0; });
 
   var sections = [];
+  // --- Historique, en tête et ouverte d'office : ce que j'ai écrit en buvant (le plat), sous son vin (4 déc. 2026, l'utilisateur :
+  // « ce que j'écris quand je bois une bouteille ne ressort pas dans la recherche » ; sur aperçu : « 2 »)
+  if (terme.length >= 2) {
+    var bus = (ALL_HISTORIQUE || []).filter(function(h) { return contientTexteV2(h.plat, terme); });
+    ajouterSectionRechercheV2(sections, 'Historique', groupesHistoV2(bus), function(g) { return groupeHistoV2(g, 'recherche'); });
+  }
   if (groups.length) {
     sections.push({ titre: 'Vins', pliable: false, total: groups.length, montres: groups.length, html: groups.map(function(g) { return carteGroupeVinV2(g, tapFicheV2(g.cb, 'recherche')); }).join('') });
   }
@@ -181,7 +188,7 @@ function lancerRechercheV2() {
   compte.textContent = total + ' résultat' + (total > 1 ? 's' : '');
   if (!sections.length) { div.innerHTML = '<div class="texte-secondaire">Aucun résultat</div>'; return; }
   var pliables = sections.filter(function(sec) { return sec.pliable; });
-  // Rien d'ouvert par défaut, sauf s'il n'y a aucun vin : la première section s'ouvre alors.
+  // La première section s'ouvre d'office si elle est repliable (l'Historique en tête, ou aucun vin) ; sinon rien d'ouvert.
   var titreOuvert = RECHERCHE_V2_SECTION_OUVERTE;
   if (!pliables.some(function(sec) { return sec.titre === titreOuvert; })) {
     titreOuvert = (sections.length && !sections[0].pliable) ? '' : (pliables.length ? pliables[0].titre : '');

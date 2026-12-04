@@ -142,7 +142,7 @@ var VISITES_V2 = [
     { ecran: 'suggestionsFiltres', cible: "#suggestionsV2-filtres .roundel", question: "Je veux noter le conseil d'un sommelier",
       texte: "À découvrir : les vins qu'on t'a recommandés et que tu n'as jamais eus — les notes des sommeliers et Curieux Bégin, la plus récente en haut. Touche un vin : la SAQ. « Ajouter » (dans l'entonnoir) en garde un nouveau, avec ce qu'on en a dit." },
     { ecran: 'recherche', cible: "#rechercheV2-champ", question: "Je veux chercher un mot partout",
-      texte: "La loupe de l'accueil cherche partout d'un coup : tes vins, les notes d'accord, les propositions, Chartier, les recettes de la SAQ et Curieux Bégin." }
+      texte: "La loupe de l'accueil cherche partout d'un coup : tes plats (ce que tu as écrit en buvant), tes vins, les notes d'accord, les propositions, Chartier, les recettes de la SAQ et Curieux Bégin." }
   ] },
   { titre: "La fiche d'un vin", etapes: [
     { ecran: 'fiche', cible: "#ficheV2-nom", question: "Je veux tout savoir d'un vin",

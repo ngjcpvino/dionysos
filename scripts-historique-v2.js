@@ -101,25 +101,7 @@ function afficherHistoV2() {
     return true;
   });
 
-  // Photo par code-barres (vient de ALL_DATA)
-  var cbPhoto = {};
-  (ALL_DATA || []).forEach(function(d){
-    var cb = (d['Code-barres'] || '').toString().trim();
-    if (cb && d['Photo URL']) cbPhoto[cb] = d['Photo URL'];
-  });
-
-  // Regrouper par vin (Code SAQ sinon code-barres) — même clé que partout
-  var grouped = {};
-  base.forEach(function(h){
-    var cb = (h.codebarre || '').toString().trim();
-    var key = cleVinV2({ 'Code SAQ': h.codeSAQ, 'Code-barres': h.codebarre });
-    if (!grouped[key]) grouped[key] = { cb: cb, nom: h.nom, couleur: h.couleur, photo: cbPhoto[cb] || '', mets: [] };
-    grouped[key].mets.push(h);
-  });
-  // le vin bu le plus récemment en haut, ses plats du plus récent au plus ancien (31 oct. 2026, l'utilisateur)
-  var groupes = Object.values(grouped);
-  groupes.forEach(function(g) { g.dernier = dateHistoIsoV2(derniereDateHistoV2(g.mets.map(function(m) { return m.date; }))); });
-  groupes.sort(function(a, b) { return b.dernier < a.dernier ? -1 : b.dernier > a.dernier ? 1 : 0; });
+  var groupes = groupesHistoV2(base);
 
   // le compte (21 nov. 2026, l'utilisateur) : « 81 vins », « 97 bouteilles bues », « 1 bouteille donnée » — ce qui est affiché ;
   // une ligne à zéro n'est pas montrée
@@ -129,21 +111,35 @@ function afficherHistoV2() {
   document.getElementById('histoV2-compte').innerHTML = [pluriel(groupes.length, 'vin'), bues ? pluriel(bues, 'bouteille bue') : '',
     dons ? pluriel(dons, 'bouteille donnée') : ''].filter(Boolean).join('<br>');
   if (groupes.length === 0) { div.innerHTML = '<div class="texte-secondaire">Aucune entrée</div>'; return; }
+  div.innerHTML = groupes.map(function(g) { return groupeHistoV2(g, 'histo'); }).join('');
+}
 
-  var cbInfos = {};
-  (ALL_DATA || []).forEach(function(d){
+// Des entrées de l'Historique, regroupées par vin (Code SAQ sinon code-barres — même clé que partout ; sa fiche en mémoire
+// par son code-barres) : le vin bu le plus récemment en haut (31 oct. 2026, l'utilisateur). La page Historique et la Recherche.
+function groupesHistoV2(entrees) {
+  var fiches = {};
+  (ALL_DATA || []).forEach(function(d) {
     var cb = (d['Code-barres'] || '').toString().trim();
-    if (cb) cbInfos[cb] = d;
+    if (cb) fiches[cb] = d;
   });
-
-  div.innerHTML = groupes.map(function(g){
-    var nom = decodeHTML(g.nom || '—');
-    var carteVin = carteV2({ classes: 'histo-vin ' + couleurClasseV2(g.couleur), onclick: tapFicheV2(g.cb, 'histo'), photo: g.photo, titre: nom, sous: sousVinV2(cbInfos[g.cb] || {}) });
-    var mets = g.mets.slice().sort(platPlusRecentV2);
-    var cartesMets = mets.map(function(m){ return carteMetHistoV2(m, nom, 'histo'); }).join('');
-
-    return '<div class="histo-groupe">' + carteVin + cartesMets + '</div>';
-  }).join('');
+  var parVin = {};
+  entrees.forEach(function(h) {
+    var cb = (h.codebarre || '').toString().trim();
+    var cle = cleVinV2({ 'Code SAQ': h.codeSAQ, 'Code-barres': h.codebarre });
+    if (!parVin[cle]) parVin[cle] = { cb: cb, nom: h.nom, couleur: h.couleur, wine: fiches[cb] || {}, mets: [] };
+    parVin[cle].mets.push(h);
+  });
+  var groupes = Object.values(parVin);
+  groupes.forEach(function(g) { g.dernier = dateHistoIsoV2(derniereDateHistoV2(g.mets.map(function(m) { return m.date; }))); });
+  return groupes.sort(function(a, b) { return b.dernier < a.dernier ? -1 : b.dernier > a.dernier ? 1 : 0; });
+}
+// Un vin de l'Historique et ses plats, du plus récent au plus ancien (provenance : 'histo' ou 'recherche', où ramènent
+// sa fiche et la correction d'un plat)
+function groupeHistoV2(g, provenance) {
+  var nom = decodeHTML(g.nom || '—');
+  var carteVin = carteV2({ classes: 'histo-vin ' + couleurClasseV2(g.couleur), onclick: tapFicheV2(g.cb, provenance), photo: g.wine['Photo URL'] || '',
+    titre: nom, sous: sousVinV2(g.wine) });
+  return '<div class="histo-groupe">' + carteVin + g.mets.slice().sort(platPlusRecentV2).map(function(m) { return carteMetHistoV2(m, nom, provenance); }).join('') + '</div>';
 }
 
 // Date du jour « aaaa-mm-jj » (heure locale) — la valeur d'un champ date
@@ -219,14 +215,16 @@ function annulerHistoEditV2() {
   }).catch(function(err) { retourAccueilV2('Annulation : ' + causeServeurV2(err)); });
 }
 
-// Après une écriture dans l'historique : relu, l'éditeur (overlay) fermé, puis la fiche (provenance 'fiche')
-// ou l'Historique redessinés, et le message
+// Après une écriture dans l'historique : relu, l'éditeur (overlay) fermé, puis la fiche (provenance 'fiche'),
+// la Recherche ('recherche') ou l'Historique redessinés, et le message
 function rechargerHistoriqueV2(overlay, provenance, spinner, message) {
   return appelBackend('getHistorique', {}, { spinner: spinner }).then(function(data) {
     ALL_HISTORIQUE = data || [];
     document.getElementById(overlay).style.display = 'none';
     if (provenance === 'fiche') {
       chargerPlatsV2(CURRENT_WINE_CODEBARRE);
+    } else if (provenance === 'recherche') {
+      lancerRechercheV2();
     } else {
       remplirFiltresHistoV2();
       afficherHistoV2();
