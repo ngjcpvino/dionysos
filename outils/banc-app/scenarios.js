@@ -51,11 +51,13 @@ module.exports = [
     { saisir: ['#rechercheV2-champ', 'syrah'] }, "lancerRechercheV2()", "fermerRechercheV2()"]],
   // Ce qui s'écrit en buvant (le plat) ressort dans la Recherche (4 déc. 2026, l'utilisateur : « ce que j'écris quand je bois une
   // bouteille ne ressort pas dans la recherche » ; sur aperçu : « 2 ») : l'Historique en tête, ouvert, le vin et son plat ; le plat
-  // corrigé, on revient à la Recherche redessinée ; la fiche du vin, puis retour ; « pates » trouve « Pâtes » (un vin sans fiche)
+  // corrigé, on revient à la Recherche redessinée ; la fiche du vin, puis retour ; « pates » trouve « Pâtes » (un vin sans fiche),
+  // supprimé depuis la Recherche : la confirmation par-dessus, puis la Recherche redessinée sans lui
   ['recherche d\'un plat de l\'Historique', ["ouvrirRechercheV2()", { saisir: ['#rechercheV2-champ', 'agneau'] }, "lancerRechercheV2()",
     "document.querySelector('#rechercheV2-cartes .entree-histo').click()", "choisirNoteHistoEditV2(4)", "sauverHistoEditV2()",
     "document.querySelector('#rechercheV2-cartes .histo-vin').click()", "fermerFicheV2()",
-    { saisir: ['#rechercheV2-champ', 'pates'] }, "lancerRechercheV2()", "fermerRechercheV2()"]],
+    { saisir: ['#rechercheV2-champ', 'pates'] }, "lancerRechercheV2()", "document.querySelector('#rechercheV2-cartes .entree-histo').click()",
+    "supprimerHistoEditV2()", "confirmerRetraitV2()", "fermerRechercheV2()"]],
   ['historique', ["burgerV2Click('historique')", "ouvrirFiltresV2('histoV2')", "basculerFiltreV2('histoV2', 'note')", "choisirFiltreV2('histoV2', 'note', '5 verres')",
     "reinitialiserFiltresV2('histoV2')", "fermerFiltresV2('histoV2')", "document.querySelector('#histoV2-cartes .histo-mets').click()", "choisirNoteHistoEditV2(4)",
     "sauverHistoEditV2()", "document.querySelector('#histoV2-cartes .histo-mets').click()",
