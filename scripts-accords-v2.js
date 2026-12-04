@@ -168,13 +168,8 @@ function supprimerNoteEditV2() {
 }
 
 function confirmerSuppressionNoteV2(r) {
-  appelBackend('supprimerNoteAccord', { row: noteEditV2.row, aliments: noteEditV2.aliments }, { spinner: 'Suppression' }).then(function(res) {
-    verifierReponseV2(res);
-    if (!res || res.success === false) throw new Error((res && res.message) || 'refusé');
+  confirmerSuppressionV2(r, 'supprimerNoteAccord', { row: noteEditV2.row, aliments: noteEditV2.aliments }, function() {
     return rechargerNotesV2('Suppression', 'Note supprimée');
-  }).then(fermerRetraitV2).catch(function(err) {
-    r.enCours = false;
-    messageErreurV2('Erreur : ' + causeServeurV2(err));
   });
 }
 

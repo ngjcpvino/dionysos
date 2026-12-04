@@ -210,13 +210,19 @@ function sauverHistoEditV2() {
   }).catch(function(err) { retourAccueilV2('Correction : ' + causeV2(err)); });
 }
 
-// Annuler une entrée (27 nov. 2026, l'utilisateur : une entrée ne s'efface jamais, une autre écriture l'annule) : le serveur
-// ajoute une ligne « Annulation » ; l'entrée reste dans la feuille, l'app ne la montre plus. La bouteille ne revient pas.
-function annulerHistoEditV2() {
-  appelBackend('annulerHistorique', { row: histoEditV2.row }, { spinner: 'Annulation' }).then(function(res){
-    if (!res || !res.success) { messageErreurV2('Annulation : ' + ((res && (res.message || res.error)) || 'refusée')); return; }
-    return rechargerHistoriqueV2('histoEditV2Overlay', histoEditV2.provenance, 'Annulation', 'Annulé');
-  }).catch(function(err) { retourAccueilV2('Annulation : ' + causeServeurV2(err)); });
+// Supprimer une entrée : la même confirmation que partout (4 déc. 2026, l'utilisateur, sur le rond « Annuler » qui partait
+// sans rien demander et se lisait « fermer sans enregistrer » : « Corrige ! »). Au serveur, rien ne s'efface (27 nov. 2026 :
+// une autre écriture l'annule) : une ligne « Annulation » s'ajoute, l'app ne montre plus l'entrée. La bouteille ne revient pas.
+function supprimerHistoEditV2() {
+  RETRAIT_V2 = { confirmer: confirmerSuppressionHistoV2 };
+  montrerConfirmationV2(document.getElementById('histoEditV2-vin').textContent, document.getElementById('histoEditV2-origine').textContent,
+    'Supprimer', 'Supprimer cette entrée ? Elle quitte l\'historique. La bouteille ne revient pas en cave.');
+}
+
+function confirmerSuppressionHistoV2(r) {
+  confirmerSuppressionV2(r, 'annulerHistorique', { row: histoEditV2.row }, function() {
+    return rechargerHistoriqueV2('histoEditV2Overlay', histoEditV2.provenance, 'Suppression', 'Entrée supprimée');
+  });
 }
 
 // Après une écriture dans l'historique : relu, l'éditeur (overlay) fermé, puis la fiche (provenance 'fiche')
