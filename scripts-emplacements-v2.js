@@ -968,7 +968,7 @@ function recommencerMenageV2Html() {
 }
 function recommencerMenageV2() {
   var T = MENAGE_V2.tournee;
-  if (T && T.etape > 0 && T.etape < tourneeMenageV2(T.moves).ecrans.length) afficherMessage('Ce qui est resté dans les boîtes est « À ranger » dans l\'app : place-le là');
+  if (T && T.etape > 0 && T.etape < tourneeMenageV2(T.moves).ecrans.length) afficherMessage('Ce qui est resté dans les boîtes est « À ranger » chez moi : place-le là');
   MENAGE_V2 = etatMenageVideV2();
   oublierMenageV2();
   remonterScrollV2('empV2Container');

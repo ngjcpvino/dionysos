@@ -1293,7 +1293,7 @@ function afficherImportAchatsV2() {
     return;
   }
   var pluriel = function(n, mot) { return n + ' ' + mot + (n > 1 ? 's' : ''); };
-  var lignes = [pluriel(e.visites, 'visite') + ' · ' + pluriel(e.vins.length, 'vin') + ' · ' + e.vins.filter(function(v) { return v.cave; }).length + ' dans Dionysos'];
+  var lignes = [pluriel(e.visites, 'visite') + ' · ' + pluriel(e.vins.length, 'vin') + ' · ' + e.vins.filter(function(v) { return v.cave; }).length + ' que je connais'];
   if (e.lance) lignes.push(pluriel(e.ajoutes, 'vin') + ' ajouté' + (e.ajoutes > 1 ? 's' : '') + ' · ' + pluriel(e.achats, 'achat') + ' inscrit' + (e.achats > 1 ? 's' : ''));
   if (e.quantites) lignes.push(pluriel(e.quantites, 'quantité') + ' complétée' + (e.quantites > 1 ? 's' : ''));
   if (e.bus) lignes.push(pluriel(e.bus, 'bouteille') + ' « Import SAQ » ajoutée' + (e.bus > 1 ? 's' : '') + ' à l\'Historique');
@@ -1313,5 +1313,5 @@ function afficherImportAchatsV2() {
     return carteV2({ classes: couleurClasseV2(v.couleur), onclick: 'basculerAchatV2(' + i + ')', titre: v.nom,
       sous: [v.pays, v.format, pluriel(v.achats.length, 'achat')].join(' · '), droite: cocheMenageV2('basculerAchatV2(' + i + ')', v.coche) });
   }).join('');
-  liste.innerHTML = html || '<div class="texte-secondaire">Tous ces vins sont dans Dionysos</div>';
+  liste.innerHTML = html || '<div class="texte-secondaire">Je connais déjà tous ces vins</div>';
 }
