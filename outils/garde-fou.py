@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Garde-fou de Dionysos — « L'existant gagne toujours sur le neuf » (REFERENCE.md), vérifié par une machine.
+"""Garde-fou de Dionysos — « L'existant gagne toujours sur le neuf » (le CLAUDE.md du dépôt privé), vérifié par une machine.
 
 Compare le code actuel à la dernière version publiée (origin/main) et ARRÊTE si le neuf copie l'existant :
   1. une nouvelle classe CSS (toujours : on montre les 3 classes existantes les plus proches) ;
