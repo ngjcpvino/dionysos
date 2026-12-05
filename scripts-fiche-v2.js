@@ -681,9 +681,11 @@ function sectionDegustationV2(d) {
 function verifierPrixV2(codebarre, codeSAQ) {
   if (!codebarre || !codeSAQ) return;
   appelBackend('verifierEtMettreAJourPrixSAQ', { codebarre: codebarre, codeSAQ: codeSAQ }, { spinner: '' }).then(function(res) {
-    if (res && res.updated) {
+    if (res && res.updated) {   // le prix régulier de la SAQ : affiché, et en mémoire (la Valeur de la cave le compte)
       var el = document.getElementById('ficheV2-prix');
       if (el) el.textContent = montantV2(res.nouveauPrix);
+      majMemoireVinV2(codebarre, { Prix: res.nouveauPrix });
+      if (CURRENT_WINE_DATA && memeCodeV2(CURRENT_WINE_CODEBARRE, codebarre)) CURRENT_WINE_DATA.Prix = res.nouveauPrix;
     }
     if (res && res.cepages) {
       var elCep = document.getElementById('ficheV2-cepages');
@@ -920,6 +922,8 @@ function fermerFicheV2() {
     revenirPageV2('empV2Container', rendreEmpV2);
   } else if (FICHE_V2_PROVENANCE === 'sanscepage') {
     revenirPageV2('sansCepageV2Container', afficherCartesSansCepageV2);
+  } else if (FICHE_V2_PROVENANCE === 'valeur') {
+    revenirPageV2('valeurV2Container', afficherValeurV2);
   } else if (FICHE_V2_PROVENANCE === 'suggestions') {
     revenirPageV2('suggestionsV2Container', afficherSuggestionsV2);
   } else if (FICHE_V2_PROVENANCE === 'accords') {

@@ -304,11 +304,12 @@ function toggleMenuV2() {
   if (ouvert) {  // à l'ouverture, replier les accordéons (Accord selon… / Outils)
     var acc = document.getElementById('burgerV2-accord'); if (acc) acc.style.display = 'none';
     var out = document.getElementById('burgerV2-outils'); if (out) out.style.display = 'none';
-    // pastille dorée sur OUTILS et sur « Sans cépage » tant qu'il reste des vins sans cépage
-    var reste = vinsSansCepageV2().length > 0;
-    ['burgerV2-pastille-outils', 'burgerV2-pastille-sanscepage'].forEach(function(id) {
-      var pastille = document.getElementById(id);
-      if (pastille) pastille.classList.toggle('visible', reste);
+    // pastille dorée sur « Sans cépage » tant qu'il reste des vins sans cépage, sur « Valeur de la cave » quand la cave vaut
+    // plus que le montant déclaré à l'assureur ; sur OUTILS pour l'une ou l'autre
+    var reste = vinsSansCepageV2().length > 0, depasse = valeurDepasseV2();
+    [['burgerV2-pastille-outils', reste || depasse], ['burgerV2-pastille-sanscepage', reste], ['burgerV2-pastille-valeur', depasse]].forEach(function(p) {
+      var pastille = document.getElementById(p[0]);
+      if (pastille) pastille.classList.toggle('visible', p[1]);
     });
   }
 }
@@ -342,6 +343,7 @@ function burgerV2Click(cible) {
   if (cible === 'profil') { cacherToutesPagesV2(); ouvrirProfilV2(); return; }
     if (cible === 'facture') { cacherToutesPagesV2(); ouvrirRecuV2(); return; }
   if (cible === 'importachats') { cacherToutesPagesV2(); ouvrirImportAchatsV2(); return; }
+  if (cible === 'valeur') { cacherToutesPagesV2(); ouvrirValeurV2(); return; }
   if (cible === 'accords') { cacherToutesPagesV2(); ouvrirChartierV2(); return; }
   if (cible === 'selonsaq') { cacherToutesPagesV2(); ouvrirSelonSaqV2(); return; }
   if (cible === 'curieuxbegin') { cacherToutesPagesV2(); ouvrirCurieuxBeginV2(); return; }
@@ -353,10 +355,13 @@ function burgerV2Click(cible) {
   if (cible === 'majaccordssaq') { majAccordsSaqBoucleV2(0); return; }
   if (cible === 'majcurieux') { majCurieuxBeginBoucleV2(0); return; }
   if (cible === 'refresh') {
-    // Tout ce qu'un autre téléphone a pu écrire : inventaire, propositions, notes,
-    // Chartier, recettes SAQ, Curieux Bégin. Les listes remises à vide se rechargent
-    // à l'ouverture de leur page ; propositions et inventaire sont repris tout de suite.
-    appelBackend('getInventoryData', {}, { spinner: 'Synchronisation' }).then(function(data) {
+    // Tout ce qu'un autre téléphone a pu écrire : réglages (dont les déclarations à l'assureur), inventaire, propositions,
+    // notes, Chartier, recettes SAQ, Curieux Bégin. Les listes remises à vide se rechargent à l'ouverture de leur page ;
+    // réglages, propositions et inventaire sont repris tout de suite.
+    appelBackend('getConfig', {}, { spinner: 'Synchronisation' }).then(function(cfg) {
+      if (cfg) CONFIG = cfg;
+      return appelBackend('getInventoryData', {}, { spinner: 'Synchronisation' });
+    }).then(function(data) {
       ALL_DATA = data || [];
       return appelBackend('getSuggestions', {}, { spinner: 'Synchronisation' });
     }).then(function(sugg) {

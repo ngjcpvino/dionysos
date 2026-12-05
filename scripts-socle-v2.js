@@ -257,9 +257,8 @@ function afficherHorsLigneV2(date) {
   var el = document.getElementById('accueilV2-horsligne');
   if (!el) return;
   var d = new Date(date);
-  var mois = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   // espaces insécables : « données de 20 h 21 » et le jour ne se coupent jamais (au besoin, la ligne passe après « — »)
-  var jour = (d.toDateString() === new Date().toDateString()) ? '' : ' le\u00a0' + d.getDate() + '\u00a0' + mois[d.getMonth()];
+  var jour = (d.toDateString() === new Date().toDateString()) ? '' : ' le\u00a0' + d.getDate() + '\u00a0' + MOIS_COURTS_V2[d.getMonth()];
   el.textContent = 'Hors ligne — données\u00a0de\u00a0' + heureV2(d) + jour;
   document.getElementById('accueilV2-pied-horsligne').textContent = el.textContent;
   el.style.display = '';
@@ -459,6 +458,15 @@ function heureV2(d) { return d.getHours() + '\u00a0h\u00a0' + ('0' + d.getMinute
 var JOURS_V2 = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 var MOIS_V2 = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 function dateLongueV2(d) { return JOURS_V2[d.getDay()] + ' ' + (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MOIS_V2[d.getMonth()]; }
+var MOIS_COURTS_V2 = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+// Un jour « aaaa-mm-jj » : « 5 déc. » (l'année ajoutée si ce n'est pas celle-ci, ou si avecAnnee) ; long : « 5 décembre 2026 »
+function jourV2(iso, long, avecAnnee) {
+  var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '';
+  var an = parseInt(m[1], 10), jour = parseInt(m[3], 10);
+  var t = (jour === 1 ? '1er' : jour) + '\u00a0' + (long ? MOIS_V2 : MOIS_COURTS_V2)[parseInt(m[2], 10) - 1];
+  return (long || avecAnnee || an !== new Date().getFullYear()) ? t + '\u00a0' + an : t;
+}
 
 // ==================== MONTANTS (français du Canada) ====================
 // Un montant affiché comme ici : « 1 234,56 $ » (espaces insécables : jamais coupé). Lit un nombre, ou un texte venu

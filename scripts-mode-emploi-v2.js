@@ -20,7 +20,7 @@ var PRESENTATION_V2 = {
     "Je tiens la cave et je te parle d'elle. Je te dis ce que tu as, ce qui te manque et quoi servir ce soir."
   ],
   blocs: [
-    ["🍾 La cave, je la connais par cœur", "Chaque bouteille, je sais où elle dort, dans le cellier, l'armoire ou au sous-sol.<br>Chaque vin, je garde sa photo, ses cépages, son appellation, son producteur, son prix à jour à la SAQ et son portrait de dégustation (arômes, acidité, corps, sucre).<br>Je retiens aussi la note de dégustation, avec quoi il se marie et si tu veux le racheter.<br>Tu reviens de la SAQ ? Prends la facture en photo. Je lis les vins, tu valides, et les voilà dans la cave, prêts à ranger."],
+    ["🍾 La cave, je la connais par cœur", "Chaque bouteille, je sais où elle dort, dans le cellier, l'armoire ou au sous-sol.<br>Chaque vin, je garde sa photo, ses cépages, son appellation, son producteur, son prix à jour à la SAQ et son portrait de dégustation (arômes, acidité, corps, sucre).<br>Je retiens aussi la note de dégustation, avec quoi il se marie et si tu veux le racheter.<br>Tu reviens de la SAQ ? Prends la facture en photo. Je lis les vins, tu valides, et les voilà dans la cave, prêts à ranger.<br>Et pour l'assureur, je te dis combien vaut la cave, bouteille par bouteille."],
     ["📷 À la SAQ, je suis avec toi", "Une bouteille à la main, tu te demandes « Est-ce que j'en ai déjà ? » Scanne-la. Je te dis combien tu en as et où elle dort, ce qu'en disent les autres sommeliers et si Curieux Bégin l'a proposée. Il fait sombre ? J'ai une lampe. Pas de réseau entre les murs de béton ? J'ai la succursale en mémoire."],
     ["🛒 Je te prépare cinq listes", "Ce qu'il faut racheter.<br>Les favoris de chaque cépage.<br>Les vins qu'on t'a recommandés.<br>Les vins en promo que tu n'as jamais eus.<br>Ceux à ne plus racheter.<br>J'y mets les prix de la SAQ, les rabais, les points bonis et ce que la succursale a en stock. Je te montre même le chemin vers celle qui l'a."],
     ["🍽️ Ce soir, je te dis quoi servir", "C'est saumon ? Je sors les bouteilles qui vont avec. Je connais les accords de Chartier, de la SAQ et de Curieux Bégin. Et les phrases entendues ici et là (« asperge et crabe appellent un chablis »), je les retiens pour toi."],
@@ -80,7 +80,8 @@ var ECRANS_VISITE_V2 = {
   suggestions: ouvrirSuggestionsV2,
   suggestionsFiltres: function() { ouvrirSuggestionsV2(); ouvrirFiltresV2('suggestionsV2'); },
   sanscepage: ouvrirSansCepageV2,
-  importachats: ouvrirImportAchatsV2
+  importachats: ouvrirImportAchatsV2,
+  valeur: ouvrirValeurV2
 };
 
 // ==================== LES VISITES ====================
@@ -472,6 +473,14 @@ var VISITES_V2 = [
         texte: "Touche un vin, sa fiche s'ouvre. Le crayon, puis Cépages." },
       { ecran: 'importachats', cible: "#importAchatsV2-texte", question: "Je veux retrouver tout ce que j'ai acheté à la SAQ",
         texte: "Importer des achats. Copie l'historique d'achat sur saq.com et colle-le ici. Les vins que je ne connais pas, je les ajoute. Chaque achat est compté. Les bouteilles ne bougent pas." },
+      { ecran: 'valeur', cible: "#valeurV2-anneau", question: "Je veux savoir combien vaut la cave pour l'assureur",
+        texte: "Valeur de la cave. Je compte chaque bouteille de la maison au prix régulier de la SAQ, et je le remets à jour chaque nuit. L'anneau se remplit à mesure que la cave approche du montant déclaré à l'assureur." },
+      { ecran: 'valeur', cible: "#valeurV2-blocs",
+        texte: "Dessous, ce que vaut chaque meuble, les vins à vérifier (sans prix, ou que la SAQ ne vend plus) et tes déclarations. Touche une déclaration pour la corriger." },
+      { ecran: 'valeur', cible: "#valeurV2-declarer", question: "Je veux noter le montant donné à mon assureur",
+        texte: "Déclarer. Le montant donné à l'assureur et sa date. La cave vaut plus que ce montant ? Un point doré s'allume à côté d'Outils." },
+      { ecran: 'valeur', cible: "#valeurV2-partager", question: "Je veux envoyer la liste de mes vins à l'assureur",
+        texte: "Partager la liste. Chaque bouteille, son prix et sa date d'entrée, meuble par meuble, avec le total." },
       { cible: "#burgerV2 [onclick*='majaccordssaq']", question: "Je veux les nouvelles recettes et émissions",
         texte: "Accords SAQ et Curieux Bégin vont chercher les nouvelles recettes et les nouvelles émissions. Ça prend quelques minutes. Laisse-moi ouvert." },
       { cible: "#burgerV2 [onclick*='refresh']", question: "Je veux voir ce que l'autre téléphone a ajouté",

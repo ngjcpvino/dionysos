@@ -206,6 +206,21 @@ module.exports = [
      "basculerVoletsV2('modeEmploiV2-', 'questions')", "document.querySelectorAll('#modeEmploiV2-questions .item-liste')[3].click()",
      "avancerVisiteV2(-1)", "quitterVisiteV2()",
      "if (localStorage.getItem(CLE_STOCKAGE_MENAGE_V2)) throw new Error('le Tri de la visite a gardé sa tournée')", "fermerModeEmploiV2()"])],
+  // La valeur de la cave (5 déc. 2026, pour l'assureur ; sur aperçu : « 2 », l'anneau) : par Outils, rien de déclaré (l'anneau
+  // vide, pas de point doré) ; Déclarer, ✕ (rien d'inscrit) ; « Autre montant » pas clair (refusé, rien d'écrit), puis 50 $ touché
+  // deux fois (une seule déclaration) : la cave vaut plus, le point doré s'allume à côté d'Outils et de la page ; la déclaration
+  // touchée se corrige au premier millier rond (le point s'éteint) ; un vin sans prix ouvre sa fiche, le ✕ ramène à la page ;
+  // la liste à partager ; sans réseau, rien ne part ; « Données » reprend les déclarations
+  ['valeur de la cave', ["toggleMenuV2(); basculerSousMenuV2('burgerV2-outils')", "burgerV2Click('valeur')", "ouvrirDeclarerV2()", "fermerDeclarerV2()",
+    "ouvrirDeclarerV2()", "choisirMontantDeclarerV2(-1)", { saisir: ['#declarerV2-autre', '1.234,56'] }, "confirmerDeclarerV2()",
+    { saisir: ['#declarerV2-autre', '50'] }, "confirmerDeclarerV2(); confirmerDeclarerV2()",
+    "toggleMenuV2(); basculerSousMenuV2('burgerV2-outils')", "toggleMenuV2(); burgerV2Click('valeur')",
+    "document.querySelector('#valeurV2-blocs .entree-histo').click()", "choisirMontantDeclarerV2(1)", "confirmerDeclarerV2()",
+    "toggleMenuV2(); basculerSousMenuV2('burgerV2-outils')", "toggleMenuV2(); burgerV2Click('valeur')",
+    "document.querySelector('#valeurV2-blocs .carte[onclick*=ouvrirFicheV2]').click()", "fermerFicheV2()",
+    "var t = texteValeurV2(); if (!/^Valeur de la cave — /.test(t) || t.indexOf('CELLIER — ') === -1 || t.indexOf('Sans prix') === -1) throw new Error(t)",
+    "afficherHorsLigneV2(Date.now()); ouvrirDeclarerV2(); confirmerDeclarerV2()", "fermerDeclarerV2(); document.getElementById('accueilV2-horsligne').style.display = 'none'",
+    "burgerV2Click('refresh')"]],
   // Hors ligne (12 nov. 2026) : le cadre de l'accueil, la bande du bas sur une page et sur le menu, puis le retour du réseau ;
   // ensuite (15 nov. 2026) un seul raté — le réseau revient avant le 2e essai, 5 s plus tard : pas de bande ; puis la vraie perte
   // du réseau en cours de route (le téléphone l'annonce, le 2e essai rate : la bande) et son retour (resynchronisation tout de suite)

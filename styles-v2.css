@@ -823,10 +823,17 @@ body:has(#accueilV2-horsligne:not([style*="none"])):has(.modal-v2-fullscreen:not
 .contenu > svg text { fill: var(--white); font-size: var(--fs-14); }
 /* le % sous le nom (la dernière ligne) ; les lignes de plus d'un long nom restent comme le nom */
 .contenu > svg tspan:last-of-type { fill: var(--white-60); font-size: var(--fs-12); }
+/* L'anneau de la Valeur de la cave (5 déc. 2026, sur aperçu : « 2 ») : le fond pâle, l'or = la valeur sur le montant assuré ;
+   au centre la valeur (.grand) ; ce qui dépasse le montant assuré, en rouge */
+.contenu > svg circle.anneau-fond { fill: none; stroke: var(--white-10); stroke-width: var(--taille-22); }
+.contenu > svg circle.anneau-or { fill: none; stroke: var(--gold); stroke-width: var(--taille-22); }
+.contenu > svg text.grand { font-size: var(--fs-20); }
+.contenu > svg tspan.surplus { fill: var(--red); }
 /* iPad : la tarte grandit avec l'écran, ses écritures non (les mêmes proportions que sur l'iPhone — l'utilisateur, 29 oct.) */
 @media (min-width: 600px) {
   .contenu > svg text { font-size: var(--fs-10); }
   .contenu > svg tspan:last-of-type { font-size: var(--fs-9); }
+  .contenu > svg text.grand { font-size: var(--fs-14); }
 }
 
 /* ===== Photo V2 — mode rond (Emplacements) ===== */
