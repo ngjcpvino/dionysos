@@ -116,7 +116,7 @@
       <div id="interactiveV2"></div>
       <div class="scan-v2-viseur"></div>
     </div>
-    <p id="scanV2-feedback" class="texte-secondaire">Alignez le code-barres dans le cadre</p>
+    <p id="scanV2-feedback" class="texte-secondaire">Aligne le code-barres dans le cadre</p>
     <div class="roundel" onclick="rescannerV2()">
       <span class="roundel-anneau"></span>
       <span class="roundel-barre">Rescanner</span>
@@ -133,7 +133,7 @@
   <div class="modal-v2-content modale-haut">
     <button class="btn-fermer" onclick="fermerSaisieManuelleV2()">✕</button>
     <h2 class="titre-1">Entrée manuelle</h2>
-    <div class="texte-secondaire">Entrez le code-barres</div>
+    <div class="texte-secondaire">Écris le code-barres</div>
     <input type="text" id="saisieManuelleV2-champ" class="champ-saisie" inputmode="numeric" placeholder="Code-barres">
     <input type="text" id="saisieManuelleV2-codesaq" class="champ-saisie" inputmode="numeric" placeholder="Code SAQ">
     <div class="roundel" onclick="validerSaisieManuelleV2()">
@@ -620,7 +620,7 @@
   <div class="modal-v2-content modale-haut">
     <button class="btn-fermer" onclick="fermerRecuV2()">✕</button>
     <h2 class="titre-1">Facture SAQ</h2>
-    <div class="texte-secondaire">Prenez une photo de la facture</div>
+    <div class="texte-secondaire">Prends une photo de la facture</div>
     <input type="file" id="recuV2-fichier" accept="image/*" capture="environment" style="display:none;" onchange="traiterPhotoRecuV2(this)">
     <div class="roundel" onclick="document.getElementById('recuV2-fichier').click()">
       <span class="roundel-anneau"></span>

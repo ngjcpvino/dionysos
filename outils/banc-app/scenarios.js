@@ -195,12 +195,17 @@ module.exports = [
   ['facture SAQ', ["burgerV2Click('facture')", { fichier: ['#recuV2-fichier', 'recu.png'] }, "confirmerRecuVinV2()",
     { saisir: ['#recuValidationV2-codesaq', '15528880'] }, "confirmerRecuVinV2()", { saisir: ['#recuValidationV2-codesaq', '15528870'] }, "confirmerRecuVinV2()",
     "passerRecuVinV2()", "fermerRecuV2()"]],
-  // Le Mode d'emploi (5 nov. 2026) : chaque étape de chaque visite (12 « › » par visite : au-delà de sa dernière étape, elle est finie
-  // et « › » ne fait plus rien), puis une question, et la sortie au milieu d'une visite. Rien ne doit partir au serveur en écriture.
-  ['mode d\'emploi et visites', ["burgerV2Click('modeemploi')", "basculerVoletsV2('modeEmploiV2-', 'visites')"].concat(
-    [0, 1, 2, 3, 4, 5, 6].reduce((l, v) => l.concat(["lancerVisiteV2(" + v + ", 0)"], new Array(12).fill("avancerVisiteV2(1)")), []),
-    ["basculerVoletsV2('modeEmploiV2-', 'questions')", "document.querySelectorAll('#modeEmploiV2-questions .item-liste')[3].click()",
-     "avancerVisiteV2(-1)", "quitterVisiteV2()", "fermerModeEmploiV2()"])],
+  // Le Mode d'emploi (5 déc. 2026 : les visites page par page, dans l'ordre de la vie d'une bouteille) : tout le tour, une étape
+  // à la fois (200 « › » : au-delà de la dernière, la visite est finie et « › » ne fait plus rien), le « ‹ » d'une page à
+  // l'autre, une page seule jusqu'au bout, une question, et la sortie au milieu d'une visite. Rien ne doit partir au serveur
+  // en écriture ; le Tri montré ne garde pas sa tournée.
+  ['mode d\'emploi et visites', ["burgerV2Click('modeemploi')", "basculerVoletsV2('modeEmploiV2-', 'visites')",
+    "document.querySelector('#modeEmploiV2-visites .item-liste').click()"].concat(new Array(200).fill("avancerVisiteV2(1)"),
+    ["lancerVisiteV2(2, 0, true)", "avancerVisiteV2(-1)", "quitterVisiteV2()",
+     "document.querySelectorAll('#modeEmploiV2-visites .item-liste.accordeon-1')[4].click()", "avancerVisiteV2(1)", "avancerVisiteV2(1)", "avancerVisiteV2(1)",
+     "basculerVoletsV2('modeEmploiV2-', 'questions')", "document.querySelectorAll('#modeEmploiV2-questions .item-liste')[3].click()",
+     "avancerVisiteV2(-1)", "quitterVisiteV2()",
+     "if (localStorage.getItem(CLE_STOCKAGE_MENAGE_V2)) throw new Error('le Tri de la visite a gardé sa tournée')", "fermerModeEmploiV2()"])],
   // Hors ligne (12 nov. 2026) : le cadre de l'accueil, la bande du bas sur une page et sur le menu, puis le retour du réseau ;
   // ensuite (15 nov. 2026) un seul raté — le réseau revient avant le 2e essai, 5 s plus tard : pas de bande ; puis la vraie perte
   // du réseau en cours de route (le téléphone l'annonce, le 2e essai rate : la bande) et son retour (resynchronisation tout de suite)

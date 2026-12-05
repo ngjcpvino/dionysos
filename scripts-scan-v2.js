@@ -17,7 +17,7 @@ const OPTIONS_SCAN_V2 = { formats: ['EAN-13', 'EAN-8', 'UPC-A', 'Code128'], tryH
 const LISSAGES_SCAN_V2 = [0, 8, 16, 32];   // une image sur quatre de chaque : sans lissage, puis de plus en plus fort
 // Le .wasm vient du site (et de la copie hors ligne), jamais d'un CDN. Objet unique : zxing ne se recharge pas à chaque scan.
 const ZXING_V2 = { locateFile: function(f, prefixe) { return /\.wasm$/.test(f) ? 'lecteur/zxing_reader-3.1.6.wasm' : prefixe + f; } };
-const CAMERA_INDISPONIBLE_V2 = 'Caméra indisponible — utilisez l\'entrée manuelle';
+const CAMERA_INDISPONIBLE_V2 = 'Caméra indisponible — utilise l\'entrée manuelle';
 const LARGEUR_MAX_SCAN_V2 = 1280;   // au-delà, l'image est réduite avant la lecture (vitesse)
 var SESSION_SCAN_V2 = 0;            // une ouverture du scanner ; un appel en retard d'une session fermée ne fait rien
 var FLUX_SCAN_V2 = null;
@@ -221,7 +221,7 @@ function stopScannerV2() {
   }
   document.getElementById('interactiveV2').innerHTML = '';
   document.getElementById('scannerV2Container').style.display = 'none';
-  texteScanV2('Alignez le code-barres dans le cadre');
+  texteScanV2('Aligne le code-barres dans le cadre');
 }
 
 function fermerScannerV2() {
@@ -231,7 +231,7 @@ function fermerScannerV2() {
 
 function rescannerV2() {
   scanSuiteV2 = { code: '', n: 0 };
-  texteScanV2('Alignez le code-barres dans le cadre');
+  texteScanV2('Aligne le code-barres dans le cadre');
   if (!isScanningV2) { startScannerV2(); }
 }
 
@@ -272,7 +272,7 @@ function validerSaisieManuelleV2() {
   var champSaq = document.getElementById('saisieManuelleV2-codesaq');
   var codeSAQ = (champSaq ? champSaq.value : '').replace(/\D/g, '').trim();
   if (!codeSAQ) {
-    afficherMessage('Entrez un code-barres ou un code SAQ');
+    afficherMessage('Écris un code-barres ou un code SAQ');
     return;
   }
   testSAQAvecRetryV2(codeSAQ).then(function(res) {
@@ -718,7 +718,7 @@ function creerVinManuelV2(mode) {
   appelBackend('chercherProduitSAQ', { codebarre: code }, { spinner: 'Un instant svp' }).then(function(codeTrouve) {
     if (codeTrouve) { suite(codeTrouve); return; }
     if (nom) { suite(''); return; }
-    afficherMessage('Toujours introuvable — entrez un code SAQ ou un nom');
+    afficherMessage('Toujours introuvable — écris un code SAQ ou un nom');
   }).catch(function(err) {
     if (nom) { suite(''); return; }
     messageErreurV2('Recherche SAQ : ' + causeV2(err));
@@ -824,7 +824,7 @@ function cacherToutesPagesV2() {
 }
 
 function retourAccueilV2(message) {
-  var texte = message || 'Un problème est survenu, veuillez recommencer';
+  var texte = message || 'Un problème est survenu, recommence';
   logErreurV2(texte, 'retourAccueil');
   if (abandonnerAjoutSuggestionV2(texte)) return;
   cacherToutesPagesV2();
@@ -1217,7 +1217,7 @@ function choisirNoteBoireV2(note) {
 function confirmerBoireV2() {
   if (BOIRE_V2_EN_COURS) return;
   var plat = document.getElementById('boireV2-plat').value.trim();
-  if (plat !== '' && actionV2Choix.note === 0) { afficherMessage('Choisissez une appréciation'); return; }
+  if (plat !== '' && actionV2Choix.note === 0) { afficherMessage('Choisis une appréciation'); return; }
   var accords = accordsChoisisV2('boireV2-accord');
   BOIRE_V2_EN_COURS = true;
   var place = placeBouteilleV2(actionV2Choix.row, actionV2Choix.bottle);   // avant qu'elle sorte : pour son remplaçant

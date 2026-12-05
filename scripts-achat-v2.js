@@ -240,7 +240,7 @@ function confirmerAjoutSommelierV2() {
   var champ = document.getElementById('suggestionEditV2-sommelier-champ');
   if (!champ) return;
   var valeur = champ.value.trim();
-  if (!valeur) { afficherMessage('Entrez un sommelier'); return; }
+  if (!valeur) { afficherMessage('Écris le nom d\'un sommelier'); return; }
   var existant = (CONFIG && CONFIG.sommeliers ? CONFIG.sommeliers : []).filter(function(s) { return memeTexteV2(s, valeur); })[0];
   if (existant) { choisirSommelierSuggestionV2(existant); return; }
   appelBackend('ajouterSommelierConfig', { sommelier: valeur }, { spinner: 'Sauvegarde' }).then(function() {
@@ -257,7 +257,7 @@ function fermerSuggestionEditV2() {
 function confirmerSuggestionEditV2() {
   var sommelier = document.getElementById('suggestionEditV2-sommelier-display').getAttribute('data-valeur') || '';
   var note = document.getElementById('suggestionEditV2-note').value.trim();
-  if (!sommelier) { afficherMessage('Choisissez un sommelier'); return; }
+  if (!sommelier) { afficherMessage('Choisis un sommelier'); return; }
   var e = suggestionEditV2;
   var appel = e.row ? appelBackend('corrigerSuggestion', { row: e.row, sommelier: sommelier, note: note }, { spinner: 'Sauvegarde' })
                      : appelBackend('ajouterSuggestion', { codeSAQ: e.codeSAQ, sommelier: sommelier, note: note }, { spinner: 'Sauvegarde' });
@@ -1001,9 +1001,9 @@ function afficherProchainRecuVinV2() {
 
   appelBackend('ficheSAQ', { codeSAQ: codeSAQ }, { spinner: '' }).then(function(res) {
     var nom = (res && res.success && res.data) ? (res.data.nom || '') : '';
-    document.getElementById('recuValidationV2-nom').value = nom ? decodeHTML(nom) : 'Vin introuvable, vérifiez le code';
+    document.getElementById('recuValidationV2-nom').value = nom ? decodeHTML(nom) : 'Vin introuvable, vérifie le code';
   }).catch(function() {
-    document.getElementById('recuValidationV2-nom').value = 'Vin introuvable, vérifiez le code';
+    document.getElementById('recuValidationV2-nom').value = 'Vin introuvable, vérifie le code';
   });
 }
 
@@ -1015,7 +1015,7 @@ function passerRecuVinV2() {
 function confirmerRecuVinV2() {
   var codeSAQ = document.getElementById('recuValidationV2-codesaq').value.replace(/\D/g, '').trim();
   var statutEl = document.getElementById('recuValidationV2-statut');
-  if (!codeSAQ) { statutEl.textContent = 'Entrez un code SAQ'; return; }
+  if (!codeSAQ) { statutEl.textContent = 'Écris un code SAQ'; return; }
 
   var qte = parseInt((document.getElementById('recuValidationV2-qte').value || '1'), 10);
   if (!(qte >= 1 && qte <= 99)) qte = 1;
@@ -1033,7 +1033,7 @@ function confirmerRecuVinV2() {
       // trouvé sans code-barres (ni sur sa page ni au catalogue), ou la SAQ qui ne répond pas : le dire, jamais « introuvable » à tort
       var cause = trouve ? '' : (scrap && scrap.error) || '';
       statutEl.textContent = trouve && scrap.data.nom ? 'Pas de code-barres à la SAQ pour ce vin'
-        : /^Code HTTP: 404$/.test(cause) || !cause ? 'Vin introuvable, corrigez le code' : 'La SAQ ne répond pas (' + cause + '), réessayez';
+        : /^Code HTTP: 404$/.test(cause) || !cause ? 'Vin introuvable, corrige le code' : 'La SAQ ne répond pas (' + cause + '), réessaie';
       if (cause && !/^Code HTTP: 404$/.test(cause)) logErreurV2('Facture, SAQ : ' + cause, 'facture', codeSAQ);
       return;
     }

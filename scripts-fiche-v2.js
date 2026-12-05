@@ -1114,7 +1114,7 @@ function choisirListeEditV2(champ, valeur) {
 function confirmerAjoutListeEditV2(champ) {
   var champTexte = document.getElementById('editV2-' + champ + '-champ');
   var v = champTexte ? champTexte.value.trim() : '';
-  if (!v) { afficherMessage('Entrez une valeur'); return; }
+  if (!v) { afficherMessage('Écris une valeur'); return; }
   var coches = LISTES_EDIT_V2[champ].coches;
   var valeur = valeursEditV2(champ).filter(function(x) { return coches ? memeCepageV2(x, v) : memeTexteV2(x, v); })[0] || v;
   if (coches) cocherListeEditV2(champ, valeur, true); else choisirListeEditV2(champ, valeur);
@@ -1312,7 +1312,7 @@ function sauverEditFicheV2() {
   var favoriEl = document.getElementById('editV2-favori');
   var favoriVal = (favoriEl && favoriEl.classList.contains('actif')) ? 'Oui' : '';
   var prix = lireMontantV2(valeurEditV2('prix'));
-  if (prix === null) { afficherMessage('Prix pas clair — entrez-le comme 24,95'); return; }
+  if (prix === null) { afficherMessage('Prix pas clair — écris-le comme 24,95'); return; }
   var data = { codebarre: CURRENT_WINE_CODEBARRE, aime: (CURRENT_WINE_DATA && CURRENT_WINE_DATA.Racheter) || 'Oui', favori: favoriVal };
   var champsMemoire = { 'Favori': favoriVal };
   EDIT_FICHE_V2_CHAMPS.forEach(function(c) {

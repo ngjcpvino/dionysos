@@ -337,7 +337,7 @@ function majAccordsDisplayHistoAjoutV2() {
 }
 
 function confirmerHistoAjoutV2() {
-  if (!histoAjoutV2.codebarre) { afficherMessage('Choisissez un vin'); return; }
+  if (!histoAjoutV2.codebarre) { afficherMessage('Choisis un vin'); return; }
   // plat et appréciation facultatifs : un vin bu il y a longtemps n'a souvent que sa date
   var plat = document.getElementById('histoAjoutV2-plat').value.trim();
   var date = document.getElementById('histoAjoutV2-date').value || dateIsoV2();

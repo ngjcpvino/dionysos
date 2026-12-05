@@ -149,7 +149,7 @@ function demarrerAppV2(essai) {
       if (copie) { demarrerSurCopieV2(); return; }
       // Réseau/serveur momentané (« La connexion a coupé », « Le serveur ne répond pas ») : réessayer avant d'abandonner.
       if (essai < 3) { setTimeout(function() { demarrerAppV2(essai + 1); }, 1500); return; }
-      messageErreurV2('Connexion au serveur impossible (' + msg + '). Vérifiez le réseau, puis rechargez.');
+      messageErreurV2('Connexion au serveur impossible (' + msg + '). Vérifie le réseau, puis recharge-moi.');
     });
   });
 }
@@ -210,7 +210,7 @@ function restaurerInventaireSuccV2(horsLigne) {
 
 function demarrerSurCopieV2() {
   return Promise.all(['config', 'inventaire', 'suggestions', 'curieuxbegin'].map(lireCopieV2)).then(function(c) {
-    if (!c[0] || !c[1]) { messageErreurV2('Connexion au serveur impossible. Vérifiez le réseau, puis rechargez.'); return; }
+    if (!c[0] || !c[1]) { messageErreurV2('Connexion au serveur impossible. Vérifie le réseau, puis recharge-moi.'); return; }
     CONFIG = c[0].valeur;
     ALL_DATA = c[1].valeur || [];
     ALL_SUGGESTIONS = c[2] ? (c[2].valeur || []) : [];
@@ -320,7 +320,7 @@ function ouvrirSecretV2() {
 function confirmerSecretV2() {
   var champ = document.getElementById('secretV2-champ');
   var valeur = champ.value.trim();
-  if (valeur === '') { afficherMessage('Entrez le mot de passe'); return; }
+  if (valeur === '') { afficherMessage('Écris le mot de passe'); return; }
   localStorage.setItem('vinoSecret', valeur);
   champ.value = '';
   document.getElementById('secretV2Container').style.display = 'none';

@@ -854,7 +854,7 @@ function confirmerAjoutAccordV2(base) {
   var champ = document.getElementById(base + '-champ');
   if (!champ) return;
   var valeur = champ.value.trim();
-  if (!valeur) { afficherMessage('Entrez un accord'); return; }
+  if (!valeur) { afficherMessage('Écris un accord'); return; }
   var choisir = function(acc) {
     var choisis = accordsChoisisV2(base);
     remplirMenuAccordsV2(base, choisis);
