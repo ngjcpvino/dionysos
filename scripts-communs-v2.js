@@ -334,7 +334,6 @@ function burgerV2Click(cible) {
     return;
   }
   if (cible === 'cave') { cacherToutesPagesV2(); ouvrirCaveV2(); return; }
-  if (cible === 'aranger') { cacherToutesPagesV2(); ouvrirARangerV2(); return; }
   if (cible === 'sanscepage') { cacherToutesPagesV2(); ouvrirSansCepageV2(); return; }
   if (cible === 'suggestions') { cacherToutesPagesV2(); ouvrirSuggestionsV2(); return; }
   if (cible === 'racheter') { cacherToutesPagesV2(); ouvrirAchatV2(); return; }

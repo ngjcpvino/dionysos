@@ -46,7 +46,6 @@ var ECRANS_VISITE_V2 = {
   inconnu: function() { afficherVinInconnuV2('', '', null); },
   facture: ouvrirRecuV2,
   arrivee: function() { formulaireVinVisiteV2(ouvrirArriveeV2, 4); },   // cinq bouteilles au plus : « + » refuserait
-  aranger: ouvrirARangerV2,
   emp: ouvrirEmpV2,
   empFiltres: function() { ouvrirEmpV2(); ouvrirFiltresV2('empV2'); },
   empTri: function() { garderTriVisiteV2(); ouvrirEmpV2(); choisirModeEmpV2('menage'); },
@@ -184,7 +183,7 @@ var VISITES_V2 = [
       { cible: "#recuV2Container .roundel", question: "Je veux entrer la facture de la SAQ",
         texte: "Prends la facture en photo. Je lis les vins. Tu valides chacun, et ses bouteilles entrent dans À ranger. « Bingo ! » si Curieux Bégin a proposé le vin." }
     ] },
-    { titre: "Ajouter une bouteille", ecran: 'arrivee', suite: "Des bouteilles attendent leur place ?", etapes: [
+    { titre: "Ajouter une bouteille", ecran: 'arrivee', suite: "Tout est rentré. Allons voir où dorment les bouteilles.", etapes: [
       { cible: "#arriveeV2-nom", question: "Je veux ajouter des bouteilles à la cave",
         texte: "Tu viens de toucher + sur l'écran d'un vin. Je te demande où va la bouteille. Un vin garde cinq bouteilles au plus." },
       { cible: "#arriveeV2-meuble-barre",
@@ -194,15 +193,9 @@ var VISITES_V2 = [
       { cible: "#arriveeV2-espace-barre",
         texte: "Espace. La place exacte. Dès que tu la choisis, je range la bouteille." },
       { cible: "#arriveeV2Container [onclick*='arriveeARangerV2()']",
-        texte: "À ranger. Tu la places plus tard. Elle t'attend dans À ranger." },
+        texte: "À ranger. Tu la places plus tard. Elle t'attend à la fin des Emplacements." },
       { cible: "#arriveeV2Container [onclick*='arriveeARangerV2(true)']",
         texte: "Hors tri. Une bouteille d'occasion spéciale. Le Tri n'y touchera jamais." }
-    ] },
-    { titre: "À ranger", ecran: 'aranger', suite: "Tout est rentré. Allons voir où dorment les bouteilles.", etapes: [
-      { cible: "#aRangerV2Container .titre-1",
-        texte: "Tu es dans À ranger. Pour venir ici, le menu, Outils, puis À ranger." },
-      { cible: "#aRangerV2-cartes .carte", question: "Je veux voir les bouteilles qui attendent leur place",
-        texte: "Les bouteilles qui attendent leur place. Touche-en une, je t'ouvre Déplacer pour lui en donner une. Celles hors tri restent ici, le Tri n'y touche jamais." }
     ] }
   ] },
   { moment: "Dans la cave", pages: [
@@ -211,6 +204,8 @@ var VISITES_V2 = [
         texte: "Tu es dans les Emplacements. Pour venir ici, le menu, puis Emplacements. Le plan des meubles." },
       { cible: "#empV2-cartes .emp-rangee", question: "Je veux voir ce qu'il y a dans un meuble",
         texte: "Chaque meuble, rangée par rangée, un rond par place. À droite, les places prises sur le total. Touche une rangée, ses bouteilles paraissent en photo. Touche une photo pour passer d'une bouteille à l'autre. Une place vide ouvre le scanner." },
+      { cible: "#empV2-cartes .emp-rangee.a-ranger", question: "Je veux voir les bouteilles qui attendent leur place",
+        texte: "En dernier, À ranger. Les bouteilles qui attendent leur place, celles hors tri aussi. Pour en placer une, scanne-la, puis Déplacer." },
       { cible: "#empV2-loupe",
         texte: "L'entonnoir ouvre l'affichage et les filtres." },
       { ecran: 'empFiltres', cible: "#empV2-mode-plan",
@@ -246,7 +241,7 @@ var VISITES_V2 = [
       { ecran: 'deplacerPlace', cible: "#deplacerV2-meuble-barre",
         texte: "Meuble, puis Rangée, puis Espace. Seulement les places libres permises à sa couleur." },
       { ecran: 'deplacerPlace', cible: "#deplacerV2-aranger [onclick*='deplacerARangerV2()']",
-        texte: "À ranger. Elle attend sa place dans À ranger." },
+        texte: "À ranger. Elle attend sa place à la fin des Emplacements." },
       { ecran: 'deplacerPlace', cible: "#deplacerV2-aranger [onclick*='deplacerARangerV2(true)']",
         texte: "Hors tri. Une bouteille d'occasion spéciale, que le Tri ne touchera jamais." }
     ] },
@@ -466,7 +461,7 @@ var VISITES_V2 = [
   { moment: "L'entretien", pages: [
     { titre: "Les Outils", ecran: 'menuOutils', etapes: [
       { cible: "#burgerV2 [onclick*=\"basculerSousMenuV2('burgerV2-outils')\"]",
-        texte: "Tu es dans les Outils. Pour venir ici, le menu, puis Outils. À ranger et Facture SAQ, tu les as vus au retour." },
+        texte: "Tu es dans les Outils. Pour venir ici, le menu, puis Outils. Facture SAQ, tu l'as vue au retour." },
       { cible: "#burgerV2 [onclick*='sanscepage']", question: "Je veux compléter les vins sans cépage",
         texte: "Sans cépage. Les vins à compléter. Un point doré le rappelle, ici et à côté d'Outils, tant qu'il en reste." },
       { ecran: 'sanscepage', cible: "#sansCepageV2-cartes .carte",

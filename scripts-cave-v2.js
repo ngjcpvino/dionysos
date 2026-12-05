@@ -22,28 +22,12 @@ function fermerCaveV2() {
   if (CAVE_DEPUIS_PROFIL_V2) { CAVE_DEPUIS_PROFIL_V2 = false; revenirPageV2('profilV2Container'); }
 }
 
-// ==================== À RANGER V2 ====================
-function ouvrirARangerV2() {
-  montrerPageV2('aRangerV2Container');
-  afficherCartesARangerV2();
-}
-
-function fermerARangerV2() {
-  document.getElementById('aRangerV2Container').style.display = 'none';
-}
-
-// Une page-liste de vins (Cave, À ranger, Sans cépage) : le compte (avant, puis « N vins », puis la ligne suite), les cartes,
+// Une page-liste de vins (Cave, Sans cépage) : le compte (avant, puis « N vins », puis la ligne suite), les cartes,
 // ou siVide. tap(g) : le JS du tap d'une carte.
 function afficherCartesVinsV2(prefixe, groups, siVide, tap, suite, avant) {
   document.getElementById(prefixe + '-compte').innerHTML = (avant || '') + groups.length + ' vin' + (groups.length > 1 ? 's' : '') + (suite ? '<br>' + suite : '');
   document.getElementById(prefixe + '-cartes').innerHTML = groups.length ?
     groups.map(function(g) { return carteGroupeVinV2(g, tap(g)); }).join('') : '<div class="texte-secondaire">' + siVide + '</div>';
-}
-
-function afficherCartesARangerV2() {
-  afficherCartesVinsV2('aRangerV2', grouperVinsV2(bouteillesEnCaveV2('aranger')), 'Tout est bien rangé', function(g) {
-    return g.cb ? 'deplacerDepuisListeV2(\'' + g.cb + '\', \'aranger\')' : '';
-  });
 }
 
 // ==================== SANS CÉPAGE V2 ====================

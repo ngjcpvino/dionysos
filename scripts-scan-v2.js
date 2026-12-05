@@ -1087,11 +1087,6 @@ function deplacerARangerV2(horsTri) {
 
 function fermerDeplacerV2() {
   document.getElementById('deplacerV2Container').style.display = 'none';
-  if (menuActionV2Context && menuActionV2Context.retour === 'aranger') {
-    menuActionV2Context = null;
-    ouvrirARangerV2();
-    return;
-  }
   if (menuActionV2Context && menuActionV2Context.retour === 'emplacements') {
     menuActionV2Context = null;
     ouvrirEmpV2();
