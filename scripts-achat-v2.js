@@ -173,7 +173,7 @@ function ouvrirSuppressionSuggestionV2() {
     var part = !eu && !autres && (!w || estPropositionV2(w));
     RETRAIT_V2 = { confirmer: confirmerSuppressionSuggestionV2, part: part };
     montrerConfirmationV2(document.getElementById('suggestionEditV2-nom').textContent, document.getElementById('suggestionEditV2-origine').textContent,
-      'Supprimer', 'Supprimer cette note ?' + (eu ? ' Le vin reste dans tes vins, avec son historique.'
+      'Supprimer', 'Supprimer cette note ?' + (eu ? ' Le vin reste dans la cave, avec son historique.'
         : part ? ' C\'était sa seule recommandation : le vin quitte « À découvrir ».'
         : ' Le vin reste dans « À découvrir »' + (autres ? ', avec ses autres recommandations.' : '.')));
   }).catch(signalerErreurV2);
@@ -340,7 +340,7 @@ function chargerPromosMesV2() {
     var sugg = document.getElementById('suggestionsV2Container');
     if (sugg && sugg.style.display !== 'none') afficherSuggestionsV2();
     rafraichirRechercheSiOuverteV2();
-  }).catch(journaliserV2('Promotions de mes vins'));
+  }).catch(journaliserV2('Promotions des vins de la cave'));
 }
 
 function chargerDecouvertesV2() {
@@ -486,13 +486,13 @@ function remplirFiltresAchatV2() {
     var items = succursalesAchatV2.map(function(s){
       return '<div class="item-liste' + (s.numero === f.succ ? ' actif' : '') + '" onclick="choisirFiltreV2(\'achatV2\', \'succ\', \'' + s.numero + '\')">' + s.nom + '</div>';
     }).join('');
-    items += '<div class="item-liste' + (f.succ === 'FAV' ? ' actif' : '') + '" onclick="choisirFiltreV2(\'achatV2\', \'succ\', \'FAV\')">Mes favorites</div>';
+    items += '<div class="item-liste' + (f.succ === 'FAV' ? ' actif' : '') + '" onclick="choisirFiltreV2(\'achatV2\', \'succ\', \'FAV\')">Favorites</div>';
     items += '<div class="item-liste' + (f.succ === 'TOUTES' ? ' actif' : '') + '" onclick="choisirFiltreV2(\'achatV2\', \'succ\', \'TOUTES\')">Toutes les succursales</div>';
-    items += '<div class="item-liste" onclick="gererFavoritesV2(\'achatV2\')">Gérer mes favorites</div>';
+    items += '<div class="item-liste" onclick="gererFavoritesV2(\'achatV2\')">Gérer les favorites</div>';
     menuSucc.innerHTML = items;
     var dispSucc = document.getElementById('achatV2-f-succ-display');
     if (dispSucc) {
-      if (f.succ === 'FAV') dispSucc.textContent = 'Mes favorites';
+      if (f.succ === 'FAV') dispSucc.textContent = 'Favorites';
       else if (f.succ === 'TOUTES') dispSucc.textContent = 'Toutes les succursales';
       else {
         var sel = succursalesAchatV2.filter(function(s){ return s.numero === f.succ; })[0];
@@ -701,7 +701,7 @@ function libelleCompteAchatV2(n) {
     var lignes = 'Succ. ' + (m ? m[1] : nom);
     if (m && m[2]) lignes += '<br>' + m[2];
     txt += '<br><span class="color-primary">' + lignes + '</span>';
-  } else if (f.succ === 'FAV') txt += '<br><span class="color-primary">Mes favorites</span>';
+  } else if (f.succ === 'FAV') txt += '<br><span class="color-primary">Favorites</span>';
   else if (f.succ === 'TOUTES') txt += '<br><span class="color-primary">Toutes les succursales</span>';
   return txt;
 }

@@ -398,7 +398,7 @@ function remplirEnteteVinInconnuV2(codeSAQ, produit) {
   SCAN_V2_COURANT = null;
   if (!codeSAQ) {
     titre.textContent = 'Vin inconnu';
-    sous.textContent = "Ce vin n'est pas dans ta cave";
+    sous.textContent = "Ce vin n'est pas dans la cave";
     if (nomInput) nomInput.style.display = '';
     return;
   }
@@ -423,7 +423,7 @@ function appliquerFicheSaqVinInconnuV2(codeSAQ, d) {
   vinInconnuV2Saq = { codeSAQ: codeSAQ.toString().trim(), nom: d.nom || '', couleur: d.couleur || '', pays: d.pays || '', region: d.region || '', appellation: d.appellation || '' };
   document.getElementById('vinInconnuV2-titre').textContent = decodeHTML((d.nom || 'Vin inconnu').toString());
   var org = [d.pays, d.region, d.appellation, d.cepages].filter(Boolean).map(function(x) { return decodeHTML(x.toString()); }).join(' · ');
-  document.getElementById('vinInconnuV2-soustitre').textContent = org || "Ce vin n'est pas dans ta cave";
+  document.getElementById('vinInconnuV2-soustitre').textContent = org || "Ce vin n'est pas dans la cave";
   rendreBlocsScanV2({ prefixe: 'vinInconnu', cb: vinInconnuV2Code, codeSAQ: codeSAQ, appellation: d.appellation, cepage: cepageDominant({ Cepage: d.cepages || '' }), provenance: 'vininconnu' });
   var portrait = { 'Arômes': d.aromes, 'Acidité': d.acidite, 'Sucrosité': d.sucrosite, Corps: d.corps, Bouche: d.bouche, Sucre: d.sucre, Alcool: d.alcool, Temperature: d.temperature, Bois: d.bois };
   var degustation = document.getElementById('vinInconnuV2-degustation');

@@ -639,7 +639,7 @@ var PANNEAUX_V2 = {
     rafraichir: function() { remplirFiltresCurieuxBeginV2(); chargerCurieuxBeginV2(); }, champs: ['curieuxBeginV2-f-texte'],
     apresChoix: function(cle) { apresChoixFiltreCurieuxBeginV2(cle); },
     avant: '<div class="titre-3">Afficher</div>' +
-           '<div class="item-liste" id="curieuxBeginV2-mode-mesvins" onclick="choisirModeCurieuxBeginV2(\'mesvins\')">Mes vins</div>' +
+           '<div class="item-liste" id="curieuxBeginV2-mode-mesvins" onclick="choisirModeCurieuxBeginV2(\'mesvins\')">Vins connus</div>' +
            '<div class="item-liste" id="curieuxBeginV2-mode-horscave" onclick="choisirModeCurieuxBeginV2(\'horscave\')">Vins à découvrir</div>' +
            '<div class="panneau-separateur"></div>',
     filtres: [['saison', 'Saison'], ['couleur', 'Couleur'], ['cepage', 'Cépage'], ['pays', 'Pays'], ['appellation', 'Appellation']],

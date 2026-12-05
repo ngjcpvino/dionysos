@@ -195,7 +195,7 @@ function lancerRechercheV2() {
   }
   div.innerHTML = sections.map(function(sec, i) {
     var reste = sec.total - sec.montres;
-    var coupe = reste > 0 ? '<div class="texte-secondaire">' + reste + ' de plus — précise ton mot</div>' : '';
+    var coupe = reste > 0 ? '<div class="texte-secondaire">' + reste + ' de plus — précise la recherche</div>' : '';
     if (!sec.pliable) return '<div class="titre-2">' + sec.titre + '</div>' + sec.html + coupe;
     var ouvert = (sec.titre === titreOuvert);
     return '<div class="titre-2 emp-meuble-pliable' + (ouvert ? ' ouvert' : '') + '" onclick="basculerSectionRechercheV2(' + i + ')">' + sec.titre + '</div>' +

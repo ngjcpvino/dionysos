@@ -17,16 +17,16 @@ var PRESENTATION_V2 = {
   titre: "Un sommelier dans ta poche",
   accroche: [
     "Je suis Dionysos. Oui, le dieu du vin ! J'ai quitté l'Olympe pour ta poche.",
-    "Je tiens ta cave et je te parle d'elle. Je te dis ce que tu as, ce qui te manque et quoi servir ce soir."
+    "Je tiens la cave et je te parle d'elle. Je te dis ce que tu as, ce qui te manque et quoi servir ce soir."
   ],
   blocs: [
-    ["🍾 Ta cave, je la connais par cœur", "Chaque bouteille, je sais où elle dort, dans le cellier, l'armoire ou au sous-sol.<br>Chaque vin, je garde sa photo, ses cépages, son appellation, son producteur, son prix à jour à la SAQ et son portrait de dégustation (arômes, acidité, corps, sucre).<br>Je retiens aussi ta note de dégustation, avec quoi il se marie et si tu veux le racheter.<br>Tu reviens de la SAQ ? Prends la facture en photo. Je lis les vins, tu valides, et les voilà dans ta cave, prêts à ranger."],
-    ["📷 À la SAQ, je suis avec toi", "Une bouteille à la main, tu te demandes « Est-ce que j'en ai déjà ? » Scanne-la. Je te dis combien tu en as et où elle dort, ce qu'en disent les autres sommeliers et si Curieux Bégin l'a proposée. Il fait sombre ? J'ai une lampe. Pas de réseau entre les murs de béton ? J'ai ta succursale en mémoire."],
-    ["🛒 Je te prépare cinq listes", "Ce qu'il faut racheter.<br>Tes favoris de chaque cépage.<br>Les vins qu'on t'a recommandés.<br>Les vins en promo que tu n'as jamais eus.<br>Ceux à ne plus racheter.<br>J'y mets les prix de la SAQ, les rabais, les points bonis et ce que ta succursale a en stock. Je te montre même le chemin vers celle qui l'a."],
-    ["🍽️ Ce soir, je te dis quoi servir", "C'est saumon ? Je sors tes bouteilles qui vont avec. Je connais les accords de Chartier, de la SAQ et de Curieux Bégin. Et les phrases entendues ici et là (« asperge et crabe appellent un chablis »), je les retiens pour toi."],
-    ["🧹 Je range ta cave", "Tes meubles ont un rang. Au premier, je donne la plus belle sélection, avec le plus de cépages possible, puis le plus d'appellations. Je calcule la tournée et je te dis quoi sortir, quoi ranger. Toi, tu portes. Tu viens de boire une bouteille du cellier ? Je te dis laquelle prendre dans l'armoire pour la remplacer."],
-    ["🥂 Je me souviens de tout", "Avec quel plat tu l'as bue, et combien de verres elle méritait. Je dessine tes goûts en tartes dorées (tes pays, tes couleurs, tes pastilles, tes cépages). Touche une part et je t'ouvre ses vins."],
-    ["🔒 Ta cave t'appartient", "Je ne travaille que pour toi. Pas d'abonnement, pas de pub. Tes vins vivent dans ton propre classeur Google, protégé par ton mot de passe."],
+    ["🍾 La cave, je la connais par cœur", "Chaque bouteille, je sais où elle dort, dans le cellier, l'armoire ou au sous-sol.<br>Chaque vin, je garde sa photo, ses cépages, son appellation, son producteur, son prix à jour à la SAQ et son portrait de dégustation (arômes, acidité, corps, sucre).<br>Je retiens aussi la note de dégustation, avec quoi il se marie et si tu veux le racheter.<br>Tu reviens de la SAQ ? Prends la facture en photo. Je lis les vins, tu valides, et les voilà dans la cave, prêts à ranger."],
+    ["📷 À la SAQ, je suis avec toi", "Une bouteille à la main, tu te demandes « Est-ce que j'en ai déjà ? » Scanne-la. Je te dis combien tu en as et où elle dort, ce qu'en disent les autres sommeliers et si Curieux Bégin l'a proposée. Il fait sombre ? J'ai une lampe. Pas de réseau entre les murs de béton ? J'ai la succursale en mémoire."],
+    ["🛒 Je te prépare cinq listes", "Ce qu'il faut racheter.<br>Les favoris de chaque cépage.<br>Les vins qu'on t'a recommandés.<br>Les vins en promo que tu n'as jamais eus.<br>Ceux à ne plus racheter.<br>J'y mets les prix de la SAQ, les rabais, les points bonis et ce que la succursale a en stock. Je te montre même le chemin vers celle qui l'a."],
+    ["🍽️ Ce soir, je te dis quoi servir", "C'est saumon ? Je sors les bouteilles qui vont avec. Je connais les accords de Chartier, de la SAQ et de Curieux Bégin. Et les phrases entendues ici et là (« asperge et crabe appellent un chablis »), je les retiens pour toi."],
+    ["🧹 Je range la cave", "Les meubles ont un rang. Au premier, je donne la plus belle sélection, avec le plus de cépages possible, puis le plus d'appellations. Je calcule la tournée et je te dis quoi sortir, quoi ranger. Toi, tu portes. Tu viens de boire une bouteille du cellier ? Je te dis laquelle prendre dans l'armoire pour la remplacer."],
+    ["🥂 Je me souviens de tout", "Avec quel plat tu l'as bue, et combien de verres elle méritait. Je dessine les goûts de la maison en tartes dorées (les pays, les couleurs, les pastilles, les cépages). Touche une part et je t'ouvre ses vins."],
+    ["🔒 La cave reste à la maison", "Je ne travaille que pour la maison. Pas d'abonnement, pas de pub. Les vins vivent dans le classeur Google de la maison, protégé par un mot de passe."],
     ["Confidentialité de l'app", "Je ne collecte aucune donnée."]
   ],
   avis: "★★★★★<br>« Modestement, je me donne cinq étoiles. »<br>— Dionysos"
@@ -93,21 +93,21 @@ var VISITES_V2 = [
   { moment: "Pour commencer", pages: [
     { titre: "L'accueil", ecran: 'accueil', suite: "Prêt ? On part à la SAQ.", etapes: [
       { cible: "#accueilV2-titre",
-        texte: "Tu es sur mon accueil. Je m'ouvre ici, et j'y reviens quand tu fermes une page. Les quatre boutons du haut te mènent partout." },
+        texte: "Tu es sur l'accueil. Je m'ouvre ici, et j'y reviens quand tu fermes une page. Les quatre boutons du haut te mènent partout." },
       { cible: "#topNavV2 [onclick*='startScanFromHomeV2']", question: "Je veux savoir si j'ai déjà ce vin",
-        texte: "Le scanner. Vise le code-barres d'une bouteille. Je te dis si tu l'as, combien il t'en reste et où elles dorment. Il fait sombre ? Une lampe apparaît sous le ✕. Le code ne passe pas ? Touche « Entrée manuelle »." },
+        texte: "Le scanner. Vise le code-barres d'une bouteille. Je te dis si tu l'as, combien il en reste et où elles dorment. Il fait sombre ? Une lampe apparaît sous le ✕. Le code ne passe pas ? Touche « Entrée manuelle »." },
       { cible: "#topNavV2 [onclick*='ouvrirSAQV2']",
         texte: "Le logo de la SAQ ouvre son app, ou son site si tu ne l'as pas." },
       { cible: "#topNavV2 [onclick*='ouvrirRechercheV2']",
         texte: "La loupe cherche un mot partout d'un coup. Je te la montre à table." },
       { cible: "#topNavV2 [onclick*='toggleMenuV2']",
-        texte: "Le menu. Chacune de mes pages y a sa ligne." },
+        texte: "Le menu. Chaque page y a sa ligne." },
       { ecran: 'menuAccord', cible: "#burgerV2-accord",
         texte: "Accord selon… s'ouvre sur cinq façons de trouver le vin d'un plat." },
       { ecran: 'menuOutils', cible: "#burgerV2-outils",
         texte: "Outils, c'est l'entretien. Un point doré à côté d'Outils te dit qu'un travail t'attend." },
       { cible: "#accueilV2-titre", question: "Je veux savoir si l'app marche sans réseau",
-        texte: "Sans réseau, je m'ouvre quand même avec ma dernière copie. L'accueil dit de quelle heure. Tu consultes tout. Rien ne s'enregistre avant le retour du réseau." }
+        texte: "Sans réseau, je m'ouvre quand même avec la dernière copie. L'accueil dit de quelle heure. Tu consultes tout. Rien ne s'enregistre avant le retour du réseau." }
     ] }
   ] },
   { moment: "À la SAQ", pages: [
@@ -116,16 +116,16 @@ var VISITES_V2 = [
         texte: "Tu es dans la Liste d'achat. Pour venir ici, le menu, puis Liste d'achat. Je te prépare ce qu'il faut racheter, rangé par pays." },
       { cible: "#achatV2-cartes .carte", question: "Je veux savoir quoi racheter",
         texte: "Chaque vin avec son prix. En promo, l'ancien prix est barré et les points bonis s'ajoutent. Touche un vin pour ouvrir sa fiche." },
-      { cible: "#achatV2-cartes .coche-panier", question: "Je veux cocher ce que je mets dans mon panier",
-        texte: "Le rond à droite, c'est ton panier du jour. Coche ce que tu prends en passant dans l'allée." },
+      { cible: "#achatV2-cartes .coche-panier", question: "Je veux cocher ce que je mets dans le panier",
+        texte: "Le rond à droite, c'est le panier du jour. Coche ce que tu prends en passant dans l'allée." },
       { cible: "#achatV2-loupe",
         texte: "L'entonnoir ouvre les réglages de la liste. Doré, un filtre est actif." },
-      { ecran: 'achatFiltres', cible: "#achatV2-f-succ-display", question: "Je veux savoir ce que ma succursale a en stock",
-        texte: "Ta succursale. Je ne garde que les vins qu'elle a, avec les quantités. « Mes favorites » regarde toutes tes succursales préférées d'un coup." },
+      { ecran: 'achatFiltres', cible: "#achatV2-f-succ-display", question: "Je veux savoir ce que la succursale a en stock",
+        texte: "Succursale. Je ne garde que les vins qu'elle a, avec les quantités. « Favorites » regarde toutes les succursales préférées d'un coup." },
       { ecran: 'achatFiltres', cible: "#achatV2-mode-achat",
-        texte: "Cinq listes. La première, la Liste d'achat. Les vins que tu veux racheter et qu'il ne te reste plus, et ceux en sur-inventaire." },
-      { ecran: 'achatFiltres', cible: "#achatV2-mode-favoris", question: "Je veux voir mes vins favoris",
-        texte: "Liste favoris. Ton vin préféré de chaque cépage, avec ce qu'il t'en reste." },
+        texte: "Cinq listes. La première, la Liste d'achat. Les vins à racheter qui n'ont plus de bouteille, et ceux en sur-inventaire." },
+      { ecran: 'achatFiltres', cible: "#achatV2-mode-favoris", question: "Je veux voir les vins favoris",
+        texte: "Liste favoris. Le vin préféré de chaque cépage, avec ce qu'il en reste." },
       { ecran: 'achatFiltres', cible: "#achatV2-mode-suggestions",
         texte: "Liste à découvrir. Les vins qu'on t'a recommandés et que tu n'as jamais eus. Sous chacun, qui l'a dit." },
       { ecran: 'achatFiltres', cible: "#achatV2-mode-decouvertes", question: "Je veux une promo sur un vin que je n'ai jamais eu",
@@ -134,7 +134,7 @@ var VISITES_V2 = [
         texte: "Liste ne pas racheter. Les vins que tu as marqués ✗, pour ne pas te tromper devant la tablette." },
       { ecran: 'achatFiltres', cible: "#achatV2-f-sommelier-display",
         texte: "Sommelier. Seulement les vins dont cette personne t'a parlé." },
-      { ecran: 'achatFiltres', cible: "#achatV2-f-couleur-display", question: "Je veux tous mes vins, sauf une couleur ou un pays",
+      { ecran: 'achatFiltres', cible: "#achatV2-f-couleur-display", question: "Je veux tous les vins, sauf une couleur ou un pays",
         texte: "Couleur, Cépage, Pays, Appellation, Pastille de goût. Partout pareil. Un toucher sur une valeur, seulement elle. Deux touchers, tout sauf elle, barrée en rouge. Trois, tout revient." },
       { ecran: 'achatFiltres', cible: "#achatV2-promo", question: "Je veux voir seulement les promos",
         texte: "La bulle de la SAQ. Seulement les vins en promotion. Dorée, elle est allumée." },
@@ -143,11 +143,11 @@ var VISITES_V2 = [
     ] },
     { titre: "Un vin que tu as", ecran: 'action', suite: "Et un vin que tu n'as pas ?", etapes: [
       { cible: "#menuActionV2-nom",
-        texte: "Tu viens de scanner un vin de ta cave. Je t'ouvre son écran, son nom et son origine en haut. Marqué à ne pas racheter ? Je te le dis tout de suite." },
+        texte: "Tu viens de scanner un vin de la cave. Je t'ouvre son écran, son nom et son origine en haut. Marqué à ne pas racheter ? Je te le dis tout de suite." },
       { cible: "#menuActionV2-emplacements",
         texte: "Où dorment ses bouteilles. Meuble, rangée, espace." },
       { cible: "#menuActionV2-scan", question: "Je veux voir ce que les sommeliers ont dit d'un vin",
-        texte: "Ce que les sommeliers en ont dit, si Curieux Bégin l'a proposé, et ses comparables, tes vins de la même appellation ou du même cépage. Touche une ligne pour les voir." },
+        texte: "Ce que les sommeliers en ont dit, si Curieux Bégin l'a proposé, et ses comparables, les vins de la même appellation ou du même cépage. Touche une ligne pour les voir." },
       { cible: "#menuActionV2Overlay .btn-partager", question: "Je veux envoyer un vin par texto",
         texte: "Partager. Le vin part par texto, avec son lien vers la SAQ." },
       { cible: "#menuV2-visualiser",
@@ -163,13 +163,13 @@ var VISITES_V2 = [
       { cible: "#menuActionV2Overlay [onclick*='fermerMenuActionV2']",
         texte: "✕ ferme l'écran du vin." }
     ] },
-    { titre: "Un vin que tu n'as pas", ecran: 'inconnu', suite: "Ton panier est plein ? Rentrons à la maison.", etapes: [
+    { titre: "Un vin que tu n'as pas", ecran: 'inconnu', suite: "Le panier est plein ? Rentrons à la maison.", etapes: [
       { cible: "#vinInconnuV2-titre", question: "Je veux voir le portrait d'un vin que je n'ai pas",
-        texte: "Tu viens de scanner un vin qui n'est pas dans ta cave. La SAQ le connaît ? J'écris ici son nom, son origine et son portrait de dégustation. Ça marche même sans réseau dans la succursale." },
+        texte: "Tu viens de scanner un vin qui n'est pas dans la cave. La SAQ le connaît ? J'écris ici son nom, son origine et son portrait de dégustation. Ça marche même sans réseau dans la succursale." },
       { cible: "#vinInconnuV2-codebarre-champ",
         texte: "Le code-barres scanné, puis le code SAQ. La SAQ ne connaît pas le vin ? Écris son nom." },
       { cible: "#vinInconnuV2Container [onclick*=\"creerVinManuelV2('achat')\"]", question: "Je veux ajouter un vin que je n'ai pas encore",
-        texte: "+ Tu l'achètes. Il entre dans ta cave et tu choisis sa place." },
+        texte: "+ Tu l'achètes. Il entre dans la cave et tu choisis sa place." },
       { cible: "#vinInconnuV2Container [onclick*=\"creerVinManuelV2('suggestion')\"]", question: "Je veux garder un vin que je n'ai pas, pour plus tard",
         texte: "💡 Tu le gardes pour plus tard, sans bouteille. Il t'attend dans À découvrir." },
       { cible: "#vinInconnuV2Container [onclick*='voirSAQVinInconnuV2']",
@@ -177,14 +177,14 @@ var VISITES_V2 = [
     ] }
   ] },
   { moment: "Le retour", pages: [
-    { titre: "La Facture SAQ", ecran: 'facture', suite: "Pas de facture ? Scanne tes bouteilles, une à une.", etapes: [
+    { titre: "La Facture SAQ", ecran: 'facture', suite: "Pas de facture ? Scanne les bouteilles, une à une.", etapes: [
       { cible: "#recuV2Container .titre-1",
         texte: "Tu es dans la Facture SAQ. Pour venir ici, le menu, Outils, puis Facture SAQ." },
-      { cible: "#recuV2Container .roundel", question: "Je veux entrer ma facture de la SAQ",
+      { cible: "#recuV2Container .roundel", question: "Je veux entrer la facture de la SAQ",
         texte: "Prends la facture en photo. Je lis les vins. Tu valides chacun, et ses bouteilles entrent dans À ranger. « Bingo ! » si Curieux Bégin a proposé le vin." }
     ] },
     { titre: "Ajouter une bouteille", ecran: 'arrivee', suite: "Des bouteilles attendent leur place ?", etapes: [
-      { cible: "#arriveeV2-nom", question: "Je veux ajouter des bouteilles à ma cave",
+      { cible: "#arriveeV2-nom", question: "Je veux ajouter des bouteilles à la cave",
         texte: "Tu viens de toucher + sur l'écran d'un vin. Je te demande où va la bouteille. Un vin garde cinq bouteilles au plus." },
       { cible: "#arriveeV2-meuble-barre",
         texte: "Meuble. Je ne t'offre que ceux qui ont une place libre pour la couleur de ce vin." },
@@ -197,7 +197,7 @@ var VISITES_V2 = [
       { cible: "#arriveeV2Container [onclick*='arriveeARangerV2(true)']",
         texte: "Hors tri. Une bouteille d'occasion spéciale. Le Tri n'y touchera jamais." }
     ] },
-    { titre: "À ranger", ecran: 'aranger', suite: "Tout est rentré. Allons voir où dorment tes bouteilles.", etapes: [
+    { titre: "À ranger", ecran: 'aranger', suite: "Tout est rentré. Allons voir où dorment les bouteilles.", etapes: [
       { cible: "#aRangerV2Container .titre-1",
         texte: "Tu es dans À ranger. Pour venir ici, le menu, Outils, puis À ranger." },
       { cible: "#aRangerV2-cartes .carte", question: "Je veux voir les bouteilles qui attendent leur place",
@@ -205,9 +205,9 @@ var VISITES_V2 = [
     ] }
   ] },
   { moment: "Dans la cave", pages: [
-    { titre: "Les Emplacements", ecran: 'emp', suite: "Ta cave a besoin d'un coup de main ? Le Tri s'en occupe.", etapes: [
+    { titre: "Les Emplacements", ecran: 'emp', suite: "La cave a besoin d'un coup de main ? Le Tri s'en occupe.", etapes: [
       { cible: "#empV2Container .titre-1",
-        texte: "Tu es dans les Emplacements. Pour venir ici, le menu, puis Emplacements. Le plan de tes meubles." },
+        texte: "Tu es dans les Emplacements. Pour venir ici, le menu, puis Emplacements. Le plan des meubles." },
       { cible: "#empV2-cartes .emp-rangee", question: "Je veux voir ce qu'il y a dans un meuble",
         texte: "Chaque meuble, rangée par rangée, un rond par place. À droite, les places prises sur le total. Touche une rangée, ses bouteilles paraissent en photo. Touche une photo pour passer d'une bouteille à l'autre. Une place vide ouvre le scanner." },
       { cible: "#empV2-loupe",
@@ -217,7 +217,7 @@ var VISITES_V2 = [
       { ecran: 'empFiltres', cible: "#empV2-mode-fammanquante", question: "Je veux savoir quelles familles d'accords me manquent",
         texte: "Familles manquantes. Les familles d'accords de la SAQ qui n'ont plus de bouteille en cave, ou qui manquent dans un meuble." },
       { ecran: 'empFiltres', cible: "#empV2-mode-menage",
-        texte: "Tri Dionysos. Je range ta cave pour toi. Il a sa propre visite." },
+        texte: "Tri Dionysos. Je range la cave pour toi. Il a sa propre visite." },
       { ecran: 'empFiltres', cible: "#empV2-f-meuble-display",
         texte: "Meuble, Rangée, Espace. Seulement ces places." },
       { ecran: 'empFiltres', cible: "#empV2-f-couleur-display",
@@ -226,18 +226,18 @@ var VISITES_V2 = [
         texte: "Réinitialiser efface tous les filtres." }
     ] },
     { titre: "Le Tri Dionysos", ecran: 'empTri', suite: "Une seule bouteille à bouger ? Déplacer suffit.", etapes: [
-      { cible: "#empV2-compte", question: "Je veux ranger mes meubles",
+      { cible: "#empV2-compte", question: "Je veux ranger les meubles",
         texte: "Tu es dans le Tri Dionysos. Pour venir ici, Emplacements, l'entonnoir, puis Tri Dionysos. Je calcule la tournée, un écran à la fois. Le haut te dit où tu en es." },
       { cible: "#empV2-cartes .titre-2",
         texte: "Au premier meuble, la plus belle sélection. Le plus de cépages possible, puis le plus d'appellations. Les autres suivent." },
       { cible: "#empV2-cartes .carte",
         texte: "Les bouteilles à bouger. À droite, où les poser. Touche une bouteille pour ouvrir sa fiche." },
       { cible: "#empV2-cartes [onclick*='confirmerEtapeMenageV2']",
-        texte: "Confirmer. Tes bouteilles ont bougé ? J'écris leurs nouvelles places, puis on passe à l'écran suivant. Tu t'arrêtes en chemin ? Je garde ta tournée une semaine." },
+        texte: "Confirmer. Les bouteilles ont bougé ? J'écris leurs nouvelles places, puis on passe à l'écran suivant. Tu t'arrêtes en chemin ? Je garde la tournée une semaine." },
       { cible: "#empV2-cartes [onclick*='recommencerMenageV2']",
         texte: "Tout recommencer. Je refais le calcul depuis le début." }
     ] },
-    { titre: "Déplacer une bouteille", ecran: 'deplacer', suite: "Allons voir tous tes vins.", etapes: [
+    { titre: "Déplacer une bouteille", ecran: 'deplacer', suite: "Allons voir tous les vins.", etapes: [
       { cible: "#deplacerV2-nom", question: "Je veux changer une bouteille de place",
         texte: "Tu viens de toucher ⇄ sur l'écran d'un vin. Je te demande laquelle, puis où." },
       { cible: "#deplacerV2-bouteille-menu .item-liste",
@@ -251,16 +251,16 @@ var VISITES_V2 = [
     ] },
     { titre: "La Cave à vin", ecran: 'cave', suite: "Ouvrons la fiche d'un vin.", etapes: [
       { cible: "#caveV2Container .titre-1",
-        texte: "Tu es dans ta cave, « Les vins de Bacchus ». Pour venir ici, le menu, puis Cave à vin." },
+        texte: "Tu es dans la cave, « Les vins de Bacchus ». Pour venir ici, le menu, puis Cave à vin." },
       { cible: "#caveV2-compte",
-        texte: "Le compte. Les vins de la liste, ceux qui ont encore des bouteilles, et tes bouteilles en stock." },
-      { cible: "#caveV2-cartes .carte", question: "Je veux voir tous mes vins",
-        texte: "Chaque vin, son origine, ses cépages, ses bouteilles et leurs places. ★ marque ton favori du cépage. Un vin voilé n'a plus de bouteille. Le cercle rouge barré, à ne pas racheter. Touche un vin pour ouvrir sa fiche." },
+        texte: "Le compte. Les vins de la liste, ceux qui ont encore des bouteilles, et les bouteilles en stock." },
+      { cible: "#caveV2-cartes .carte", question: "Je veux voir tous les vins",
+        texte: "Chaque vin, son origine, ses cépages, ses bouteilles et leurs places. ★ marque le favori du cépage. Un vin voilé n'a plus de bouteille. Le cercle rouge barré, à ne pas racheter. Touche un vin pour ouvrir sa fiche." },
       { cible: "#caveV2-loupe",
         texte: "L'entonnoir ouvre les filtres. Doré, un filtre est actif. Panneau fermé, il se change en flèche pour le rouvrir." },
       { ecran: 'caveFiltres', cible: "#caveV2-f-couleur-display",
         texte: "Couleur, Cépage, Pays, Appellation. Partout pareil. Un toucher, seulement cette valeur. Deux, tout sauf elle. Trois, tout revient." },
-      { ecran: 'caveFiltres', cible: "#caveV2-f-accords-display", question: "Je veux mes vins qui vont avec un plat",
+      { ecran: 'caveFiltres', cible: "#caveV2-f-accords-display", question: "Je veux les vins qui vont avec un plat",
         texte: "Accord. Les vins dont tu as noté qu'ils se marient avec ce plat." },
       { ecran: 'caveFiltres', cible: "#caveV2-f-pastille-display",
         texte: "Pastille de goût. Celles de la SAQ, comme fruité et généreux." },
@@ -268,9 +268,9 @@ var VISITES_V2 = [
         texte: "Acidité. Tirée du portrait de dégustation de la SAQ." },
       { ecran: 'caveFiltres', cible: "#caveV2-f-nom", question: "Je veux trouver un vin par son nom",
         texte: "Rechercher par nom. Quelques lettres suffisent." },
-      { ecran: 'caveFiltres', cible: "#caveV2-dispo", question: "Je veux voir seulement les vins qu'il me reste",
+      { ecran: 'caveFiltres', cible: "#caveV2-dispo", question: "Je veux voir seulement les vins qui ont encore des bouteilles",
         texte: "La bouteille couchée. Seulement les vins qui ont encore des bouteilles. Doré, le rond est allumé." },
-      { ecran: 'caveFiltres', cible: "#caveV2-filtres .roundel", question: "Je veux envoyer la liste de mes vins",
+      { ecran: 'caveFiltres', cible: "#caveV2-filtres .roundel", question: "Je veux envoyer la liste des vins",
         texte: "Partager la liste. Les vins que tu vois partent par texto." }
     ] },
     { titre: "La fiche d'un vin", ecran: 'fiche', suite: "Une bouteille à ouvrir ? Passons à table.", etapes: [
@@ -283,15 +283,15 @@ var VISITES_V2 = [
       { cible: "#ficheV2-corps .grille-cartes",
         texte: "Dégustation. Son portrait de la SAQ, ses arômes, son acidité, son corps, son sucre." },
       { cible: "#ficheV2-notes-display", question: "Je veux écrire une note de dégustation",
-        texte: "Notes du sommelier. Ta note de dégustation à toi. Touche la case pour l'écrire." },
+        texte: "Notes du sommelier. La note de dégustation de la maison. Touche la case pour l'écrire." },
       { cible: "#ficheV2-accords-display", question: "Je veux noter avec quels plats un vin se marie",
         texte: "Accords. Avec quoi ce vin se marie. Le filtre Accord de la Cave les cherche." },
       { cible: "#ficheV2-aime-oui", question: "Je veux ne plus racheter un vin",
         texte: "Racheter ? ✓, il revient sur la Liste d'achat quand il n'en reste plus. ✗, à ne pas racheter, le cercle rouge barré." },
-      { cible: "#ficheV2-panier", question: "Je veux qu'un vin reste sur ma liste d'achat",
-        texte: "Sur-inventaire ? Il reste sur la Liste d'achat même s'il t'en reste." },
-      { cible: "#ficheV2-favori", question: "Je veux marquer mon vin préféré d'un cépage",
-        texte: "Vin favori Cépage ? Ton préféré pour ce cépage. Une ★ s'allume à côté de ses cépages." },
+      { cible: "#ficheV2-panier", question: "Je veux qu'un vin reste sur la liste d'achat",
+        texte: "Sur-inventaire ? Il reste sur la Liste d'achat même avec des bouteilles en cave." },
+      { cible: "#ficheV2-favori", question: "Je veux marquer le vin préféré d'un cépage",
+        texte: "Vin favori Cépage ? Le préféré pour ce cépage. Une ★ s'allume à côté de ses cépages." },
       { cible: "#ficheV2-plats-section .ligne-ajout .cercle", question: "Je veux savoir quand j'ai bu un vin, et avec quoi",
         texte: "Historique. Chaque fois que tu l'as bu, et avec quel plat. + ajoute un vin bu." },
       { cible: "#ficheV2-selon-som-titre",
@@ -309,7 +309,7 @@ var VISITES_V2 = [
       { ecran: 'editFiche', cible: "#editFicheV2Overlay [onclick*='photoSAQDepuisEditV2']",
         texte: "Photo SAQ va chercher sa photo à la SAQ." },
       { ecran: 'editFiche', cible: "#editFicheV2Overlay [onclick*='sauverEditFicheV2']",
-        texte: "Enregistrer garde tes corrections." }
+        texte: "Enregistrer garde les corrections." }
     ] }
   ] },
   { moment: "À table", pages: [
@@ -323,11 +323,11 @@ var VISITES_V2 = [
       { cible: "#boireV2-accords-display",
         texte: "Accords. Coche les plats avec qui il se marie. Je les garde sur sa fiche." },
       { cible: "#boireV2-notes",
-        texte: "Notes du sommelier. Ta note de dégustation, gardée sur sa fiche." },
+        texte: "Notes du sommelier. La note de dégustation, gardée sur sa fiche." },
       { cible: "#boireV2Container .roundel",
         texte: "Confirmer. La bouteille sort de la cave et entre à l'Historique. Santé !" },
-      { cible: "#boireV2Container .roundel", question: "Je veux remplir une place libérée dans mon premier meuble",
-        texte: "Une place se libère dans ton premier meuble ? Je te propose un vin du deuxième pour la remplir. Confirmer quand tu l'as monté, ou Plus tard." }
+      { cible: "#boireV2Container .roundel", question: "Je veux remplir une place libérée dans le premier meuble",
+        texte: "Une place se libère dans le premier meuble ? Je te propose un vin du deuxième pour la remplir. Confirmer quand tu l'as monté, ou Plus tard." }
     ] },
     { titre: "Donner une bouteille", ecran: 'donner', suite: "Allons voir ce que tu as bu.", etapes: [
       { cible: "#donnerV2-nom",
@@ -335,7 +335,7 @@ var VISITES_V2 = [
       { cible: "#donnerV2Container .roundel", question: "Je veux donner une bouteille",
         texte: "Confirmer. La bouteille sort de la cave. Le don est inscrit à l'Historique." }
     ] },
-    { titre: "L'Historique", ecran: 'histo', suite: "Et tes goûts, d'un coup d'œil ?", etapes: [
+    { titre: "L'Historique", ecran: 'histo', suite: "Et les goûts de la maison, d'un coup d'œil ?", etapes: [
       { cible: "#histoV2Container .titre-1",
         texte: "Tu es dans l'Historique. Pour venir ici, le menu, puis Historique." },
       { cible: "#histoV2-cartes .histo-groupe", question: "Je veux retrouver ce que j'ai bu",
@@ -348,8 +348,8 @@ var VISITES_V2 = [
         texte: "Bu ou donné." },
       { ecran: 'histoFiltres', cible: "#histoV2-f-vin-display",
         texte: "Vin. Un seul vin, toutes ses fois." },
-      { ecran: 'histoFiltres', cible: "#histoV2-f-note-display", question: "Je veux retrouver mes meilleures bouteilles",
-        texte: "Appréciation. Seulement tes 5 verres, par exemple." },
+      { ecran: 'histoFiltres', cible: "#histoV2-f-note-display", question: "Je veux retrouver les meilleures bouteilles",
+        texte: "Appréciation. Seulement les 5 verres, par exemple." },
       { ecran: 'histoFiltres', cible: "#histoV2-f-couleur-display",
         texte: "Couleur, Cépage, Pays, Appellation, Accord, Pastille de goût, Acidité. Partout pareil." },
       { ecran: 'histoFiltres', cible: "#histoV2-f-mets", question: "Je veux retrouver le vin bu avec un plat",
@@ -357,25 +357,25 @@ var VISITES_V2 = [
       { ecran: 'histoFiltres', cible: "#histoV2-filtres .roundel", question: "Je veux ajouter un vin bu avant l'app",
         texte: "Ajouter. Un vin bu avant moi, avec sa date. Le plat et l'appréciation sont facultatifs." },
       { ecran: 'histoFiltres', cible: "#histoV2-cave",
-        texte: "La bouteille couchée. Seulement les vins qu'il te reste en cave." }
+        texte: "La bouteille couchée. Seulement les vins qui ont encore des bouteilles." }
     ] },
     { titre: "Le Profil", ecran: 'profil', suite: "Un mot en tête ? Cherche-le partout.", etapes: [
       { cible: "#profilV2Container .titre-1",
-        texte: "Tu es dans ton Profil. Pour venir ici, le menu, puis Profil. Tes achats en tartes." },
-      { cible: "#profilV2-pays", question: "Je veux voir mes goûts d'un coup d'œil",
-        texte: "Tes pays. Touche une part, la Cave s'ouvre sur ses vins." },
+        texte: "Tu es dans le Profil. Pour venir ici, le menu, puis Profil. Les achats en tartes." },
+      { cible: "#profilV2-pays", question: "Je veux voir les goûts de la maison d'un coup d'œil",
+        texte: "Les pays. Touche une part, la Cave s'ouvre sur ses vins." },
       { cible: "#profilV2-couleurs",
-        texte: "Tes couleurs." },
+        texte: "Les couleurs." },
       { cible: "#profilV2-pastilles",
-        texte: "Tes pastilles de goût." },
+        texte: "Les pastilles de goût." },
       { cible: "#profilV2-cepages",
-        texte: "Tes cépages." }
+        texte: "Les cépages." }
     ] },
-    { titre: "La Recherche", ecran: 'recherche', suite: "Quoi servir ce soir ? Voici mes cinq façons.", etapes: [
+    { titre: "La Recherche", ecran: 'recherche', suite: "Quoi servir ce soir ? Voici cinq façons.", etapes: [
       { cible: "#rechercheV2Container .titre-1",
         texte: "Tu es dans la Recherche. Pour venir ici, la loupe en haut de l'accueil." },
       { cible: "#rechercheV2-champ", question: "Je veux chercher un mot partout",
-        texte: "Tape un mot. Je cherche partout d'un coup. Tes plats, tes vins, les notes d'accord, les recommandations, Chartier, les recettes de la SAQ et Curieux Bégin." },
+        texte: "Tape un mot. Je cherche partout d'un coup. Les plats, les vins, les notes d'accord, les recommandations, Chartier, les recettes de la SAQ et Curieux Bégin." },
       { cible: "#rechercheV2-loupe",
         texte: "L'entonnoir garde seulement ce qui t'intéresse." },
       { ecran: 'rechercheFiltres', cible: "#rechercheV2-f-sommelier-display",
@@ -385,7 +385,7 @@ var VISITES_V2 = [
       { cible: "#chartierV2Container .titre-1",
         texte: "Tu es dans Selon Chartier. Pour venir ici, le menu, Accord selon…, puis Chartier." },
       { cible: "#chartierV2-selection",
-        texte: "Ici, ce que tu choisis. Dessous, les cépages qui l'accompagnent, puis tes vins de ces cépages." },
+        texte: "Ici, ce que tu choisis. Dessous, les cépages qui l'accompagnent, puis les vins de ces cépages." },
       { ecran: 'chartierFiltres', cible: "#chartierV2-filtres [onclick*=\"'fruits'\"]", question: "Je veux un vin pour un aliment",
         texte: "Aliment. Ouvre une famille et choisis un aliment, ou deux. Les cépages qui vont avec les deux passent en premier." },
       { ecran: 'chartierFiltres', cible: "#chartierV2-f-meuble-display",
@@ -393,21 +393,21 @@ var VISITES_V2 = [
       { ecran: 'chartierFiltres', cible: "#chartierV2-f-couleur-display",
         texte: "Couleur et Cépage. Partout pareil." },
       { ecran: 'chartierFiltres', cible: "#chartierV2-dispo",
-        texte: "La bouteille couchée. Seulement les vins qu'il te reste." }
+        texte: "La bouteille couchée. Seulement les vins qui ont encore des bouteilles." }
     ] },
     { titre: "Selon la SAQ", ecran: 'selonsaq', suite: "Envie d'une recette de Curieux Bégin ?", etapes: [
       { cible: "#selonSaqV2Container .titre-1",
         texte: "Tu es dans Selon la SAQ. Pour venir ici, le menu, Accord selon…, puis SAQ." },
       { cible: "#selonSaqV2-cartes .carte",
-        texte: "Tes vins qui vont avec tes choix. Touche un vin pour ouvrir sa fiche." },
+        texte: "Les vins qui vont avec ces choix. Touche un vin pour ouvrir sa fiche." },
       { cible: "#selonSaqV2-loupe",
         texte: "L'entonnoir ouvre les choix." },
       { ecran: 'selonsaqFiltres', cible: "#selonSaqV2-filtres [onclick*=\"'ingredients'\"]", question: "Je veux un vin qui va avec plusieurs ingrédients",
-        texte: "Ingrédients. Coche-en un ou plusieurs, et tes vins qui vont avec apparaissent." },
+        texte: "Ingrédients. Coche-en un ou plusieurs, et les vins qui vont avec apparaissent." },
       { ecran: 'selonsaqFiltres', cible: "#selonSaqV2-filtres [onclick*=\"'plats'\"]",
         texte: "Types de plats. Sous chaque choix, les recettes de la SAQ." },
       { ecran: 'selonsaqFiltres', cible: "#selonSaqV2-cave",
-        texte: "La bouteille couchée. Seulement les vins qu'il te reste." }
+        texte: "La bouteille couchée. Seulement les vins qui ont encore des bouteilles." }
     ] },
     { titre: "Selon Curieux Bégin", ecran: 'curieuxbegin', suite: "Une phrase entendue à garder ?", etapes: [
       { cible: "#curieuxBeginV2Container .titre-1",
@@ -419,7 +419,7 @@ var VISITES_V2 = [
       { cible: "#curieuxBeginV2-loupe",
         texte: "L'entonnoir ouvre l'affichage et les filtres." },
       { ecran: 'cbFiltres', cible: "#curieuxBeginV2-mode-mesvins",
-        texte: "Mes vins. Ceux que tu as eus." },
+        texte: "Vins connus. Ceux que tu as déjà eus." },
       { ecran: 'cbFiltres', cible: "#curieuxBeginV2-mode-horscave",
         texte: "Vins à découvrir. Ceux que tu n'as jamais eus." },
       { ecran: 'cbFiltres', cible: "#curieuxBeginV2-f-saison-display",
@@ -429,13 +429,13 @@ var VISITES_V2 = [
       { ecran: 'cbFiltres', cible: "#curieuxBeginV2-f-texte",
         texte: "Chercher un plat ou un vin." },
       { ecran: 'cbFiltres', cible: "#curieuxBeginV2-cave",
-        texte: "La bouteille couchée. Seulement les vins qu'il te reste." }
+        texte: "La bouteille couchée. Seulement les vins qui ont encore des bouteilles." }
     ] },
     { titre: "Les Notes d'accord", ecran: 'notes', suite: "Et les vins qu'on t'a recommandés ?", etapes: [
       { cible: "#notesV2Container .titre-1",
         texte: "Tu es dans les Notes d'accord. Pour venir ici, le menu, Accord selon…, puis Notes d'accord." },
       { cible: "#notesV2-cartes .carte",
-        texte: "Une phrase entendue, comme « asperge et crabe appellent un chablis ». Dessous, tes vins qui y répondent. Touche-la pour la corriger." },
+        texte: "Une phrase entendue, comme « asperge et crabe appellent un chablis ». Dessous, les vins qui y répondent. Touche-la pour la corriger." },
       { cible: "#notesV2-loupe",
         texte: "L'entonnoir ouvre les filtres." },
       { ecran: 'notesFiltres', cible: "#notesV2-f-source-display",
@@ -445,7 +445,7 @@ var VISITES_V2 = [
       { ecran: 'notesFiltres', cible: "#notesV2-filtres .roundel", question: "Je veux garder un accord entendu quelque part",
         texte: "Ajouter. Une nouvelle phrase, qui l'a dite, et ce qu'elle appelle, des cépages ou des appellations." },
       { ecran: 'notesFiltres', cible: "#notesV2-cave",
-        texte: "La bouteille couchée. Seulement les vins qu'il te reste." }
+        texte: "La bouteille couchée. Seulement les vins qui ont encore des bouteilles." }
     ] },
     { titre: "À découvrir", ecran: 'suggestions', suite: "Il reste l'entretien.", etapes: [
       { cible: "#suggestionsV2Container .titre-1",
@@ -471,13 +471,13 @@ var VISITES_V2 = [
       { ecran: 'sanscepage', cible: "#sansCepageV2-cartes .carte",
         texte: "Touche un vin, sa fiche s'ouvre. Le crayon, puis Cépages." },
       { ecran: 'importachats', cible: "#importAchatsV2-texte", question: "Je veux retrouver tout ce que j'ai acheté à la SAQ",
-        texte: "Importer des achats. Copie ton historique d'achat sur saq.com et colle-le ici. Les vins que je ne connais pas, je les ajoute. Chaque achat est compté. Tes bouteilles ne bougent pas." },
+        texte: "Importer des achats. Copie l'historique d'achat sur saq.com et colle-le ici. Les vins que je ne connais pas, je les ajoute. Chaque achat est compté. Les bouteilles ne bougent pas." },
       { cible: "#burgerV2 [onclick*='majaccordssaq']", question: "Je veux les nouvelles recettes et émissions",
         texte: "Accords SAQ et Curieux Bégin vont chercher les nouvelles recettes et les nouvelles émissions. Ça prend quelques minutes. Laisse-moi ouvert." },
       { cible: "#burgerV2 [onclick*='refresh']", question: "Je veux voir ce que l'autre téléphone a ajouté",
         texte: "Données reprend tout ce que l'autre téléphone a écrit. C'est aussi la porte de sortie si je semble coincé." },
       { cible: "#burgerV2 [onclick*='restauration']", question: "Je veux revenir à la copie d'une nuit",
-        texte: "Restauration des données. Chaque nuit, je garde une copie de tout. Un malheur ? Choisis une copie, et je remets tes données comme elles étaient." },
+        texte: "Restauration des données. Chaque nuit, je garde une copie de tout. Un malheur ? Choisis une copie, et je remets les données comme elles étaient." },
       { ecran: 'menu', cible: "#burgerV2 [onclick*='modeemploi']",
         texte: "Et moi, je t'attends toujours ici, au bas du menu." }
     ] }
@@ -512,7 +512,7 @@ function rendreModeEmploiV2() {
     p.accroche.map(function(t) { return '<div class="texte">' + t + '</div>'; }).join('') +
     p.blocs.map(function(b) { return '<div class="titre-3">' + b[0] + '</div><div class="texte">' + b[1] + '</div>'; }).join('') +
     '<div class="texte text-center">' + p.avis + '</div>';
-  var visites = '<div class="texte">Je te montre mes vrais écrans, avec tes vins, dans l\'ordre de la vie d\'une bouteille. De la SAQ à ta table. Fais tout le tour, ou une seule page. Rien ne s\'enregistre pendant une visite.</div>' +
+  var visites = '<div class="texte">Je te montre les vrais écrans, avec les vrais vins, dans l\'ordre de la vie d\'une bouteille. De la SAQ à la table. Fais tout le tour, ou une seule page. Rien ne s\'enregistre pendant une visite.</div>' +
     '<div class="item-liste" onclick="lancerVisiteV2(0, 0, true)">Tout le tour</div>' +
     VISITES_V2.map(function(m) {
       return '<div class="titre-3">' + m.moment + '</div>' + m.pages.map(function(page) {
