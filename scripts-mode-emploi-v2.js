@@ -6,8 +6,8 @@
    les visites guidées (page par page, dans l'ordre de la vie d'une bouteille : de la SAQ à la table, 5 déc. 2026), les
    questions (« Je veux… » → la visite part de l'étape qui y répond).
    Une visite montre les VRAIS écrans de l'app, avec les vrais vins : ce dont on parle s'allume en or (.visite-cible),
-   une bulle l'explique. Rien ne s'enregistre pendant une visite : un voile (.visite) couvre l'app, seule la bulle
-   répond au doigt ; la caméra ne s'allume jamais.
+   une bulle l'explique (une carte ivoire, la page assombrie autour de ce qu'elle montre). Rien ne s'enregistre pendant une
+   visite : un voile (.visite) couvre l'app, seule la bulle répond au doigt ; la caméra ne s'allume jamais.
 ============================================================ */
 
 // ==================== LA PRÉSENTATION ====================
@@ -587,6 +587,7 @@ function lancerVisiteV2(p, i, tour) {
   cacherPageV2('modeEmploiV2Container');
   document.getElementById('visiteV2').style.display = 'flex';
   montrerEtapeVisiteV2();
+  trouVisiteV2();
 }
 
 // Les étapes d'une page ; tout le tour, le pont vers la suivante en plus, sur le même écran
@@ -655,6 +656,27 @@ function allumerCibleVisiteV2(selecteur, n, essais) {
   el.classList.add('visite-cible');
   r = el.getBoundingClientRect();
   document.getElementById('visiteV2').classList.toggle('haut', (r.top + r.bottom) / 2 > window.innerHeight * 0.55);
+}
+
+// Le projecteur : la page assombrie, sauf un trou autour de ce qui est montré (un rond reste un rond) ; sans cible, toute la
+// page. Suivi à chaque image tant que la visite dure : un panneau qui glisse, une photo qui arrive ou l'écran qu'on tourne
+// déplacent la cible. Le chemin n'est réécrit que s'il change.
+var IMAGE_VISITE_V2 = 0;
+function trouVisiteV2() {
+  cancelAnimationFrame(IMAGE_VISITE_V2);   // jamais deux suivis à la fois
+  if (!VISITE_V2) return;
+  var el = document.querySelector('.visite-cible'), d = 'M-9999 -9999H9999V9999H-9999Z';
+  if (el) {
+    var r = el.getBoundingClientRect(), m = 6, x = r.left - m, y = r.top - m, w = r.width + 2 * m, h = r.height + 2 * m;
+    var rayon = getComputedStyle(el).borderTopLeftRadius, a = Math.min(w, h) / 2;
+    if (rayon.indexOf('%') < 0) a = Math.min(a, parseFloat(rayon) ? parseFloat(rayon) + m : 0);
+    var arc = function(ax, ay) { return 'A' + a + ' ' + a + ' 0 0 1 ' + ax + ' ' + ay; };
+    d += 'M' + (x + a) + ' ' + y + 'H' + (x + w - a) + arc(x + w, y + a) + 'V' + (y + h - a) + arc(x + w - a, y + h) +
+      'H' + (x + a) + arc(x, y + h - a) + 'V' + (y + a) + arc(x + a, y) + 'Z';
+  }
+  var trou = document.getElementById('visiteV2-trou');
+  if (trou.getAttribute('d') !== d) trou.setAttribute('d', d);
+  IMAGE_VISITE_V2 = requestAnimationFrame(trouVisiteV2);
 }
 
 function eteindreCibleVisiteV2() {

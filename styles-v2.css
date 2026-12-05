@@ -1220,8 +1220,11 @@ input[type="date"].champ-saisie::-webkit-date-and-time-value { text-align: left;
 /* =========================================
    VISITE GUIDÉE (Mode d'emploi, 5 nov. 2026)
    ========================================= */
-/* Le voile : transparent, par-dessus toute l'app (sous le spinner et le toast) — le doigt n'atteint que la bulle,
-   rien ne s'enregistre pendant une visite. La bulle (.bloc-form) : en bas, ou en haut (.haut) quand ce qu'elle montre est en bas. */
+/* Le voile : par-dessus toute l'app (sous le spinner et le toast) — le doigt n'atteint que la bulle, rien ne s'enregistre
+   pendant une visite. La bulle (.bloc-form) : en bas, ou en haut (.haut) quand ce qu'elle montre est en bas.
+   Le projecteur et la carte ivoire (5 déc. 2026, l'utilisateur, sur aperçu : « 1 ») : la page s'assombrit sauf ce qui est montré
+   (le trou du svg, dessiné par trouVisiteV2) ; la bulle a la couleur du vin blanc, son titre celle du vin rouge — rien d'autre
+   dans l'app ne lui ressemble. Les flèches en gros, › (ou ✓) en rond doré plein (.actif). */
 .visite {
   position: fixed; top: 0; left: 0;
   width: 100%; height: 100%;
@@ -1230,8 +1233,14 @@ input[type="date"].champ-saisie::-webkit-date-and-time-value { text-align: left;
   padding: var(--space-20) var(--space-20) calc(var(--space-20) + env(safe-area-inset-bottom, 0px));
 }
 .visite.haut { justify-content: flex-start; padding-top: calc(var(--taille-60) + env(safe-area-inset-top, 0px)); }
-.visite > .bloc-form { background: var(--noir-92); border: var(--largeur-bordure-1) solid var(--gold); padding: var(--space-15); }
-.visite .titre-3 { margin-top: 0; }
+.visite > svg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.visite > svg path { fill: var(--noir-70); }
+.visite > .bloc-form { position: relative; background: var(--vin-blanc); border: var(--largeur-bordure-1) solid var(--vin-blanc); padding: var(--space-15); }
+.visite .titre-3 { margin-top: 0; color: var(--vin-rouge); }
+.visite .texte, .visite .cercle { color: var(--black); }
+.visite .cercle:not(.actif) { background: transparent; }
+.visite .cercle:first-child, .visite .cercle:last-child { font-size: var(--fs-32); line-height: 1; padding-bottom: var(--space-5); box-sizing: border-box; }
+.visite .cercle:nth-child(2) { font-size: var(--fs-20); }
 /* Ce que la visite montre : un contour d'or qui respire, sur n'importe quel élément (rond, ligne, carte, champ) */
 .visite-cible {
   outline: var(--largeur-bordure-1-5) solid var(--gold);

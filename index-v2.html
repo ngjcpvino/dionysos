@@ -843,15 +843,16 @@
 </div>
 
 <!-- ====================== VISITE GUIDÉE (Mode d'emploi) ====================== -->
-<!-- Par-dessus toute l'app : le doigt n'atteint que la bulle, rien ne s'enregistre pendant une visite -->
+<!-- Par-dessus toute l'app : le doigt n'atteint que la bulle, rien ne s'enregistre pendant une visite ; le svg assombrit la page sauf ce qui est montré -->
 <div id="visiteV2" class="visite" style="display:none;">
+  <svg><path id="visiteV2-trou" fill-rule="evenodd"></path></svg>
   <div class="bloc-form">
     <div id="visiteV2-titre" class="titre-3"></div>
     <div id="visiteV2-texte" class="texte"></div>
     <div class="ligne-ronds">
       <div class="cercle" id="visiteV2-avant" onclick="avancerVisiteV2(-1)">‹</div>
       <div class="cercle" onclick="quitterVisiteV2()">✕</div>
-      <div class="cercle" id="visiteV2-apres" onclick="avancerVisiteV2(1)">›</div>
+      <div class="cercle actif" id="visiteV2-apres" onclick="avancerVisiteV2(1)">›</div>
     </div>
   </div>
 </div>
