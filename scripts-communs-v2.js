@@ -203,14 +203,17 @@ function carteGroupeVinV2(g, onclick, classes) {
 }
 
 // Une carte de groupe (un vin en tête, ses plats / propositions dessous) : un plat de l'historique → le corriger
+// (une ligne « Import » qui porte un plat — une note personnelle posée dessus — s'affiche comme une bouteille bue : le plat, le rond
+// de l'appréciation ; 5 déc. 2026, l'utilisateur : « c'est ce que je veux » ; sans plat, « Import SAQ » et son rond blanc)
 function carteMetHistoV2(m, nom, provenance) {
   var note = parseInt(m.bonAccord) || 0;
   var esc = function(v) { return (v || '').toString().replace(/'/g, "\\'"); };
-  return carteV2({ classes: 'histo-mets entree-histo' + ((note >= 1 && note <= 5) ? ' note-' + note : '') + (m.sortie === 'Import' ? ' entree-import' : ''), titre: estDonV2(m) ? 'Donné' : m.sortie === 'Import' ? 'Import SAQ' : m.plat || '—', droite: m.date || '',
+  var importSeul = m.sortie === 'Import' && !(m.plat || '').toString().trim();
+  return carteV2({ classes: 'histo-mets entree-histo' + ((note >= 1 && note <= 5) ? ' note-' + note : '') + (importSeul ? ' entree-import' : ''), titre: estDonV2(m) ? 'Donné' : importSeul ? 'Import SAQ' : m.plat || '—', droite: m.date || '',
     onclick: 'ouvrirApresTap(function(){ouvrirHistoEditV2(' + m.row + ', \'' + esc(m.plat) + '\', ' + note + ', \'' + esc(nom) + '\', \'' + provenance + '\', \'' + (m.codeSAQ || '') + '\', \'' + (m.codebarre || '') + '\')})' });
 }
 // Une entrée de l'Historique qui est un don (21 nov. 2026 : Donner y inscrit « Donné », colonne Sortie) — pas un passage à table.
-// (« Import » dans Sortie : un vin bu avant l'app, connu par l'import de saq.com — compté avec les bus, affiché « Import SAQ ».)
+// (« Import » dans Sortie : un vin bu avant l'app, connu par l'import de saq.com — compté avec les bus, affiché « Import SAQ » tant qu'il ne porte pas de plat.)
 function estDonV2(h) { return h.sortie === 'Donné'; }
 // …une proposition d'un sommelier → la corriger (retour : la page où revenir). Les notes et les plats sous un vin : serrés comme les
 // lignes d'un vin de l'Historique (.entree-histo ; 30 nov. 2026, l'utilisateur, sur aperçu : « 1. J'aime le "pareil partout" »)

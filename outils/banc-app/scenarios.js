@@ -189,6 +189,15 @@ module.exports = [
   ['importer des achats : les quantités', ["burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_APP_SAQ] }, "lireImportAchatsV2()",
     "importerAchatsV2()", "fermerImportAchatsV2()", "burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_APP_SAQ] }, "lireImportAchatsV2()",
     "importerAchatsV2()", "fermerImportAchatsV2()", "burgerV2Click('historique')"]],
+  // Un plat écrit sur une ligne « Import SAQ » (5 déc. 2026, l'utilisateur y pose ses notes personnelles : le plat restait caché
+  // derrière « Import SAQ », dans l'Historique comme dans la Recherche) : la ligne s'affiche comme une bouteille bue
+  ['un plat sur une ligne « Import SAQ »', ["burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_APP_SAQ] }, "lireImportAchatsV2()",
+    "importerAchatsV2()", "fermerImportAchatsV2()", "burgerV2Click('historique')", "document.querySelector('#histoV2-cartes .entree-import').click()",
+    { saisir: ['#histoEditV2-plat', 'Côtes levées BBQ à la mijoteuse'] }, "choisirNoteHistoEditV2(4)", "sauverHistoEditV2()",
+    "if (document.getElementById('histoV2-cartes').textContent.indexOf('Côtes levées BBQ') === -1) throw new Error('le plat reste caché dans l\\'Historique')",
+    "fermerHistoV2()", "ouvrirRechercheV2()", { saisir: ['#rechercheV2-champ', 'cotes levees'] }, "lancerRechercheV2()",
+    "if (document.getElementById('rechercheV2-cartes').textContent.indexOf('Côtes levées BBQ') === -1) throw new Error('le plat reste caché dans la Recherche')",
+    "fermerRechercheV2()"]],
   // 27 nov. 2026 (trois vins d'une Facture « introuvables ») : le 1er, déjà dans la cave, entre sans demander à la SAQ ; un vin
   // sans code-barres nulle part : « Pas de code-barres à la SAQ pour ce vin » ; un vin dont la SAQ refuse la page : le
   // catalogue donne sa fiche et son code-barres, il entre
