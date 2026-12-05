@@ -829,11 +829,14 @@ body:has(#accueilV2-horsligne:not([style*="none"])):has(.modal-v2-fullscreen:not
 .contenu > svg circle.anneau-or { fill: none; stroke: var(--gold); stroke-width: var(--taille-22); }
 .contenu > svg text.grand { font-size: var(--fs-20); }
 .contenu > svg tspan.surplus { fill: var(--red); }
-/* iPad : la tarte grandit avec l'écran, ses écritures non (les mêmes proportions que sur l'iPhone — l'utilisateur, 29 oct.) */
+/* L'anneau garde la même petite taille sur l'iPhone et l'iPad, ses écritures aussi (5 déc. 2026, sur aperçu : « 3 » ;
+   sur l'iPad, il prenait toute la largeur, un petit chiffre au centre) */
+#valeurV2-anneau > svg { max-width: var(--taille-280); }
+/* iPad : la tarte grandit avec l'écran, ses écritures non (les mêmes proportions que sur l'iPhone — l'utilisateur, 29 oct.) ;
+   l'anneau, qui ne grandit pas, garde les siennes */
 @media (min-width: 600px) {
-  .contenu > svg text { font-size: var(--fs-10); }
-  .contenu > svg tspan:last-of-type { font-size: var(--fs-9); }
-  .contenu > svg text.grand { font-size: var(--fs-14); }
+  .contenu:not(#valeurV2-anneau) > svg text { font-size: var(--fs-10); }
+  .contenu:not(#valeurV2-anneau) > svg tspan:last-of-type { font-size: var(--fs-9); }
 }
 
 /* ===== Photo V2 — mode rond (Emplacements) ===== */
