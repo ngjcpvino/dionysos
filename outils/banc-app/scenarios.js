@@ -190,11 +190,14 @@ module.exports = [
     "importerAchatsV2()", "fermerImportAchatsV2()", "burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_APP_SAQ] }, "lireImportAchatsV2()",
     "importerAchatsV2()", "fermerImportAchatsV2()", "burgerV2Click('historique')"]],
   // Un plat écrit sur une ligne « Import SAQ » (5 déc. 2026, l'utilisateur y pose ses notes personnelles : le plat restait caché
-  // derrière « Import SAQ », dans l'Historique comme dans la Recherche) : la ligne s'affiche comme une bouteille bue
+  // derrière « Import SAQ », dans l'Historique comme dans la Recherche) : le plat paraît ; sans appréciation, le rond blanc reste
+  // (« faudrait garder au moins le point blanc ») ; une appréciation choisie, le rond prend sa couleur
   ['un plat sur une ligne « Import SAQ »', ["burgerV2Click('importachats')", { saisir: ['#importAchatsV2-texte', HISTORIQUE_APP_SAQ] }, "lireImportAchatsV2()",
     "importerAchatsV2()", "fermerImportAchatsV2()", "burgerV2Click('historique')", "document.querySelector('#histoV2-cartes .entree-import').click()",
-    { saisir: ['#histoEditV2-plat', 'Côtes levées BBQ à la mijoteuse'] }, "choisirNoteHistoEditV2(4)", "sauverHistoEditV2()",
-    "if (document.getElementById('histoV2-cartes').textContent.indexOf('Côtes levées BBQ') === -1) throw new Error('le plat reste caché dans l\\'Historique')",
+    { saisir: ['#histoEditV2-plat', 'Côtes levées BBQ à la mijoteuse'] }, "sauverHistoEditV2()",
+    "var c = [].find.call(document.querySelectorAll('#histoV2-cartes .entree-histo'), function(e) { return e.textContent.indexOf('Côtes levées BBQ') !== -1; }); if (!c) throw new Error('le plat reste caché dans l\\'Historique'); if (!c.classList.contains('entree-import')) throw new Error('le rond blanc a disparu')",
+    "var c = [].find.call(document.querySelectorAll('#histoV2-cartes .entree-histo'), function(e) { return e.textContent.indexOf('Côtes levées BBQ') !== -1; }); c.click()", "choisirNoteHistoEditV2(4)", "sauverHistoEditV2()",
+    "var c = [].find.call(document.querySelectorAll('#histoV2-cartes .entree-histo'), function(e) { return e.textContent.indexOf('Côtes levées BBQ') !== -1; }); if (!c.classList.contains('note-4') || c.classList.contains('entree-import')) throw new Error('le rond ne prend pas la couleur de l\\'appréciation')",
     "fermerHistoV2()", "ouvrirRechercheV2()", { saisir: ['#rechercheV2-champ', 'cotes levees'] }, "lancerRechercheV2()",
     "if (document.getElementById('rechercheV2-cartes').textContent.indexOf('Côtes levées BBQ') === -1) throw new Error('le plat reste caché dans la Recherche')",
     "fermerRechercheV2()"]],
