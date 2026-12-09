@@ -92,6 +92,12 @@ module.exports = [
     "window.__promosLacher('La SAQ ne répond pas')", "toggleAchatPromoSeulV2()", "toggleAchatPromoSeulV2()", "window.__promosLacher()", "fermerAchatV2()"]],
   // Le rond « Cépage absent » (28 nov. 2026, l'utilisateur, sur aperçu : « 1 ») : seulement les vins dont le cépage principal n'a
   // plus aucune bouteille en cave ; il reste allumé d'une liste à l'autre et au choix d'une couleur ; l'entonnoir doré le remet à zéro
+  // L'historique des prix (8 déc. 2026) : la fiche ouverte relit le prix régulier (Blanc Deux 18,50 → 20,00 $ ; Château Un
+  // 24,95 → 20,00 $) et montre le prix d'avant ; la Liste d'achat, la flèche, l'écart et le jour (Château Un en promotion, dans
+  // les favoris) ; rouvrir la fiche ne note rien de plus
+  ['historique des prix', ["burgerV2Click('cave')", "ouvrirFicheV2('" + DEUX + "', 'cave')", "fermerFicheV2()", "ouvrirFicheV2('" + UN + "', 'cave')",
+    "fermerFicheV2()", "ouvrirFicheV2('" + DEUX + "', 'cave')", "fermerFicheV2()", "fermerCaveV2()", "burgerV2Click('racheter')",
+    "choisirModeAchatV2('favoris')", "fermerAchatV2()"]],
   ['liste d\'achat : cépage absent', ["burgerV2Click('racheter')", "ouvrirFiltresV2('achatV2')", "basculerInterrupteurV2('achatV2', 'absent')",
     "choisirModeAchatV2('suggestions')", "choisirModeAchatV2('favoris')", "choisirFiltreV2('achatV2', 'couleur', 'Rouge')", "choisirModeAchatV2('decouvertes')",
     "ouvrirFiltresV2('achatV2')", "ouvrirFiltresV2('achatV2')", "fermerAchatV2()"]],

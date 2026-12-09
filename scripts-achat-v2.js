@@ -617,10 +617,10 @@ function blocPrixAchatV2(w) {
   if (promo) {
     var barre = (promo.rabais > 0.01 && promo.prixRegulier != null) ? '<span class="prix-barre">' + montantV2(promo.prixRegulier) + '</span><br>' : '';
     var fin = (promo.prixFinal != null) ? montantV2(promo.prixFinal) : '';
-    return '<div class="fs-12 color-white">' + barre + fin + boisPointsAchatV2(promo.pointsBonis) + '</div>';
+    return '<div class="fs-12 color-white">' + barre + fin + changementPrixV2(w) + boisPointsAchatV2(promo.pointsBonis) + '</div>';
   }
   var prix = montantV2(w.Prix);
-  return prix ? '<div class="fs-12 color-white">' + prix + '</div>' : '';
+  return prix ? '<div class="fs-12 color-white">' + prix + changementPrixV2(w) + '</div>' : '';
 }
 
 // Cépages PRINCIPAUX déjà eus (tout ALL_DATA, sauf les vins jamais eus : vinEuV2) — pour marquer les cépages nouveaux en Découvertes

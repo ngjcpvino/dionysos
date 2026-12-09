@@ -146,7 +146,7 @@ function afficherFicheV2(result) {
   if (wine.Description || wine.Prix) {
     html += '<div class="section">';
     if (wine.Description) html += '<div class="texte">' + decodeHTML(wine.Description) + '</div>';
-    if (wine.Prix) html += '<div class="ligne-info"><span id="ficheV2-prix">' + montantV2(wine.Prix) + '</span></div>';
+    if (wine.Prix) html += '<div class="ligne-info"><span id="ficheV2-prix">' + montantV2(wine.Prix) + '</span></div><div id="ficheV2-prix-avant">' + lignesPrixAvantV2(wine) + '</div>';
 	 html += ligne('Code-barres', wine['Code-barres']);
   html += ligne('Code SAQ', wine['Code SAQ']);
     if (wine.Cellier === 'Oui') html += '<div class="ligne-info"><span class="color-primary">Espace Cellier</span></div>';
@@ -681,13 +681,20 @@ function sectionDegustationV2(d) {
 function verifierPrixV2(codebarre, codeSAQ) {
   if (!codebarre || !codeSAQ) return;
   appelBackend('verifierEtMettreAJourPrixSAQ', { codebarre: codebarre, codeSAQ: codeSAQ }, { spinner: '' }).then(function(res) {
+    // la fiche montre encore ce vin ? (fermée, ou un autre vin ouvert entre-temps : seule la mémoire se met à jour)
+    var memeFiche = memeCodeV2(CURRENT_WINE_CODEBARRE, codebarre);
     if (res && res.updated) {   // le prix régulier de la SAQ : affiché, et en mémoire (la Valeur de la cave le compte)
-      var el = document.getElementById('ficheV2-prix');
-      if (el) el.textContent = montantV2(res.nouveauPrix);
       majMemoireVinV2(codebarre, { Prix: res.nouveauPrix });
-      if (CURRENT_WINE_DATA && memeCodeV2(CURRENT_WINE_CODEBARRE, codebarre)) CURRENT_WINE_DATA.Prix = res.nouveauPrix;
+      if (res.historiquePrix && CONFIG) (CONFIG.historiquePrix = CONFIG.historiquePrix || {})[codeSAQ.toString().trim()] = res.historiquePrix;   // la flèche de la Liste d'achat
+      if (memeFiche) {
+        if (CURRENT_WINE_DATA) CURRENT_WINE_DATA.Prix = res.nouveauPrix;
+        var el = document.getElementById('ficheV2-prix');
+        if (el) el.textContent = montantV2(res.nouveauPrix);
+        var av = document.getElementById('ficheV2-prix-avant');   // ses prix d'avant, à jour
+        if (av) av.innerHTML = lignesPrixAvantV2({ 'Code SAQ': codeSAQ });
+      }
     }
-    if (res && res.cepages) {
+    if (res && res.cepages && memeFiche) {
       var elCep = document.getElementById('ficheV2-cepages');
       if (elCep) {
         elCep.dataset.cepages = fusionnerCepagesPourcentV2(elCep.dataset.cepages || elCep.textContent, res.cepages);

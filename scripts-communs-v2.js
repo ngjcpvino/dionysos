@@ -173,6 +173,32 @@ function sousVinV2(w) {
   return [paysRegion, cepage, w.Appellation || ''].filter(Boolean).join('<br>');
 }
 
+// ==================== L'HISTORIQUE DES PRIX DE LA SAQ (8 déc. 2026) ====================
+// Chaque changement du prix régulier d'un vin, par son code SAQ : CONFIG.historiquePrix (arrive avec les réglages,
+// [[jour, avant, après], …], du plus vieux au plus récent ; la fiche ouverte le met à jour).
+function historiquePrixV2(w) {
+  var c = (w && w['Code SAQ'] || '').toString().trim();
+  return (c && CONFIG && CONFIG.historiquePrix && CONFIG.historiquePrix[c]) || [];
+}
+// Sous le prix d'une carte, le dernier changement, s'il a mené au prix du vin (l'utilisateur, sur aperçu : « le 2 », la flèche
+// et l'écart, « mais inscrire la date ») : rouge à la hausse, vert à la baisse (le oui et le non des disponibilités), le jour
+// dessous en gris (celui des comptes)
+function changementPrixV2(w) {
+  var h = historiquePrixV2(w), d = h[h.length - 1];
+  if (!d || Math.abs(d[2] - (parseFloat(w.Prix) || 0)) > 0.005) return '';
+  return '<br><span class="fs-11 ' + (d[2] > d[1] ? 'dispo-non">▲ ' : 'dispo-oui">▼ ') + montantV2(Math.abs(d[2] - d[1])) + '</span>' +
+    '<br><span class="emp-compte">le ' + jourV2(d[0]) + '</span>';
+}
+// Sur la fiche, sous le prix : chaque prix d'avant, le plus récent en haut (« Du 6 déc. au 20 janv. : … », « Avant le 6 déc. : … »)
+function lignesPrixAvantV2(w) {
+  var h = historiquePrixV2(w);
+  return h.map(function(d, i) {
+    var p = h[i - 1];
+    var quand = !p ? 'Avant le ' + jourV2(d[0]) : p[0] === d[0] ? 'Le ' + jourV2(d[0]) : 'Du ' + jourV2(p[0]) + ' au ' + jourV2(d[0]);
+    return '<div class="texte-secondaire texte-gauche">' + quand + ' : ' + montantV2(d[1]) + '</div>';
+  }).reverse().join('');
+}
+
 // ==================== LA CARTE — une seule façon de la dessiner (28 oct. 2026, liste 2.0 chantier 4) ====================
 // c = { classes : après « carte » (couleur du vin, histo-vin / histo-mets dans un groupe, carte-vide…) ; onclick : le JS du tap ;
 //       photo : URL (placePhoto : la place gardée même sans photo) ; titre ; sous et droite : facultatifs (null : pas de ligne,
