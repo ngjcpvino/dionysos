@@ -82,6 +82,14 @@ module.exports = [
     "document.querySelector('#suggestionsV2Container .histo-mets[onclick*=ouvrirSuggestionV2]').click()", "fermerSuggestionEditV2()", "fermerSuggestionsV2()"]],
   ['liste d\'achat', ["burgerV2Click('racheter')", "choisirModeAchatV2('favoris')", "choisirModeAchatV2('suggestions')", "choisirModeAchatV2('nepasracheter')",
     "choisirModeAchatV2('achat')", "toggleAchatPromoSeulV2()", "toggleAchatPromoSeulV2()", "choisirModeAchatV2('decouvertes')", "fermerAchatV2()"]],
+  // « En promo » allumé avant la fin de la recherche des promotions (8 déc. 2026, l'utilisateur : « au début c'était 0 vins en
+  // solde et up, c'est apparu ») : la recherche retenue, l'attente de « Liste promos SAQ » (jamais « 0 vin ») ; éteint et
+  // rallumé pendant la recherche : une seule recherche ; la SAQ en panne : la panne dite ; éteint et rallumé : relancée, puis la liste
+  ['liste d\'achat : « En promo » avant les promotions', [
+    "var vrai = appelBackend; window.__promosAppels = 0; appelBackend = function(a, p, o) { if (a !== 'getPromotionsSAQ') return vrai(a, p, o); window.__promosAppels++; return new Promise(function(ok, ko) { window.__promosLacher = function(panne) { if (panne) ko(new Error(panne)); else vrai(a, p, o).then(ok, ko); }; }); }; burgerV2Click('racheter')",
+    "toggleAchatPromoSeulV2()",
+    "toggleAchatPromoSeulV2(); toggleAchatPromoSeulV2(); if (window.__promosAppels !== 1) throw new Error('recherches des promotions : ' + window.__promosAppels)",
+    "window.__promosLacher('La SAQ ne répond pas')", "toggleAchatPromoSeulV2()", "toggleAchatPromoSeulV2()", "window.__promosLacher()", "fermerAchatV2()"]],
   // Le rond « Cépage absent » (28 nov. 2026, l'utilisateur, sur aperçu : « 1 ») : seulement les vins dont le cépage principal n'a
   // plus aucune bouteille en cave ; il reste allumé d'une liste à l'autre et au choix d'une couleur ; l'entonnoir doré le remet à zéro
   ['liste d\'achat : cépage absent', ["burgerV2Click('racheter')", "ouvrirFiltresV2('achatV2')", "basculerInterrupteurV2('achatV2', 'absent')",

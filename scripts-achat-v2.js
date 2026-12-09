@@ -294,6 +294,8 @@ var succursalesAchatV2 = [];
 
 // Promotions SAQ repliées dans la liste d'achat
 var promosMesV2 = null;        // promos sur MES vins (par code SAQ)
+var promosMesEnCours = false;  // leur recherche est partie (8 déc. 2026 : jamais deux à la fois)
+var promosMesPanne = '';       // sa dernière panne (« La SAQ ne répond pas ») : « En promo » allumé la dit
 var promosDecV2 = null;        // toutes les promos SAQ (Découvertes)
 var promosDecEnCours = false;
 var promosDecDebut = 0;        // début du chargement des Découvertes (le compteur « 0:45 »)
@@ -332,15 +334,25 @@ function achatV2Ouvert() {
 
 function chargerPromosMesV2() {
   if (promosMesV2) { indexerPromosMesV2(); return; }
+  if (promosMesEnCours) return;
+  promosMesEnCours = true;
+  promosMesPanne = '';
   appelBackend('getPromotionsSAQ', { codesSAQ: codesSAQCaveV2() }, { spinner: '', timeout: 120000 }).then(function(promos) {
+    promosMesEnCours = false;
     promosMesV2 = promos || [];
     indexerPromosMesV2();
-    if (achatV2Ouvert() && achatV2Mode !== 'decouvertes') appliquerFiltresAchatV2();
+    // les menus aussi : avec « En promo », ils ne montraient que les vins connus avant l'arrivée des promotions
+    if (achatV2Ouvert() && achatV2Mode !== 'decouvertes') { remplirFiltresAchatV2(); appliquerFiltresAchatV2(); }
     // les cartes des Propositions montrent aussi le prix (page et section de la Recherche)
     var sugg = document.getElementById('suggestionsV2Container');
     if (sugg && sugg.style.display !== 'none') afficherSuggestionsV2();
     rafraichirRechercheSiOuverteV2();
-  }).catch(journaliserV2('Promotions des vins de la cave'));
+  }).catch(function(err) {
+    promosMesEnCours = false;
+    promosMesPanne = causeV2(err);
+    journaliserV2('Promotions des vins de la cave')(err);
+    if (achatV2Ouvert() && achatV2PromoSeul && achatV2Mode !== 'decouvertes') appliquerFiltresAchatV2();
+  });
 }
 
 function chargerDecouvertesV2() {
@@ -350,7 +362,7 @@ function chargerDecouvertesV2() {
   appelBackend('getToutesPromotionsSAQ', { codesSAQ: codesSAQCaveV2() }, { spinner: '', timeout: 300000 }).then(function(promos) {
     promosDecV2 = promos || [];
     promosDecEnCours = false;
-    if (achatV2Ouvert() && achatV2Mode === 'decouvertes') appliquerFiltresAchatV2();
+    if (achatV2Ouvert() && achatV2Mode === 'decouvertes') { remplirFiltresAchatV2(); appliquerFiltresAchatV2(); }
   }).catch(function(e) {
     promosDecEnCours = false;
     // sinon le verre tournerait pour rien ; rechoisir la liste relance le chargement
@@ -507,7 +519,8 @@ function remplirFiltresAchatV2() {
 
 function toggleAchatPromoSeulV2() {
   achatV2PromoSeul = !achatV2PromoSeul;
-  if (achatV2PromoSeul && !promosMesV2) chargerPromosMesV2();
+  // pas encore là : relancée à chaque toucher si elle a raté (« Éteins et rallume »), jamais deux à la fois
+  if (!promosMesV2) chargerPromosMesV2();
   remplirFiltresAchatV2();
   appliquerFiltresAchatV2();
 }
@@ -540,6 +553,21 @@ function appliquerFiltresAchatV2() {
       if (!el || !promosDecEnCours) { clearInterval(COMPTEUR_DEC_V2); COMPTEUR_DEC_V2 = null; return; }
       el.textContent = dureeDecouvertesV2();
     }, 1000);
+    majEntonnoirAchatV2();
+    return;
+  }
+  // « En promo » avant la fin de leur recherche (8 déc. 2026, l'utilisateur : « rien ne m'indique qu'il recherche les promos ») :
+  // l'attente de « Liste promos SAQ », jamais « 0 vin » ; la recherche ratée : le dire, et comment réessayer
+  if (achatV2PromoSeul && !promosMesV2 && achatV2Mode !== 'decouvertes') {
+    document.getElementById('achatV2-compte').textContent = '';
+    var cartes = document.getElementById('achatV2-cartes');
+    if (promosMesEnCours) {
+      cartes.innerHTML = '<div class="spinner-en-ligne">' + verreSpinnerHtmlV2() + '<div class="spinner-texte">En promo</div>' +
+        '<div class="texte-secondaire sans-majuscules">Je cherche les promotions des vins de la cave…</div></div>';
+    } else {
+      cartes.innerHTML = '<div class="texte-secondaire sans-majuscules"></div>';
+      cartes.firstChild.textContent = (promosMesPanne || 'La SAQ ne répond pas') + '. Éteins et rallume « En promo » pour réessayer.';
+    }
     majEntonnoirAchatV2();
     return;
   }
