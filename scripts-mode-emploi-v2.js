@@ -144,6 +144,8 @@ var VISITES_V2 = [
     { titre: "Un vin que tu as", ecran: 'action', suite: "Et un vin que tu n'as pas ?", etapes: [
       { cible: "#menuActionV2-nom",
         texte: "Tu viens de scanner un vin de la cave. Je t'ouvre son écran, son nom et son origine en haut. Marqué à ne pas racheter ? Je te le dis tout de suite." },
+      { cible: "#menuActionV2-nom", question: "Je veux savoir si j'ai ce vin dans un autre millésime",
+        texte: "Un autre millésime, avec un autre code-barres ? Je le reconnais à son code SAQ. Je t'ouvre ton vin, je te dis « Même vin, autre code-barres » et je retiens ce code pour la prochaine fois." },
       { cible: "#menuActionV2-emplacements",
         texte: "Où dorment ses bouteilles. Meuble, rangée, espace." },
       { cible: "#menuActionV2-scan", question: "Je veux voir ce que les sommeliers ont dit d'un vin",
@@ -302,6 +304,8 @@ var VISITES_V2 = [
         texte: "La couleur, le pays, l'appellation, la pastille… se choisissent dans des listes. Les cépages se cochent." },
       { ecran: 'editFiche', cible: "#editFicheV2-bouteilles .item-liste", question: "Je veux retirer une bouteille entrée par erreur",
         texte: "Bouteilles. Une bouteille entrée par erreur ? Touche-la pour la retirer. Elle sort sans rien à l'historique." },
+      { ecran: 'editFiche', cible: "#editFicheV2-supprimer .roundel", question: "Je veux supprimer un vin entré par erreur",
+        texte: "Supprimer ce vin. Ce rond apparaît seulement pour un vin jamais bu ni donné. Tu confirmes, et le vin part avec ses bouteilles." },
       { ecran: 'editFiche', cible: "#editFicheV2Overlay [onclick*='photoSAQDepuisEditV2']",
         texte: "Photo SAQ va chercher sa photo à la SAQ." },
       { ecran: 'editFiche', cible: "#editFicheV2Overlay [onclick*='sauverEditFicheV2']",
