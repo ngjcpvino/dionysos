@@ -679,6 +679,11 @@ body:has(#accueilV2-horsligne:not([style*="none"])):has(.modal-v2-fullscreen:not
   border-bottom: var(--largeur-bordure-1) solid var(--white-10);
 }
 .section:last-child { border-bottom: none; }
+/* Le prix et ses prix d'avant (la fiche, 9 déc. 2026, sur aperçu : « 2 ») : un seul bloc, un souffle entre les lignes ;
+   le code-barres, dessous, garde l'espace habituel */
+.ligne-info:has(+ #ficheV2-prix-avant:not(:empty)) { margin-bottom: var(--space-3); }
+#ficheV2-prix-avant .texte-secondaire.texte-gauche { margin-bottom: var(--space-3); }
+#ficheV2-prix-avant .texte-secondaire.texte-gauche:last-child { margin-bottom: var(--space-10); }
 
 /* ===== Couleur de vin (bordure gauche du panneau fiche) ===== */
 .vin-rouge  { border-left: var(--largeur-bordure-1) solid var(--vin-rouge); }
