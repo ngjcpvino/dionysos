@@ -67,8 +67,11 @@ function vinsCaveV2() {
   return (ALL_DATA || []).filter(vinEuV2);   // mes vins : ceux que j'ai eus (30 nov. 2026 ; les autres sont dans À découvrir)
 }
 
+// Le Meuble (18 déc. 2026, l'utilisateur : « voir ce qui est disponible au frais, donc cellier ») : en tête, sans « sauf » ; il
+// passe bouteille par bouteille, la carte ne garde que celles du meuble et le compte suit (comme « Liste du meuble »)
 function remplirFiltresCaveV2() {
   var listes = valeursEnCascadeV2(vinsCaveV2(), filtresCaveV2, [
+    ['meuble', function(i) { return bouteilleEnCaveV2(i) ? [meubleV2(i)] : []; }, dansMeubleV2, comparerEmplacementsV2],
     critereChampV2('couleur', 'Couleur'),
     ['cepage', function(i) { var c = cepageDominant(i); return c ? [cepageCommunV2(decodeHTML(c))] : []; },
                function(i, choix) { return passeFiltreV2(choix, cepageDominant(i), memeCepageV2); }],
@@ -88,7 +91,8 @@ function groupesCaveV2() {
   var nom = rechercheCaveV2();
   var champsExclusCave = { row: 1, bottle: 1, Statut: 1, Meuble: 1, Rangee: 1, Espace: 1, 'Date d\'ajout': 1, 'Date sortie': 1, Source: 1, 'Photo URL': 1 };
   var filtered = vinsCaveV2().filter(function(i) {
-    return passeFiltreV2(f.couleur, i.Couleur) &&
+    return dansMeubleV2(i, f.meuble) &&
+      passeFiltreV2(f.couleur, i.Couleur) &&
       passeFiltreV2(f.cepage, cepageDominant(i), memeCepageV2) &&
       passeFiltreV2(f.pays, i.Pays) &&
       passeFiltreV2(f.appellation, i.Appellation) &&
@@ -109,7 +113,7 @@ function appliquerFiltresCaveV2() {
   afficherCartesCaveV2(groupesCaveV2());
   remplirFiltresCaveV2();
   var loupe = document.getElementById('caveV2-loupe');
-  if (loupe) loupe.classList.toggle('actif', !!(f.couleur || f.cepage || f.pays || f.appellation || f.accords || f.pastille || f.acidite || rechercheCaveV2()));
+  if (loupe) loupe.classList.toggle('actif', !!(f.meuble || f.couleur || f.cepage || f.pays || f.appellation || f.accords || f.pastille || f.acidite || rechercheCaveV2()));
 }
 
 // « Partager la liste », en bas du panneau de la Cave (28 nov. 2026, l'utilisateur : « Une liste exportable… partager ma

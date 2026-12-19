@@ -276,17 +276,19 @@ function bouteillesEnCaveV2(ou) {
     return bouteilleEnCaveV2(i) && (!ou || (ou === 'rangees') === !!(i.Meuble && i.Rangee && i.Espace));
   });
 }
-// Les meubles où il y a des bouteilles, « À ranger » en dernier s'il en reste — le menu Meuble (Emplacements, Chartier)
+// Les meubles où il y a des bouteilles, « À ranger » en dernier s'il en reste — le menu Meuble (Emplacements, Chartier ; la Cave
+// le tire de sa cascade, par meubleV2)
 function meublesEnCaveV2() {
   var meubles = valeursUniquesV2(bouteillesEnCaveV2('rangees'), 'Meuble');
   if (bouteillesEnCaveV2('aranger').length) meubles.push('À ranger');
   return meubles;
 }
-// Les bouteilles en cave d'un meuble ; « À ranger » : celles qui n'ont pas meuble, rangée et espace
-function bouteillesDuMeubleV2(meuble) {
-  if (meuble === 'À ranger') return bouteillesEnCaveV2('aranger');
-  return bouteillesEnCaveV2('rangees').filter(function(i) { return String(i.Meuble) === String(meuble); });
-}
+// Le meuble d'une bouteille, comme le dit le menu Meuble : le sien, ou « À ranger » (sans meuble, rangée et espace : hors tri compris)
+function meubleV2(i) { return (i.Meuble && i.Rangee && i.Espace) ? String(i.Meuble) : 'À ranger'; }
+// Une bouteille en cave dans ce meuble ? Aucun meuble choisi : tout passe
+function dansMeubleV2(i, meuble) { return !meuble || (bouteilleEnCaveV2(i) && meubleV2(i) === String(meuble)); }
+// Les bouteilles en cave d'un meuble
+function bouteillesDuMeubleV2(meuble) { return bouteillesEnCaveV2().filter(function(i) { return meubleV2(i) === String(meuble); }); }
 // Vrai si le vin a au moins une bouteille en cave — par son code-barres, ou par champ ('Code SAQ')
 function vinEnCaveV2(code, champ) {
   return bouteillesEnCaveV2().some(function(i) { return memeCodeV2(i[champ || 'Code-barres'], code); });
@@ -590,10 +592,10 @@ function libelleChoixV2(choix, defaut, montrer) {
 var PANNEAUX_V2 = {
   cave: {
     prefixe: 'caveV2',
-    etat: function() { return filtresCaveV2; }, vide: { couleur: '', cepage: '', pays: '', appellation: '', accords: '', pastille: '', acidite: '', dispo: false },
-    rafraichir: function() { appliquerFiltresCaveV2(); }, champs: ['caveV2-f-nom'],
+    etat: function() { return filtresCaveV2; }, vide: { meuble: '', couleur: '', cepage: '', pays: '', appellation: '', accords: '', pastille: '', acidite: '', dispo: false },
+    rafraichir: function() { appliquerFiltresCaveV2(); }, champs: ['caveV2-f-nom'], sansSauf: ['meuble'],
     remiseAZero: function() { majToggleHautV2('caveV2-dispo', false); },
-    filtres: [['couleur', 'Couleur'], ['cepage', 'Cépage'], ['pays', 'Pays'], ['appellation', 'Appellation'], ['accords', 'Accord'], ['pastille', 'Pastille de goût'], ['acidite', 'Acidité']],
+    filtres: [['meuble', 'Meuble'], ['couleur', 'Couleur'], ['cepage', 'Cépage'], ['pays', 'Pays'], ['appellation', 'Appellation'], ['accords', 'Accord'], ['pastille', 'Pastille de goût'], ['acidite', 'Acidité']],
     apres: '<div class="panneau-separateur"></div>' +
            '<input type="text" id="caveV2-f-nom" class="champ-saisie" placeholder="Rechercher par nom" oninput="appliquerFiltresCaveV2()">',
     apresReinit: '<div class="roundel" onclick="partagerCaveV2()"><span class="roundel-anneau"></span><span class="roundel-barre">Partager la liste</span></div>'

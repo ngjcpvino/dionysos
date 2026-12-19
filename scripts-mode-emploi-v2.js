@@ -256,6 +256,8 @@ var VISITES_V2 = [
         texte: "Chaque vin, son origine, ses cépages, ses bouteilles et leurs places. ★ marque le favori du cépage. Un vin voilé n'a plus de bouteille. Le cercle rouge barré, à ne pas racheter. Touche un vin pour ouvrir sa fiche." },
       { cible: "#caveV2-loupe",
         texte: "L'entonnoir ouvre les filtres. Doré, un filtre est actif. Panneau fermé, il se change en flèche pour le rouvrir." },
+      { ecran: 'caveFiltres', cible: "#caveV2-f-meuble-display", question: "Je veux voir ce qu'il y a dans un meuble",
+        texte: "Meuble. Seulement les bouteilles de ce meuble, et le compte suit. Le cellier, par exemple, pour voir ce qui est au frais." },
       { ecran: 'caveFiltres', cible: "#caveV2-f-couleur-display",
         texte: "Couleur, Cépage, Pays, Appellation. Partout pareil. Un toucher, seulement cette valeur. Deux, tout sauf elle. Trois, tout revient." },
       { ecran: 'caveFiltres', cible: "#caveV2-f-accords-display", question: "Je veux les vins qui vont avec un plat",
