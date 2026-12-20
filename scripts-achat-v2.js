@@ -628,8 +628,7 @@ function blocPrixAchatV2(w) {
     var fin = (promo.prixFinal != null) ? montantV2(promo.prixFinal) : '';
     return '<div class="fs-12 color-white">' + barre + fin + changementPrixV2(w) + boisPointsAchatV2(promo.pointsBonis) + '</div>';
   }
-  var prix = montantV2(w.Prix);
-  return prix ? '<div class="fs-12 color-white">' + prix + changementPrixV2(w) + '</div>' : '';
+  return blocPrixV2(w);
 }
 
 // Cépages PRINCIPAUX déjà eus (tout ALL_DATA, sauf les vins jamais eus : vinEuV2) — pour marquer les cépages nouveaux en Découvertes

@@ -189,6 +189,11 @@ function changementPrixV2(w) {
   return '<br><span class="fs-11 ' + (d[2] > d[1] ? 'dispo-non">▲ ' : 'dispo-oui">▼ ') + montantV2(Math.abs(d[2] - d[1])) + '</span>' +
     '<br><span class="emp-compte">le ' + jourV2(d[0]) + '</span>';
 }
+// Le prix régulier d'une carte, et son dernier changement dessous (la Liste d'achat hors promo, les doublons du Tri) ; sans prix : rien
+function blocPrixV2(w) {
+  var prix = montantV2(w.Prix);
+  return prix ? '<div class="fs-12 color-white">' + prix + changementPrixV2(w) + '</div>' : '';
+}
 // Sur la fiche, sous le prix : chaque prix d'avant, le plus récent en haut (« Du 6 déc. au 20 janv. : … », « Avant le 6 déc. : … »)
 function lignesPrixAvantV2(w) {
   var h = historiquePrixV2(w);

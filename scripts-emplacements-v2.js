@@ -754,14 +754,15 @@ function afficherDoublonsMenageV2(meuble, groupes, toutes) {
   document.getElementById('empV2-cartes').innerHTML = html;
 }
 
-// Un cépage en petit titre, puis ses bouteilles : le nom du vin en haut, l'emplacement dessous (comme les cartes de la tournée)
+// Un cépage en petit titre, puis ses bouteilles : le nom du vin en haut, l'emplacement dessous (comme les cartes de la tournée) ;
+// à droite, comme la Liste d'achat (20 déc. 2026, sur aperçu : « A ») : le rond, puis le prix (blocPrixV2), sans mot
 function choixMenageV2Html(g) {
   var M = MENAGE_V2;
   var html = '<div class="titre-3">' + g.titre + '</div><div class="histo-groupe">';
   g.bouteilles.forEach(function(b) {
     var garde = !!M.gardes[b.cle];
     html += carteMenageV2(b, nomMenageV2(b), libellePlaceMenageV2(b.place),
-      cocheMenageV2("cocherGardeMenageV2('" + b.cle + "')", garde) + '<span class="fs-12">' + (garde ? 'gardée' : 'garder') + '</span>', false);
+      cocheMenageV2("cocherGardeMenageV2('" + b.cle + "')", garde) + blocPrixV2(b.w), false);
   });
   return html + '</div>';
 }
