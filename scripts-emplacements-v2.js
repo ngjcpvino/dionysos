@@ -280,7 +280,8 @@ function parcoursMeubleEmpV2(meuble) {
 // d'appellations. Le Tri, c'est l'app qui applique la règle ; l'utilisateur ne décide que de ses doublons.
 // 1. LES DOUBLONS DU CELLIER, seulement quand ça sert (1er nov.) : même cépage principal de même couleur au cellier, et
 //    un cépage ou une appellation qu'il n'a pas qui attend ailleurs sans place libre de sa couleur ; l'écran dit seulement
-//    « Coche ceux que tu sors. » (27 nov.) ; on touche ceux qu'on sort, on confirme. Ceux qu'on garde restent dans leur espace. Sinon, pas
+//    « Coche ceux que tu gardes. » (20 déc. 2026 ; avant : ceux qu'on sort) ; on touche ceux qu'on garde, on confirme : ils restent
+//    dans leur espace, les autres sortent ; un cépage sans bouteille cochée arrête « Confirmer ». Sinon, pas
 //    de question. (Au Pigeonnier et à la Réserve, la règle reclasse d'elle-même.)
 // 2. LA RÈGLE (utilisateur, 25-27 oct. ; 28 nov. 2026), la même pour le cellier, le Pigeonnier et la Réserve, dans cet
 //    ordre : CHAQUE MEUBLE POURSUIT CEUX DU DESSUS — d'abord les cépages qu'aucun d'eux n'a, puis les appellations
@@ -328,22 +329,23 @@ function placePermiseV2(couleur, meuble, rangee, espace) {
   return !z || z.couleur === couleurClasseV2(couleur);
 }
 
-// L'état du Tri, gardé dans le téléphone 7 jours : cedes[bouteille] = doublon sorti ; doublonsFaits = les meubles dont
+// L'état du Tri, gardé dans le téléphone 7 jours : gardes[bouteille] = doublon coché (gardé) ; cedes[bouteille] = doublon
+// sorti, posé à la confirmation (une bouteille jamais montrée reste) ; doublonsFaits = les meubles dont
 // les doublons sont confirmés ; tournee = { moves (calculés une fois), etape (l'écran en cours), ecrits[bouteille] }.
 var MEUBLES_DOUBLONS_MENAGE_V2 = ['Cellier'];   // 1er nov. : au Pigeonnier et à la Réserve, la règle reclasse d'elle-même
-function etatMenageVideV2() { return { cedes: {}, doublonsFaits: [], tournee: null }; }
+function etatMenageVideV2() { return { gardes: {}, cedes: {}, doublonsFaits: [], tournee: null }; }
 var MENAGE_V2 = etatMenageVideV2();
 var CLE_STOCKAGE_MENAGE_V2 = 'dionysos-tri-v4';   // nouvelle clé : l'ancienne tournée (cases cochées) ne vaut plus
 
 function garderMenageV2() {
   var M = MENAGE_V2;
-  try { localStorage.setItem(CLE_STOCKAGE_MENAGE_V2, JSON.stringify({ cedes: M.cedes, doublonsFaits: M.doublonsFaits, tournee: M.tournee, quand: Date.now() })); } catch (e) {}
+  try { localStorage.setItem(CLE_STOCKAGE_MENAGE_V2, JSON.stringify({ gardes: M.gardes, cedes: M.cedes, doublonsFaits: M.doublonsFaits, tournee: M.tournee, quand: Date.now() })); } catch (e) {}
 }
 function reprendreMenageV2() {
   try {
     localStorage.removeItem('dionysos-tri'); localStorage.removeItem('dionysos-tri-7-arrets');
     var s = JSON.parse(localStorage.getItem(CLE_STOCKAGE_MENAGE_V2) || 'null');
-    if (s && s.quand && Date.now() - s.quand < 7 * 24 * 3600 * 1000) return { cedes: s.cedes || {}, doublonsFaits: s.doublonsFaits || [], tournee: s.tournee || null };
+    if (s && s.quand && Date.now() - s.quand < 7 * 24 * 3600 * 1000) return { gardes: s.gardes || {}, cedes: s.cedes || {}, doublonsFaits: s.doublonsFaits || [], tournee: s.tournee || null };
   } catch (e) {}
   return etatMenageVideV2();
 }
@@ -449,8 +451,8 @@ function figeeMenageV2(b) {
   return (b.lieu === 'cellier' || b.lieu === 'pigeonnier') && b.coul !== 'vin-blanc' && b.coul !== 'vin-rouge';
 }
 
-// Les doublons au départ (même cépage principal de même couleur, ou même vin) : l'utilisateur sort ceux qu'il veut, il en
-// garde au moins un. Une bouteille que le Tri ne bouge jamais n'en fait pas partie.
+// Les doublons au départ (même cépage principal de même couleur, ou même vin) : l'utilisateur coche ceux qu'il garde, au
+// moins un ; les autres sortent. Une bouteille que le Tri ne bouge jamais n'en fait pas partie.
 function groupesDoublonsMenageV2(toutes) {
   var out = [];
   MEUBLES_DOUBLONS_MENAGE_V2.forEach(function(meuble, rang) {
@@ -677,6 +679,8 @@ function ouvrirMenageEmpV2() {
 
 
 function nomMenageV2(b) { return decodeHTML(b.w.Nom || '—'); }
+// « de Chardonnay », « d'Albariño » : l'élision devant une voyelle ou un h
+function deMenageV2(t) { return (/^[aeiouyhàâäéèêëîïôöùûü]/i.test(t) ? "d'" : 'de ') + t; }
 function guillemetMenageV2(v) { return (v || '').toString().replace(/'/g, "\\'"); }
 
 // Carte d'une bouteille : la photo (place gardée même sans photo), le texte, à droite la case et la destination.
@@ -701,16 +705,7 @@ function afficherMenageEmpV2() {
   if (M.tournee && !M.tournee.moves.length) M.tournee = null;   // « Rien à déplacer » ne se garde pas : on recalcule (3 nov.)
   if (M.tournee) { afficherEtapeMenageV2(); return; }
   var toutes = bouteillesMenageV2();
-  // les doublons d'une couleur ne sont demandés que si du nouveau attend sans place libre de cette couleur, et que sortir un
-  // doublon y gagne : pour un cépage nouveau, toujours ; pour une appellation nouvelle, seulement si deux bouteilles du
-  // doublon ont aussi la même appellation (sinon on troquerait une appellation contre une autre)
-  var attente = attenteCellierMenageV2(toutes);
-  var utile = function(g) {
-    var a = attente[g.coul];
-    if (!a || a.nouveautes.length <= a.libres) return false;
-    return a.cepages > a.libres || g.bouteilles.some(function(b, i) { return g.bouteilles.some(function(x, j) { return j !== i && x.app === b.app; }); });
-  };
-  var groupes = groupesDoublonsMenageV2(toutes).filter(utile);
+  var groupes = doublonsUtilesMenageV2(toutes);
   var meuble = MEUBLES_DOUBLONS_MENAGE_V2.filter(function(m) {
     return M.doublonsFaits.indexOf(m) === -1 && groupes.some(function(g) { return g.meuble === m; });
   })[0];
@@ -721,18 +716,30 @@ function afficherMenageEmpV2() {
   if (M.tournee) afficherEtapeMenageV2(); else afficherFinMenageV2(0);
 }
 
+// Les doublons d'une couleur ne sont demandés que si du nouveau attend sans place libre de cette couleur, et que sortir un
+// doublon y gagne : pour un cépage nouveau, toujours ; pour une appellation nouvelle, seulement si deux bouteilles du
+// doublon ont aussi la même appellation (sinon on troquerait une appellation contre une autre)
+function doublonsUtilesMenageV2(toutes) {
+  var attente = attenteCellierMenageV2(toutes);
+  return groupesDoublonsMenageV2(toutes).filter(function(g) {
+    var a = attente[g.coul];
+    if (!a || a.nouveautes.length <= a.libres) return false;
+    return a.cepages > a.libres || g.bouteilles.some(function(b, i) { return g.bouteilles.some(function(x, j) { return j !== i && x.app === b.app; }); });
+  });
+}
+
 // Un déplacement, gardé tel quel pour toute la tournée (le classeur change en chemin : on ne recalcule plus)
 function mouvementMenageV2(d) {
   return { cle: d.b.cle, row: d.b.w.row, bottle: d.b.w.bottle, de: d.de, vers: d.vers, raison: d.entre || d.sort || '',
     w: { Nom: d.b.w.Nom, 'Code-barres': d.b.w['Code-barres'], 'Photo URL': d.b.w['Photo URL'] }, coul: d.b.coul };
 }
 
-// Les doublons d'un meuble : on coche ceux qu'on sort, on confirme. Sans bla-bla (27 nov. 2026, l'utilisateur, sur aperçu :
+// Les doublons d'un meuble : on coche ceux qu'on garde, on confirme (20 déc. 2026, l'utilisateur ; avant : ceux qu'on sort). Sans bla-bla (27 nov. 2026, l'utilisateur, sur aperçu :
 // « 3 ») : une seule ligne, puis chaque cépage en petit titre et ses bouteilles, les blancs d'abord
 function afficherDoublonsMenageV2(meuble, groupes, toutes) {
   document.getElementById('empV2-compte').innerHTML = 'Tri Dionysos : les doublons ' + NOMS_MEUBLES_MENAGE_V2[meuble];
   var html = '<div class="emp-bloc"><div class="titre-2">Les doublons ' + NOMS_MEUBLES_MENAGE_V2[meuble] + '</div>' +
-    '<div class="texte-secondaire texte-gauche">Coche ceux que tu sors.</div>';
+    '<div class="texte-secondaire texte-gauche">Coche ceux que tu gardes.</div>';
   ['vin-blanc', 'vin-rouge'].forEach(function(coul) {
     groupes.filter(function(g) { return g.coul === coul; }).forEach(function(g) { html += choixMenageV2Html(g); });
   });
@@ -752,27 +759,30 @@ function choixMenageV2Html(g) {
   var M = MENAGE_V2;
   var html = '<div class="titre-3">' + g.titre + '</div><div class="histo-groupe">';
   g.bouteilles.forEach(function(b) {
-    var sorti = !!M.cedes[b.cle];
+    var garde = !!M.gardes[b.cle];
     html += carteMenageV2(b, nomMenageV2(b), libellePlaceMenageV2(b.place),
-      cocheMenageV2("cederMenageV2('" + b.cle + "', '" + guillemetMenageV2(g.cle) + "')", sorti) + '<span class="fs-12">' + (sorti ? 'sortie' : 'sortir') + '</span>', false);
+      cocheMenageV2("cocherGardeMenageV2('" + b.cle + "')", garde) + '<span class="fs-12">' + (garde ? 'gardée' : 'garder') + '</span>', false);
   });
   return html + '</div>';
 }
 
-function cederMenageV2(cle, groupe) {
+function cocherGardeMenageV2(cle) {
   var M = MENAGE_V2;
-  if (M.cedes[cle]) delete M.cedes[cle];
-  else {
-    var g = groupesDoublonsMenageV2(bouteillesMenageV2()).filter(function(x) { return x.cle === groupe; })[0];
-    if (g && g.bouteilles.filter(function(b) { return M.cedes[b.cle]; }).length >= g.aCeder) { afficherMessage('Gardes-en au moins une'); return; }
-    M.cedes[cle] = true;
-  }
+  if (M.gardes[cle]) delete M.gardes[cle]; else M.gardes[cle] = true;
   garderMenageV2();
   afficherMenageEmpV2();
 }
 
+// « Confirmer » : un cépage sans bouteille cochée arrête tout (on en garde au moins une) ; sinon ce qui n'est pas coché sort
 function confirmerDoublonsMenageV2(meuble) {
-  MENAGE_V2.doublonsFaits.push(meuble);
+  var M = MENAGE_V2;
+  var groupes = doublonsUtilesMenageV2(bouteillesMenageV2()).filter(function(g) { return g.meuble === meuble; });
+  var vide = groupes.filter(function(g) { return !g.bouteilles.some(function(b) { return M.gardes[b.cle]; }); })[0];
+  if (vide) { afficherMessage('Coche au moins une bouteille ' + deMenageV2(vide.titre)); return; }
+  groupes.forEach(function(g) {
+    g.bouteilles.forEach(function(b) { if (M.gardes[b.cle]) delete M.cedes[b.cle]; else M.cedes[b.cle] = true; });
+  });
+  M.doublonsFaits.push(meuble);
   garderMenageV2();
   remonterScrollV2('empV2Container');
   afficherMenageEmpV2();
