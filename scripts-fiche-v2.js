@@ -185,9 +185,9 @@ function afficherFicheV2(result) {
               '</div>' +
             '</div>' +
             '<div class="colonne-controle">' +
-              '<span class="libelle">Sur-inventaire ?</span>' +
+              '<span class="libelle">Essentiel ?</span>' +
               '<div class="colonne-ronds">' +
-                '<div id="ficheV2-panier" class="cercle' + (wine.Panier === 'Oui' ? ' actif' : '') + '" onclick="basculerRondFicheV2(\'ficheV2-panier\', \'Panier\')">' + (wine.Panier === 'Oui' ? '✓' : '') + '</div>' +
+                '<div id="ficheV2-panier" class="cercle' + (wine.Panier === 'Oui' ? ' actif' : '') + '" onclick="basculerEssentielV2()">' + (wine.Panier === 'Oui' ? '✓' : '') + '</div>' +
               '</div>' +
             '</div>' +
             '<div class="colonne-controle">' +
@@ -592,24 +592,38 @@ function toggleAccordV2(element) {
 }
 
 // Un champ du vin de la fiche : au serveur, puis dans la mémoire et la fiche en cours (rend la promesse)
-function enregistrerChampFicheV2(champ, valeur, spinner) {
-  var maj = {};
+// autres : d'autres champs du même vin, écrits dans le même appel ({ Racheter: 'Oui' })
+function enregistrerChampFicheV2(champ, valeur, spinner, autres) {
+  var maj = Object.assign({}, autres);
   maj[champ] = valeur;
-  return appelBackend('updateWineField', { codebarre: CURRENT_WINE_CODEBARRE, field: champ, value: valeur }, { spinner: spinner === undefined ? 'Sauvegarde' : spinner }).then(function() {
+  var data = { codebarre: CURRENT_WINE_CODEBARRE, field: champ, value: valeur };
+  if (autres) data.autres = autres;
+  return appelBackend('updateWineField', data, { spinner: spinner === undefined ? 'Sauvegarde' : spinner }).then(function() {
     majMemoireVinV2(CURRENT_WINE_CODEBARRE, maj);
-    if (CURRENT_WINE_DATA) CURRENT_WINE_DATA[champ] = valeur;
+    if (CURRENT_WINE_DATA) Object.assign(CURRENT_WINE_DATA, maj);
   });
 }
 
-// Un rond ✓ de la fiche (Panier, Favori) : il bascule et s'enregistre ; rend sa nouvelle valeur ('Oui' ou ''), null s'il manque
-function basculerRondFicheV2(id, champ) {
+// Un rond ✓ de la fiche (Panier, Favori) : il bascule et s'enregistre ; rend sa nouvelle valeur ('Oui' ou ''), null s'il manque.
+// lies(valeur) : les autres champs qui suivent ce choix, écrits avec lui (null : aucun)
+function basculerRondFicheV2(id, champ, lies) {
   var btn = document.getElementById(id);
   if (!btn) return null;
   var valeur = btn.classList.contains('actif') ? '' : 'Oui';
   btn.classList.toggle('actif', valeur === 'Oui');
   btn.textContent = valeur === 'Oui' ? '✓' : '';
-  enregistrerChampFicheV2(champ, valeur).catch(signalerErreurV2);
+  enregistrerChampFicheV2(champ, valeur, undefined, lies ? lies(valeur) : null).catch(signalerErreurV2);
   return valeur;
+}
+
+// « Essentiel ? » (champ Panier ; 20 déc. 2026) : un essentiel est à racheter — le cocher coche aussi « Racheter ✓ »
+function basculerEssentielV2() {
+  basculerRondFicheV2('ficheV2-panier', 'Panier', function(valeur) {
+    var oui = document.getElementById('ficheV2-aime-oui');
+    if (valeur !== 'Oui' || (oui && oui.classList.contains('actif'))) return null;
+    montrerRachatFicheV2('Oui');
+    return { Racheter: 'Oui' };
+  });
 }
 
 function majMemoireVinV2(codebarre, champs) {
@@ -621,12 +635,24 @@ function majMemoireVinV2(codebarre, champs) {
   });
 }
  
-function setAimeV2(value) {
+function montrerRachatFicheV2(value) {
   var oui = document.getElementById('ficheV2-aime-oui');
   var non = document.getElementById('ficheV2-aime-non');
   if (oui) oui.classList.toggle('actif', value === 'Oui');
   if (non) non.classList.toggle('actif', value === 'Non');
-  enregistrerChampFicheV2('Racheter', value).catch(signalerErreurV2);
+}
+
+// « Racheter ✗ » décoche « Essentiel ? » (un essentiel est à racheter), dans le même appel
+function setAimeV2(value) {
+  montrerRachatFicheV2(value);
+  var essentiel = document.getElementById('ficheV2-panier');
+  var autres = null;
+  if (value !== 'Oui' && essentiel && essentiel.classList.contains('actif')) {
+    essentiel.classList.remove('actif');
+    essentiel.textContent = '';
+    autres = { Panier: '' };
+  }
+  enregistrerChampFicheV2('Racheter', value, undefined, autres).catch(signalerErreurV2);
 }
 
 // Le rond « Favori » de la fiche : même champ que « Vin pour cépage favori »

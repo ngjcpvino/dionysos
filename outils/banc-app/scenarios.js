@@ -112,6 +112,13 @@ module.exports = [
   ['liste d\'achat : cépage absent', ["burgerV2Click('racheter')", "ouvrirFiltresV2('achatV2')", "basculerInterrupteurV2('achatV2', 'absent')",
     "choisirModeAchatV2('suggestions')", "choisirModeAchatV2('favoris')", "choisirFiltreV2('achatV2', 'couleur', 'Rouge')", "choisirModeAchatV2('decouvertes')",
     "ouvrirFiltresV2('achatV2')", "ouvrirFiltresV2('achatV2')", "fermerAchatV2()"]],
+  // Les essentiels (20 déc. 2026) : Sans SAQ (à racheter, plus de bouteille) devient essentiel → le point doré du menu, sa liste ;
+  // Blanc Deux (« ne pas racheter », coché essentiel dans le faux classeur) : décoché, recoché (Racheter ✓ suit, un seul appel),
+  // puis Racheter ✗ le décoche
+  ['liste d\'achat : les essentiels', ["ouvrirFicheV2('0123456789012', 'achat')", "basculerEssentielV2()", "cacherPageV2('ficheV2Overlay'); toggleMenuV2()",
+    "toggleMenuV2(); burgerV2Click('racheter')", "ouvrirFiltresV2('achatV2')", "choisirModeAchatV2('essentiels')", "fermerAchatV2()",
+    "ouvrirFicheV2('" + DEUX + "', 'achat')", "basculerEssentielV2()", "basculerEssentielV2()", "setAimeV2('Non')", "cacherPageV2('ficheV2Overlay'); toggleMenuV2()",
+    "toggleMenuV2(); burgerV2Click('racheter')", "choisirModeAchatV2('essentiels')", "fermerAchatV2()"]],
   // Les succursales proches (Liste d'achat, « Toutes » ; 4 déc. 2026) : le serveur en panne, la recherche s'efface et la panne
   // est gardée au journal des erreurs (avant : avalée en silence)
   ['liste d\'achat : succursales proches en panne', ["burgerV2Click('racheter')",

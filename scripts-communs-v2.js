@@ -337,9 +337,11 @@ function toggleMenuV2() {
     var acc = document.getElementById('burgerV2-accord'); if (acc) acc.style.display = 'none';
     var out = document.getElementById('burgerV2-outils'); if (out) out.style.display = 'none';
     // pastille dorée sur « Sans cépage » tant qu'il reste des vins sans cépage, sur « Valeur de la cave » quand la cave vaut
-    // plus que le montant déclaré à l'assureur ; sur OUTILS pour l'une ou l'autre
+    // plus que le montant déclaré à l'assureur ; sur OUTILS pour l'une ou l'autre ; sur LISTE D'ACHAT tant qu'un essentiel
+    // n'a plus de bouteille (20 déc. 2026)
     var reste = vinsSansCepageV2().length > 0, depasse = valeurDepasseV2();
-    [['burgerV2-pastille-outils', reste || depasse], ['burgerV2-pastille-sanscepage', reste], ['burgerV2-pastille-valeur', depasse]].forEach(function(p) {
+    [['burgerV2-pastille-outils', reste || depasse], ['burgerV2-pastille-sanscepage', reste], ['burgerV2-pastille-valeur', depasse],
+      ['burgerV2-pastille-achat', vinsAvecBouteillesV2().some(essentielManquantV2)]].forEach(function(p) {
       var pastille = document.getElementById(p[0]);
       if (pastille) pastille.classList.toggle('visible', p[1]);
     });
@@ -636,6 +638,7 @@ var PANNEAUX_V2 = {
            '<div id="achatV2-f-succ-menu" class="menu-liste"></div>' +
            '<div class="panneau-separateur"></div>' +
            '<div class="titre-3">Afficher</div>' +
+           '<div class="item-liste" id="achatV2-mode-essentiels" onclick="choisirModeAchatV2(\'essentiels\')">Liste essentiels</div>' +
            '<div class="item-liste" id="achatV2-mode-achat" onclick="choisirModeAchatV2(\'achat\')">Liste d\'achat</div>' +
            '<div class="item-liste" id="achatV2-mode-favoris" onclick="choisirModeAchatV2(\'favoris\')">Liste favoris</div>' +
            '<div class="item-liste" id="achatV2-mode-suggestions" onclick="choisirModeAchatV2(\'suggestions\')">Liste à découvrir</div>' +

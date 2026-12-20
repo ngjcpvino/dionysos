@@ -436,33 +436,42 @@ function baseListeAchatV2() {
     });
     return achatV2PromoSeul ? aDecouvrir.filter(function(w) { return !!promoDuVinV2(w); }) : aDecouvrir;
   }
-  var grouped = {};
-  (ALL_DATA || []).forEach(function(item) {
-    var key = cleVinV2(item);
-    if (!grouped[key]) grouped[key] = { wine: item, count: 0 };
-    if (bouteilleEnCaveV2(item)) grouped[key].count++;
-  });
-  var arr = Object.keys(grouped).map(function(k) { return grouped[k]; });
+  var arr = vinsAvecBouteillesV2();
   var out;
   if (achatV2Mode === 'favoris') {
     out = arr.filter(function(g) { return (g.wine.Favori || '') === 'Oui'; });
   } else if (achatV2Mode === 'nepasracheter') {
     out = arr.filter(function(g) { return (g.wine.Racheter || '') === 'Non'; });
+  } else if (achatV2Mode === 'essentiels') {
+    out = arr.filter(essentielManquantV2);
   } else {
-    out = arr.filter(function(g) {
-      var racheter = (g.wine.Racheter || '') === 'Oui';
-      var panier = (g.wine.Panier || '') === 'Oui';
-      return (racheter && g.count === 0) || panier;
-    });
+    out = arr.filter(function(g) { return (g.wine.Racheter || '') === 'Oui' && g.count === 0; });
   }
   var vins = out.map(function(g) { g.wine.__count = g.count; return g.wine; });
   if (achatV2PromoSeul) vins = vins.filter(function(w) { return !!promoDuVinV2(w); });
   return vins;
 }
 
+// Chaque vin (cleVinV2) et ses bouteilles en cave : { wine, count }
+function vinsAvecBouteillesV2() {
+  var grouped = {};
+  (ALL_DATA || []).forEach(function(item) {
+    var key = cleVinV2(item);
+    if (!grouped[key]) grouped[key] = { wine: item, count: 0 };
+    if (bouteilleEnCaveV2(item)) grouped[key].count++;
+  });
+  return Object.keys(grouped).map(function(k) { return grouped[k]; });
+}
+
+// Un essentiel (champ Panier, « Essentiel ? » de la fiche ; 20 déc. 2026, l'utilisateur : le sur-inventaire devient un
+// essentiel) qui n'a plus de bouteille : sa liste, en tête, et le point doré du menu. Un essentiel est à racheter.
+function essentielManquantV2(g) {
+  return (g.wine.Panier || '') === 'Oui' && (g.wine.Racheter || '') === 'Oui' && g.count === 0;
+}
+
 function remplirFiltresAchatV2() {
   var f = filtresAchatV2;
-  var modes = { favoris: 'achatV2-mode-favoris', achat: 'achatV2-mode-achat', suggestions: 'achatV2-mode-suggestions', decouvertes: 'achatV2-mode-decouvertes', nepasracheter: 'achatV2-mode-nepasracheter' };
+  var modes = { essentiels: 'achatV2-mode-essentiels', favoris: 'achatV2-mode-favoris', achat: 'achatV2-mode-achat', suggestions: 'achatV2-mode-suggestions', decouvertes: 'achatV2-mode-decouvertes', nepasracheter: 'achatV2-mode-nepasracheter' };
   Object.keys(modes).forEach(function(m){
     var el = document.getElementById(modes[m]);
     if (el) el.classList.toggle('actif', achatV2Mode === m);
@@ -652,7 +661,7 @@ function afficherCartesAchatV2(liste) {
   });
   var div = document.getElementById('achatV2-cartes');
   document.getElementById('achatV2-compte').innerHTML = libelleCompteAchatV2(liste.length);
-  if (liste.length === 0) { div.innerHTML = '<div class="texte-secondaire">' + (parCepage ? 'Aucune promotion' : 'Aucune bouteille') + '</div>'; return; }
+  if (liste.length === 0) { div.innerHTML = '<div class="texte-secondaire">' + (parCepage ? 'Aucune promotion' : achatV2Mode === 'essentiels' ? 'Aucun essentiel à racheter' : 'Aucune bouteille') + '</div>'; return; }
   var f = filtresAchatV2;
   var derniereSection = null;
   var cavePrincipaux = parCepage ? cepagesPrincipauxCaveV2() : null;
@@ -718,6 +727,7 @@ function libelleCompteAchatV2(n) {
   if (achatV2Mode === 'decouvertes') txt = n + ' vin' + (n > 1 ? 's' : '') + ' en promotion';
   else if (achatV2Mode === 'suggestions') txt = n + ' vin' + (n > 1 ? 's' : '') + ' à découvrir';
   else if (achatV2Mode === 'nepasracheter') txt = n + ' vin' + (n > 1 ? 's' : '') + ' à ne pas racheter';
+  else if (achatV2Mode === 'essentiels') txt = n + (n > 1 ? ' vins essentiels' : ' vin essentiel');
   else if (achatV2Mode === 'favoris') txt = n + ' vin' + (n > 1 ? 's' : '');
   else txt = n + ' vin' + (n > 1 ? 's' : '');
   if (achatV2Mode !== 'decouvertes' && achatV2PromoSeul) txt += ' en promotion';
