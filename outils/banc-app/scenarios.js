@@ -140,6 +140,12 @@ module.exports = [
   // Le remplaçant (3 nov. 2026) : le faux classeur n'a pas de rouge au cellier ni au Pigeonnier rouge — on en pose un, en mémoire seulement
   ['remplaçant après Boire', ["ALL_DATA.push({ row: 90, bottle: 1, 'Code-barres': '0900000000002', Nom: 'Malbec du Pigeonnier', Couleur: 'Rouge', Cepage: 'Malbec', Appellation: 'Cahors', Meuble: 'Pigeonnier', Rangee: '5', Espace: '2', Statut: 'En stock', Racheter: 'Oui' }); proposerRemplacantV2({ meuble: 'Cellier', rangee: '4', espace: '2' })",
     "document.querySelector('#remplacantV2-carte .carte').click()", "fermerFicheV2()", "fermerRemplacantV2()"]],
+  // Seulement un cépage que le cellier n'a pas (20 déc. 2026, l'utilisateur : « le premier titre est cépage ») : une Syrah du
+  // Pigeonnier d'une appellation nouvelle (le cellier a déjà la Syrah de Château Un) n'est pas proposée, la place reste libre ;
+  // un Malbec, oui
+  ['remplaçant : seulement un cépage nouveau', ["ALL_DATA.push({ row: 91, bottle: 1, 'Code-barres': '0900000000019', Nom: 'Syrah du Pigeonnier', Couleur: 'Rouge', Cepage: 'Syrah', Appellation: 'Cornas', Meuble: 'Pigeonnier', Rangee: '5', Espace: '3', Statut: 'En stock', Racheter: 'Oui' }); proposerRemplacantV2({ meuble: 'Cellier', rangee: '4', espace: '2' }); if (document.getElementById('remplacantV2Container').style.display === 'flex') throw new Error('une Syrah proposée')",
+    "ALL_DATA.push({ row: 90, bottle: 1, 'Code-barres': '0900000000002', Nom: 'Malbec du Pigeonnier', Couleur: 'Rouge', Cepage: 'Malbec', Appellation: 'Cahors', Meuble: 'Pigeonnier', Rangee: '5', Espace: '2', Statut: 'En stock', Racheter: 'Oui' }); proposerRemplacantV2({ meuble: 'Cellier', rangee: '4', espace: '2' }); if (document.getElementById('remplacantV2-carte').textContent.indexOf('Malbec du Pigeonnier') === -1) throw new Error('le Malbec manque')",
+    "fermerRemplacantV2()"]],
   ['scan, donner et déplacer', ["traiterResultatScanV2('" + CINQ + "')", "menuV2Click('donner')", "fermerActionBouteilleV2('donner')",
     "menuV2Click('deplacer')", "fermerDeplacerV2()", "fermerMenuActionV2()"]],
   ['scan, arrivée', ["traiterResultatScanV2('" + UN + "')", "menuV2Click('arrivee')", "basculerListePlacementV2('arriveeV2', 'meuble')",

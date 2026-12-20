@@ -977,8 +977,10 @@ function recommencerMenageV2() {
 
 // ==================== LE REMPLAÇANT (3 nov. 2026, l'utilisateur) ====================
 // Une bouteille du cellier bue ou donnée : sa place (hors tablette) se libère. L'app propose d'y monter un vin DU PIGEONNIER
-// (juste à côté), de la couleur de la place, choisi par la règle du Tri (un cépage que le cellier n'a pas, puis une
-// appellation, puis le plus ancien). « Confirmer » : tu l'as monté, l'app l'inscrit. « Plus tard » / ✕ : le prochain Tri.
+// (juste à côté : il ne descend pas pour une bouteille), de la couleur de la place, choisi par la règle du Tri — mais
+// SEULEMENT un cépage que le cellier n'a pas (20 déc. 2026, l'utilisateur : « le premier titre est cépage » ; une appellation
+// nouvelle d'un cépage déjà là y faisait un doublon). Sinon rien : la place attend le prochain Tri, qui y montera un cépage
+// nouveau d'en bas. « Confirmer » : tu l'as monté, l'app l'inscrit. « Plus tard » / ✕ : le prochain Tri.
 var REMPLACANT_V2 = null;
 function remplacantCellierV2(place) {
   if (!place || !memeTexteV2(place.meuble, 'Cellier') || tabletteMenageV2(place)) return null;
@@ -990,7 +992,7 @@ function remplacantCellierV2(place) {
   toutes.forEach(function(b) { if (b.lieu === 'cellier' && !b.tablette) ajouterContenuMenageV2(c, b); });
   var cand = toutes.filter(function(b) { return b.lieu === 'pigeonnier' && b.coul === z.couleur && !figeeMenageV2(b); });
   var m = meilleurMenageV2(cand, c, 'cellier', function(b) { return b.lieu; });
-  return m ? { b: m.b, vers: place, raison: texteEntreMenageV2(m.n, m.b, 'cellier') } : null;
+  return m && m.n === 1 ? { b: m.b, vers: place, raison: texteEntreMenageV2(m.n, m.b, 'cellier') } : null;
 }
 // Après « Boire » ou « Donner » : la page du remplaçant, s'il y en a un (sinon rien : l'accueil, comme avant)
 function proposerRemplacantV2(place) {
