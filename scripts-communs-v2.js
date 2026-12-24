@@ -341,7 +341,7 @@ function toggleMenuV2() {
   if (ouvert) {  // à l'ouverture, replier les accordéons (Historique / Accord selon… / Outils)
     var acc = document.getElementById('burgerV2-accord'); if (acc) acc.style.display = 'none';
     var out = document.getElementById('burgerV2-outils'); if (out) out.style.display = 'none';
-    document.getElementById('burgerV2-historique').style.display = 'none';
+    var his = document.getElementById('burgerV2-historique'); if (his) his.style.display = 'none';   // absent d'une page gardée d'avant le 24 déc. 2026
     // pastille dorée sur « Sans cépage » tant qu'il reste des vins sans cépage, sur « Valeur de la cave » quand la cave vaut
     // plus que le montant déclaré à l'assureur ; sur OUTILS pour l'une ou l'autre ; sur LISTE D'ACHAT tant qu'un essentiel
     // n'a plus de bouteille (20 déc. 2026)

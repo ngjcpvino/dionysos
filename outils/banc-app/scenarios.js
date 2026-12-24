@@ -13,6 +13,8 @@ const HISTORIQUE_APP_SAQ = ['1 septembre 2026', 'SAQ Laval', 'Château Un', 'Vin
 
 module.exports = [
   ['accueil et menu', ["toggleMenuV2()", "toggleMenuV2()"]],
+  // Une page gardée d'avant une publication, ouverte avec les scripts d'après (24 déc. 2026, sur l'iPad : une erreur au menu)
+  ['menu d\'une page d\'avant', ["document.getElementById('burgerV2-historique').remove(); toggleMenuV2()", "burgerV2Click('historique')"]],
   ['cave et filtres', ["burgerV2Click('cave')", "ouvrirFiltresV2('caveV2')", "basculerFiltreV2('caveV2', 'couleur')", "choisirFiltreV2('caveV2', 'couleur', 'Rouge')",
     "choisirFiltreV2('caveV2', 'couleur', 'Rouge')", "choisirFiltreV2('caveV2', 'couleur', 'Rouge')", "basculerFiltreV2('caveV2', 'pays')",
     "choisirFiltreV2('caveV2', 'pays', 'France')", "fermerFiltresV2('caveV2')", "basculerInterrupteurV2('caveV2', 'dispo')", "fermerCaveV2()"]],
@@ -259,11 +261,14 @@ module.exports = [
     { saisir: ['#recuValidationV2-codesaq', '15528880'] }, "confirmerRecuVinV2()", { saisir: ['#recuValidationV2-codesaq', '15528870'] }, "confirmerRecuVinV2()",
     "passerRecuVinV2()", "fermerRecuV2()"]],
   // Le Mode d'emploi (5 déc. 2026 : les visites page par page, dans l'ordre de la vie d'une bouteille) : tout le tour, une étape
-  // à la fois (230 « › » : au-delà de la dernière, la visite est finie et « › » ne fait plus rien), le « ‹ » d'une page à
+  // à la fois (55 « › » au dernier bout : au-delà de la dernière, la visite est finie et « › » ne fait plus rien), le « ‹ » d'une page à
   // l'autre, une page seule jusqu'au bout, une question, et la sortie au milieu d'une visite. Rien ne doit partir au serveur
   // en écriture ; le Tri montré ne garde pas sa tournée.
+  // Le tour est joué en quatre bouts qui se chevauchent (24 déc. 2026 : le banc va plus vite) : [la page de départ, le nombre de « › »].
+  ...[[0, 67], [7, 58], [13, 39]].map(([page, n]) => ['visites, à partir de la page ' + page, ["burgerV2Click('modeemploi')", "lancerVisiteV2(" + page + ", 0, true)"]
+    .concat(new Array(n).fill("avancerVisiteV2(1)"), ["quitterVisiteV2()"])]),
   ['mode d\'emploi et visites', ["burgerV2Click('modeemploi')", "basculerVoletsV2('modeEmploiV2-', 'visites')",
-    "document.querySelector('#modeEmploiV2-visites .item-liste').click()"].concat(new Array(230).fill("avancerVisiteV2(1)"),
+    "document.querySelector('#modeEmploiV2-visites .item-liste').click()", "lancerVisiteV2(18, 0, true)"].concat(new Array(55).fill("avancerVisiteV2(1)"),
     ["lancerVisiteV2(2, 0, true)", "avancerVisiteV2(-1)", "quitterVisiteV2()",
      "document.querySelectorAll('#modeEmploiV2-visites .item-liste.accordeon-1')[4].click()", "avancerVisiteV2(1)", "avancerVisiteV2(1)", "avancerVisiteV2(1)",
      "basculerVoletsV2('modeEmploiV2-', 'questions')", "document.querySelectorAll('#modeEmploiV2-questions .item-liste')[3].click()",

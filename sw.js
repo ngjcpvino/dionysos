@@ -63,9 +63,14 @@ self.addEventListener('fetch', function(e) {
   e.respondWith(reseauPuisCopie(req));
 });
 
+// La page, ses scripts et son style se redemandent toujours au site (qui répond « rien de changé » s'il y a lieu) : le navigateur
+// les gardait 10 minutes, et une page d'avant une publication s'ouvrait avec les scripts d'après (24 déc. 2026, sur l'iPad :
+// « null is not an object » en ouvrant le menu)
+function estDeLApp(url) { return /\.(html|js|css)$/.test(cleCache(url)) && url.indexOf(self.location.origin) === 0; }
+
 function reseauPuisCopie(req) {
   var cle = cleCache(req.url);
-  var reseau = fetch(req).then(function(rep) {
+  var reseau = (estDeLApp(req.url) ? fetch(req, { cache: 'no-cache' }) : fetch(req)).then(function(rep) {
     if (reponseBonne(rep)) {
       var copie = rep.clone();
       caches.open(CACHE_APP).then(function(cache) { cache.put(cle, copie); });

@@ -17,8 +17,8 @@ const copier = (de, vers) => {
   else fs.copyFileSync(de, vers);
 };
 fs.readdirSync(racine).filter(n => /^(index-v2\.html|styles-v2\.css|scripts-.*-v2\.js|sw\.js|images|lecteur)$/.test(n)).forEach(n => copier(path.join(racine, n), path.join(apres, n)));
-// Les deux versions en même temps, chacune en parts (un processeur par part) ; les scénarios reprennent ensuite leur ordre
-const PARTS = Math.max(1, Math.floor(os.cpus().length / 2));
+// Les deux versions en même temps, chacune en parts (elles attendent plus qu'elles ne calculent : une part par processeur) ; les scénarios reprennent ensuite leur ordre
+const PARTS = os.cpus().length;
 const jouerPart = (app, k) => new Promise((ok, ko) => {
   const sortie = app + '-' + k + '.json';
   spawn('node', [path.join(__dirname, 'jouer.js'), app, sortie, k + '/' + PARTS], { stdio: 'inherit' })
