@@ -949,6 +949,10 @@ function fermerFicheV2() {
     // historique vidé entre-temps (bouton Données) : il se recharge, depuis le haut
     if (ALL_HISTORIQUE && ALL_HISTORIQUE.length) revenirPageV2('histoV2Container', PANNEAUX_V2.histo.rafraichir);
     else ouvrirHistoV2();
+  } else if (FICHE_V2_PROVENANCE === 'histoachats') {
+    // achats vidés entre-temps (une bouteille entrée en trop retirée, « Supprimer ce vin ») : ils se relisent, à la même place
+    achatsV2(' ').then(function() { revenirPageV2('histoAchatsV2Container', afficherHistoAchatsV2); })
+      .catch(function(err) { retourAccueilV2('Achats : ' + causeV2(err)); });
   } else if (FICHE_V2_PROVENANCE === 'recherche') {
     revenirPageV2('rechercheV2Container', lancerRechercheV2);
   } else if (FICHE_V2_PROVENANCE === 'empliste' || FICHE_V2_PROVENANCE === 'emplacements') {

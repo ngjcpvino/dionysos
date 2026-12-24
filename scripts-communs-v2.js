@@ -338,9 +338,10 @@ function caseDroiteV2(w, count) {
 function toggleMenuV2() {
   var ouvert = document.getElementById('burgerV2').classList.toggle('ouvert');
   document.getElementById('burgerV2-voile').classList.toggle('ouvert', ouvert);
-  if (ouvert) {  // à l'ouverture, replier les accordéons (Accord selon… / Outils)
+  if (ouvert) {  // à l'ouverture, replier les accordéons (Historique / Accord selon… / Outils)
     var acc = document.getElementById('burgerV2-accord'); if (acc) acc.style.display = 'none';
     var out = document.getElementById('burgerV2-outils'); if (out) out.style.display = 'none';
+    document.getElementById('burgerV2-historique').style.display = 'none';
     // pastille dorée sur « Sans cépage » tant qu'il reste des vins sans cépage, sur « Valeur de la cave » quand la cave vaut
     // plus que le montant déclaré à l'assureur ; sur OUTILS pour l'une ou l'autre ; sur LISTE D'ACHAT tant qu'un essentiel
     // n'a plus de bouteille (20 déc. 2026)
@@ -378,6 +379,7 @@ function burgerV2Click(cible) {
   if (cible === 'racheter') { cacherToutesPagesV2(); ouvrirAchatV2(); return; }
   if (cible === 'emplacements') { cacherToutesPagesV2(); ouvrirEmpV2(); return; }
   if (cible === 'historique') { cacherToutesPagesV2(); ouvrirHistoV2(); return; }
+  if (cible === 'histoachats') { cacherToutesPagesV2(); ouvrirHistoAchatsV2(); return; }
   if (cible === 'profil') { cacherToutesPagesV2(); ouvrirProfilV2(); return; }
     if (cible === 'facture') { cacherToutesPagesV2(); ouvrirRecuV2(); return; }
   if (cible === 'importachats') { cacherToutesPagesV2(); ouvrirImportAchatsV2(); return; }
@@ -615,6 +617,12 @@ var PANNEAUX_V2 = {
     apres: '<div class="panneau-separateur"></div>' +
            '<input type="text" id="histoV2-f-mets" class="champ-saisie" placeholder="Rechercher un mets" oninput="filtrerMetsHistoV2()">',
     apresReinit: '<div class="roundel" onclick="ouvrirHistoAjoutV2()"><span class="roundel-anneau"></span><span class="roundel-barre">Ajouter</span></div>'
+  },
+  histoachats: {
+    prefixe: 'histoAchatsV2',
+    etat: function() { return filtresHistoAchatsV2; }, vide: { vin: '', couleur: '', cepage: '', pays: '', appellation: '', accord: '', pastille: '', acidite: '' },
+    rafraichir: function() { rafraichirHistoAchatsV2(); },
+    filtres: [['vin', 'Vin'], ['couleur', 'Couleur'], ['cepage', 'Cépage'], ['pays', 'Pays'], ['appellation', 'Appellation'], ['accord', 'Accord'], ['pastille', 'Pastille de goût'], ['acidite', 'Acidité']]
   },
   emp: {
     prefixe: 'empV2',

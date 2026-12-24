@@ -69,6 +69,17 @@ module.exports = [
     "document.querySelector('#rechercheV2-cartes .histo-vin').click()", "fermerFicheV2()",
     { saisir: ['#rechercheV2-champ', 'pates'] }, "lancerRechercheV2()", "document.querySelector('#rechercheV2-cartes .entree-histo').click()",
     "supprimerHistoEditV2()", "confirmerRetraitV2()", "fermerRechercheV2()"]],
+  // L'historique d'achat, visite par visite (24 déc. 2026, l'utilisateur, sur aperçu : « 1 ») : Historique du menu s'ouvre sur
+  // Dégustations et Achats ; la dernière visite ouverte (2 btl), une autre dépliée, la fiche puis le retour (elle reste dépliée) ;
+  // le filtre Vin ouvre les visites de ce vin ; vidé entre-temps, il se relit au retour de la fiche ; vide : « Aucun achat »
+  ['achats, visite par visite', ["toggleMenuV2()", "basculerSousMenuV2('burgerV2-historique')", "burgerV2Click('histoachats')",
+    "var t = document.getElementById('histoAchatsV2-compte').innerText.toLowerCase(); if (!/4 visites\\s+3 vins\\s+5 bouteilles achetées/.test(t)) throw new Error(t)",
+    "document.querySelectorAll('#histoAchatsV2-cartes .item-liste')[2].click()",
+    "document.querySelectorAll('#histoAchatsV2-cartes .carte')[2].click()", "ALL_ACHATS = null; fermerFicheV2()",
+    "if (document.getElementById('histoAchatsV2-2026-08-15').style.display !== 'block') throw new Error('la visite dépliée s\\'est repliée')",
+    "ouvrirFiltresV2('histoAchatsV2')", "basculerFiltreV2('histoAchatsV2', 'vin')", "choisirFiltreV2('histoAchatsV2', 'vin', 'Château Un')",
+    "var c = [].filter.call(document.querySelectorAll('#histoAchatsV2-cartes .carte'), function(e) { return e.offsetParent; }); if (c.length !== 2) throw new Error(c.length + ' cartes')",
+    "ouvrirFiltresV2('histoAchatsV2')", "ALL_ACHATS = []; afficherHistoAchatsV2()", "fermerHistoAchatsV2()"]],
   ['historique', ["burgerV2Click('historique')", "ouvrirFiltresV2('histoV2')", "basculerFiltreV2('histoV2', 'note')", "choisirFiltreV2('histoV2', 'note', '5 verres')",
     "reinitialiserFiltresV2('histoV2')", "fermerFiltresV2('histoV2')", "document.querySelector('#histoV2-cartes .histo-mets').click()", "choisirNoteHistoEditV2(4)",
     "sauverHistoEditV2()", "document.querySelector('#histoV2-cartes .histo-mets').click()",
@@ -248,11 +259,11 @@ module.exports = [
     { saisir: ['#recuValidationV2-codesaq', '15528880'] }, "confirmerRecuVinV2()", { saisir: ['#recuValidationV2-codesaq', '15528870'] }, "confirmerRecuVinV2()",
     "passerRecuVinV2()", "fermerRecuV2()"]],
   // Le Mode d'emploi (5 déc. 2026 : les visites page par page, dans l'ordre de la vie d'une bouteille) : tout le tour, une étape
-  // à la fois (200 « › » : au-delà de la dernière, la visite est finie et « › » ne fait plus rien), le « ‹ » d'une page à
+  // à la fois (230 « › » : au-delà de la dernière, la visite est finie et « › » ne fait plus rien), le « ‹ » d'une page à
   // l'autre, une page seule jusqu'au bout, une question, et la sortie au milieu d'une visite. Rien ne doit partir au serveur
   // en écriture ; le Tri montré ne garde pas sa tournée.
   ['mode d\'emploi et visites', ["burgerV2Click('modeemploi')", "basculerVoletsV2('modeEmploiV2-', 'visites')",
-    "document.querySelector('#modeEmploiV2-visites .item-liste').click()"].concat(new Array(200).fill("avancerVisiteV2(1)"),
+    "document.querySelector('#modeEmploiV2-visites .item-liste').click()"].concat(new Array(230).fill("avancerVisiteV2(1)"),
     ["lancerVisiteV2(2, 0, true)", "avancerVisiteV2(-1)", "quitterVisiteV2()",
      "document.querySelectorAll('#modeEmploiV2-visites .item-liste.accordeon-1')[4].click()", "avancerVisiteV2(1)", "avancerVisiteV2(1)", "avancerVisiteV2(1)",
      "basculerVoletsV2('modeEmploiV2-', 'questions')", "document.querySelectorAll('#modeEmploiV2-questions .item-liste')[3].click()",

@@ -4,7 +4,7 @@
 //   node outils/banc-app/verifier.js            → compare à origin/main
 //   node outils/banc-app/verifier.js HEAD~1     → compare à un autre commit
 // « IDENTIQUE » = rien ne change à l'écran ni au serveur ; sinon chaque différence est listée (à relire : seules les voulues).
-const { execSync } = require('child_process');
+const { execSync, spawn } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 const racine = path.resolve(__dirname, '..', '..');
 const base = process.argv[2] || 'origin/main';
@@ -17,10 +17,19 @@ const copier = (de, vers) => {
   else fs.copyFileSync(de, vers);
 };
 fs.readdirSync(racine).filter(n => /^(index-v2\.html|styles-v2\.css|scripts-.*-v2\.js|sw\.js|images|lecteur)$/.test(n)).forEach(n => copier(path.join(racine, n), path.join(apres, n)));
-const jouer = (app, sortie) => execSync('node ' + JSON.stringify(path.join(__dirname, 'jouer.js')) + ' ' + JSON.stringify(app) + ' ' + JSON.stringify(sortie), { stdio: 'inherit' });
-jouer(avant, path.join(dossier, 'avant.json'));
-jouer(apres, path.join(dossier, 'apres.json'));
-const A = JSON.parse(fs.readFileSync(path.join(dossier, 'avant.json'))), B = JSON.parse(fs.readFileSync(path.join(dossier, 'apres.json')));
+// Les deux versions en même temps, chacune en parts (un processeur par part) ; les scénarios reprennent ensuite leur ordre
+const PARTS = Math.max(1, Math.floor(os.cpus().length / 2));
+const jouerPart = (app, k) => new Promise((ok, ko) => {
+  const sortie = app + '-' + k + '.json';
+  spawn('node', [path.join(__dirname, 'jouer.js'), app, sortie, k + '/' + PARTS], { stdio: 'inherit' })
+    .on('error', ko).on('exit', c => c === 0 ? ok(JSON.parse(fs.readFileSync(sortie))) : ko(new Error('jouer.js (' + path.basename(app) + ', part ' + k + ') a échoué')));
+});
+const jouer = async (app) => {
+  const l = await Promise.all(Array.from({ length: PARTS }, (_, k) => jouerPart(app, k)));
+  return Array.from({ length: l.reduce((n, x) => n + x.length, 0) }, (_, i) => l[i % PARTS][Math.floor(i / PARTS)]);
+};
+(async () => {
+const [A, B] = await Promise.all([jouer(avant), jouer(apres)]);
 
 const compte = (l) => l.reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map());
 const seulement = (a, b) => { const mb = compte(b); return a.filter(x => { const n = mb.get(x) || 0; if (n) { mb.set(x, n - 1); return false; } return true; }); };
@@ -45,3 +54,4 @@ const n = B.reduce((k, s) => k + s.etapes.length, 0);
 console.log(ecarts ? ecarts + ' étape(s) sur ' + n + ' diffèrent — relire : seules les différences voulues doivent rester.' : 'IDENTIQUE (écran, appels au serveur, erreurs) — ' + n + ' étapes');
 if (erreursApres.size) console.log('Erreurs dans la version testée (' + erreursApres.size + ') :\n' + [...erreursApres].slice(0, 20).map(x => '  • ' + x).join('\n'));
 process.exit(ecarts ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

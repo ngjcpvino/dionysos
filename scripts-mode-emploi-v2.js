@@ -39,6 +39,7 @@ var ECRANS_VISITE_V2 = {
   accueil: function() {},
   menu: function() { toggleMenuV2(); },
   menuAccord: function() { toggleMenuV2(); basculerSousMenuV2('burgerV2-accord'); },
+  menuHistorique: function() { toggleMenuV2(); basculerSousMenuV2('burgerV2-historique'); },
   menuOutils: function() { toggleMenuV2(); basculerSousMenuV2('burgerV2-outils'); },
   achat: ouvrirAchatV2,
   achatFiltres: function() { ouvrirAchatV2(); ouvrirFiltresV2('achatV2'); },
@@ -65,6 +66,8 @@ var ECRANS_VISITE_V2 = {
   donner: function() { formulaireVinVisiteV2(function() { ouvrirDonnerV2(); bouteilleVisiteV2('donner'); }); },
   histo: ouvrirHistoV2,
   histoFiltres: function() { ouvrirHistoV2(); ouvrirFiltresV2('histoV2'); },
+  histoachats: ouvrirHistoAchatsV2,
+  histoachatsFiltres: function() { ouvrirHistoAchatsV2(); ouvrirFiltresV2('histoAchatsV2'); },
   profil: ouvrirProfilV2,
   recherche: ouvrirRechercheV2,
   rechercheFiltres: function() { ouvrirRechercheV2(); ouvrirFiltresV2('rechercheV2'); },
@@ -102,6 +105,8 @@ var VISITES_V2 = [
         texte: "La loupe cherche un mot partout d'un coup. Je te la montre à table." },
       { cible: "#topNavV2 [onclick*='toggleMenuV2']",
         texte: "Le menu. Chaque page y a sa ligne." },
+      { ecran: 'menuHistorique', cible: "#burgerV2-historique",
+        texte: "Historique s'ouvre sur les dégustations et les achats." },
       { ecran: 'menuAccord', cible: "#burgerV2-accord",
         texte: "Accord selon… s'ouvre sur cinq façons de trouver le vin d'un plat." },
       { ecran: 'menuOutils', cible: "#burgerV2-outils",
@@ -339,9 +344,9 @@ var VISITES_V2 = [
       { cible: "#donnerV2Container .roundel", question: "Je veux donner une bouteille",
         texte: "Confirmer. La bouteille sort de la cave. Le don est inscrit à l'Historique." }
     ] },
-    { titre: "L'Historique", ecran: 'histo', suite: "Et les goûts de la maison, d'un coup d'œil ?", etapes: [
+    { titre: "Les Dégustations", ecran: 'histo', suite: "Et ce qui a été acheté ?", etapes: [
       { cible: "#histoV2Container .titre-1",
-        texte: "Tu es dans l'Historique. Pour venir ici, le menu, puis Historique." },
+        texte: "Tu es dans les Dégustations. Pour venir ici, le menu, Historique, puis Dégustations." },
       { cible: "#histoV2-cartes .histo-groupe", question: "Je veux retrouver ce que j'ai bu",
         texte: "Tout ce qui a été bu ou donné, le plus récent en haut. Chaque vin une fois, ses plats dessous." },
       { cible: "#histoV2-cartes .histo-mets",
@@ -362,6 +367,20 @@ var VISITES_V2 = [
         texte: "Ajouter. Un vin bu avant moi, avec sa date. Le plat et l'appréciation sont facultatifs." },
       { ecran: 'histoFiltres', cible: "#histoV2-cave",
         texte: "La bouteille couchée. Seulement les vins qui ont encore des bouteilles." }
+    ] },
+    { titre: "Les Achats", ecran: 'histoachats', suite: "Et les goûts de la maison, d'un coup d'œil ?", etapes: [
+      { cible: "#histoAchatsV2Container .titre-1",
+        texte: "Tu es dans les Achats. Pour venir ici, le menu, Historique, puis Achats." },
+      { cible: "#histoAchatsV2-cartes .item-liste", question: "Je veux retrouver ce que j'ai acheté, visite par visite",
+        texte: "Une ligne par visite, la plus récente en haut. Touche une date pour voir ses vins." },
+      { cible: "#histoAchatsV2-cartes .carte",
+        texte: "Un vin de cette visite. Touche-le pour ouvrir sa fiche." },
+      { cible: "#histoAchatsV2-loupe",
+        texte: "L'entonnoir ouvre les filtres." },
+      { ecran: 'histoachatsFiltres', cible: "#histoAchatsV2-f-vin-display", question: "Je veux savoir quand j'ai acheté un vin",
+        texte: "Vin. Un seul vin, toutes les visites où il a été acheté." },
+      { ecran: 'histoachatsFiltres', cible: "#histoAchatsV2-f-couleur-display",
+        texte: "Couleur, Cépage, Pays, Appellation, Accord, Pastille de goût, Acidité. Partout pareil." }
     ] },
     { titre: "Le Profil", ecran: 'profil', suite: "Un mot en tête ? Cherche-le partout.", etapes: [
       { cible: "#profilV2Container .titre-1",

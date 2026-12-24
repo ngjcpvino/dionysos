@@ -1,7 +1,7 @@
 /* ============================================================
    © 2026 Dionysos — Tous droits réservés
    SCRIPTS-HISTORIQUE-V2.JS
-   Historique et ajout d'un bu antérieur
+   Historique (Dégustations, Achats) et ajout d'un bu antérieur
 ============================================================ */
 
 // ==================== HISTORIQUE V2 ====================
@@ -13,23 +13,24 @@ var histoEditV2 = { row: 0, note: 0 };
 function ouvrirHistoV2() {
   ouvrirPageFiltreeV2('histoV2', (ALL_HISTORIQUE && ALL_HISTORIQUE.length) ? null : function() {
     return appelBackend('getHistorique', {}, { spinner: ' ' }).then(function(data) { ALL_HISTORIQUE = data || []; });
-  }, 'Historique');
+  }, 'Dégustations');
 }
 
 function fermerHistoV2() {
   cacherPageV2('histoV2Container');
 }
 
-// Le vin d'une entrée de l'historique (fiche en mémoire, par code-barres puis code SAQ) — {} s'il n'y est plus
+// Le vin d'une entrée de l'historique ou d'un achat (fiche en mémoire, par l'un de ses codes-barres puis son code SAQ, zéros de
+// tête ignorés comme memeCodeV2) — {} s'il n'y est plus
 function indexVinsHistoV2() {
   var parCb = {}, parSaq = {};
+  var cle = function(code) { return (code || '').toString().replace(/\D/g, '').replace(/^0+/, ''); };
   (ALL_DATA || []).forEach(function(d) {
-    var cb = (d['Code-barres'] || '').toString().trim();
-    var saq = (d['Code SAQ'] || '').toString().trim();
-    if (cb && !parCb[cb]) parCb[cb] = d;
+    codesBarresDuVinV2(d).concat([d['Code-barres']]).map(cle).forEach(function(cb) { if (cb && !parCb[cb]) parCb[cb] = d; });
+    var saq = cle(d['Code SAQ']);
     if (saq && !parSaq[saq]) parSaq[saq] = d;
   });
-  return function(h) { return parCb[(h.codebarre || '').toString().trim()] || parSaq[(h.codeSAQ || '').toString().trim()] || {}; };
+  return function(h) { return parCb[cle(h.codebarre)] || parSaq[cle(h.codeSAQ)] || {}; };
 }
 
 // Les valeurs d'une entrée pour un filtre (une liste : un vin peut avoir plusieurs accords) ; appréciation « 0 » = aucune ;
@@ -62,15 +63,18 @@ function filtresHistoActifsV2() {
 }
 
 // En cascade, comme la Cave : un menu ne propose que ce qui reste après les choix faits au-dessus de lui ;
-// les valeurs viennent des vins de l'historique
-function remplirFiltresHistoV2() {
-  var f = filtresHistoV2;
+// les valeurs viennent des vins de l'historique (Dégustations) ou des achats (Achats)
+function remplirMenusHistoV2(prefixe, entrees, f, cles) {
   var vinDe = indexVinsHistoV2();
-  var listes = valeursEnCascadeV2(ALL_HISTORIQUE || [], f, Object.keys(libellesFiltreHistoV2).map(function(cle) {
+  var listes = valeursEnCascadeV2(entrees, f, cles.map(function(cle) {
     return [cle, function(h) { return valeursFiltreHistoV2(cle, h, vinDe(h)); }, function(h, choix) { return passeFiltreHistoV2(cle, h, vinDe(h), choix); },
             cle === 'note' ? function(a, b) { return b - a; } : null];
   }));
-  Object.keys(listes).forEach(function(cle) { remplirMenuFiltreV2('histoV2', cle, listes[cle], cle === 'note' ? libelleNoteHistoV2 : null); });
+  cles.forEach(function(cle) { remplirMenuFiltreV2(prefixe, cle, listes[cle], cle === 'note' ? libelleNoteHistoV2 : null); });
+}
+function remplirFiltresHistoV2() {
+  var f = filtresHistoV2;
+  remplirMenusHistoV2('histoV2', ALL_HISTORIQUE || [], f, Object.keys(libellesFiltreHistoV2));
 
   var champMets = document.getElementById('histoV2-f-mets');
   if (champMets) champMets.value = f.mets;
@@ -87,6 +91,9 @@ function filtrerMetsHistoV2() {
   if (loupe) loupe.classList.toggle('actif', filtresHistoActifsV2());
   afficherHistoV2();
 }
+
+// « 1 bouteille bue », « 97 bouteilles bues » : chaque mot s'accorde
+function plurielV2(n, texte) { return n + ' ' + texte.replace(/(\S+)/g, '$1' + (n > 1 ? 's' : '')); }
 
 function afficherHistoV2() {
   var f = filtresHistoV2;
@@ -107,11 +114,75 @@ function afficherHistoV2() {
   // une ligne à zéro n'est pas montrée
   var div = document.getElementById('histoV2-cartes');
   var dons = base.filter(estDonV2).length, bues = base.length - dons;
-  var pluriel = function(n, texte) { return n + ' ' + texte.replace(/(\S+)/g, '$1' + (n > 1 ? 's' : '')); };
-  document.getElementById('histoV2-compte').innerHTML = [pluriel(groupes.length, 'vin'), bues ? pluriel(bues, 'bouteille bue') : '',
-    dons ? pluriel(dons, 'bouteille donnée') : ''].filter(Boolean).join('<br>');
+  document.getElementById('histoV2-compte').innerHTML = [plurielV2(groupes.length, 'vin'), bues ? plurielV2(bues, 'bouteille bue') : '',
+    dons ? plurielV2(dons, 'bouteille donnée') : ''].filter(Boolean).join('<br>');
   if (groupes.length === 0) { div.innerHTML = '<div class="texte-secondaire">Aucune entrée</div>'; return; }
   div.innerHTML = groupes.map(function(g) { return groupeHistoV2(g, 'histo'); }).join('');
+}
+
+// ==================== ACHATS (24 déc. 2026) ====================
+// L'historique d'achat, visite par visite (l'utilisateur : « Visite » ; sur aperçu : « 1 ») : une ligne par jour d'achat, la plus
+// récente en haut et ouverte, les autres repliées ; un filtre actif garde et ouvre les visites qui ont un vin qui répond.
+var filtresHistoAchatsV2 = filtresVidesV2('histoAchatsV2');
+var VISITES_ACHATS_V2 = {};   // les visites touchées : ouverte (vrai) ou repliée (faux), gardées au retour de la fiche
+
+function ouvrirHistoAchatsV2() {
+  ouvrirPageFiltreeV2('histoAchatsV2', ALL_ACHATS ? null : function() { return achatsV2(' '); }, 'Achats');
+}
+
+function fermerHistoAchatsV2() { cacherPageV2('histoAchatsV2Container'); }
+
+// Un choix de filtre (ou l'ouverture de la page) : les menus, l'entonnoir, et les visites reprennent leur état de départ
+function rafraichirHistoAchatsV2() {
+  VISITES_ACHATS_V2 = {};
+  afficherHistoAchatsV2();
+}
+
+function basculerVisiteAchatsV2(jour) {
+  var id = 'histoAchatsV2-' + jour;
+  basculerSousMenuV2(id);
+  VISITES_ACHATS_V2[jour] = document.getElementById(id).style.display === 'block';
+}
+
+function afficherHistoAchatsV2() {
+  var f = filtresHistoAchatsV2, cles = Object.keys(f), vinDe = indexVinsHistoV2();
+  // le nom de la fiche : un vin acheté deux fois sous deux écritures reste un seul choix au menu Vin
+  var achats = (ALL_ACHATS || []).map(function(a) { return Object.assign({}, a, { nom: decodeHTML(vinDe(a).Nom || a.nom || '—') }); });
+  remplirMenusHistoV2('histoAchatsV2', achats, f, cles);
+  var filtre = cles.some(function(k) { return f[k]; });
+  document.getElementById('histoAchatsV2-loupe').classList.toggle('actif', filtre);
+
+  var visites = {}, vins = {};
+  achats = achats.filter(function(a) { return cles.every(function(k) { return passeFiltreHistoV2(k, a, vinDe(a), f[k]); }); });
+  achats.forEach(function(a) {
+    var jour = dateHistoIsoV2(a.date), w = vinDe(a);
+    (visites[jour] = visites[jour] || []).push(a);
+    vins[cleVinV2(w.Nom ? w : { 'Code SAQ': a.codeSAQ, 'Code-barres': a.codebarre })] = true;
+  });
+  var jours = Object.keys(visites).sort().reverse();
+  document.getElementById('histoAchatsV2-compte').innerHTML = !jours.length ? '' :
+    [plurielV2(jours.length, 'visite'), plurielV2(Object.keys(vins).length, 'vin'),
+     plurielV2(bouteillesAcheteesV2(achats), 'bouteille achetée')].join('<br>');
+  document.getElementById('histoAchatsV2-cartes').innerHTML = !jours.length ? '<div class="texte-secondaire">Aucun achat</div>' :
+    jours.map(function(jour, i) {
+      var ouverte = VISITES_ACHATS_V2[jour] !== undefined ? VISITES_ACHATS_V2[jour] : filtre || i === 0;
+      return visiteAchatsV2(jour, visites[jour], vinDe, ouverte);
+    }).join('');
+}
+
+// Une visite : sa date et son nombre de vins ; dépliée, la succursale (connue seulement par l'import de saq.com) et ses vins ;
+// « 2 btl » seulement quand il y en a plus d'une
+function visiteAchatsV2(jour, achats, vinDe, ouverte) {
+  var succursales = valeursUniquesV2(achats, 'succursale').map(decodeHTML);
+  return '<div class="item-liste choix-placement" onclick="basculerVisiteAchatsV2(\'' + jour + '\')"><span>' + jourV2(jour, true) + '</span>' +
+    '<span class="emp-compte">' + plurielV2(achats.length, 'vin') + '</span></div>' +
+    '<div id="histoAchatsV2-' + jour + '" style="display:' + (ouverte ? 'block' : 'none') + ';">' +
+    (succursales.length ? '<div class="texte-secondaire texte-gauche">' + succursales.join(' · ') + '</div>' : '') +
+    achats.map(function(a) {
+      var w = vinDe(a), n = bouteillesAchatV2(a);
+      return carteV2({ classes: couleurClasseV2(w.Couleur), onclick: tapFicheV2((w['Code-barres'] || '').toString().trim(), 'histoachats'),
+        photo: w['Photo URL'], placePhoto: true, titre: a.nom, sous: sousVinV2(w), droite: n > 1 ? n + ' btl' : null });
+    }).join('') + '</div>';
 }
 
 // Des entrées de l'Historique, regroupées par vin (Code SAQ sinon code-barres — même clé que partout ; sa fiche en mémoire

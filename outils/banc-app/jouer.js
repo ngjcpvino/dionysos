@@ -1,10 +1,12 @@
 // Joue les scénarios (scenarios.js) sur une copie de l'app, contre le VRAI serveur (les .gs de dionysos-serveur) qui tourne
 // dans le faux Apps Script de son banc d'essai (faux classeur, fausse SAQ). Heure figée, hasard figé : deux versions
 // identiques donnent la même trace. Écrit la trace : pour chaque étape, l'écran visible, les appels au serveur, les erreurs.
-//   node outils/banc-app/jouer.js <dossier de l'app> <sortie.json>
+//   node outils/banc-app/jouer.js <dossier de l'app> <sortie.json> [part/parts]   (« 0/4 » : un scénario sur quatre ; chacun part d'un
+//   classeur neuf, alors les parts se jouent en même temps)
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const [dossierApp, sortie] = process.argv.slice(2);
+const [dossierApp, sortie, partie] = process.argv.slice(2);
+const [part, parts] = (partie || '0/1').split('/').map(Number);
 const serveur = process.env.DIONYSOS_SERVEUR || path.resolve(__dirname, '..', '..', '..', 'dionysos-serveur');
 if (!fs.existsSync(path.join(serveur, 'outils', 'banc', 'gas.js'))) {
   console.error('Banc de l\'app : le dépôt du serveur est introuvable (' + serveur + ') — variable DIONYSOS_SERVEUR pour le désigner.');
@@ -14,7 +16,7 @@ const { creerMonde, FIXE } = require(path.join(serveur, 'outils', 'banc', 'gas.j
 const { fixture, reseau } = require(path.join(serveur, 'outils', 'banc', 'monde.js'));
 const ordre = (noms) => noms.filter(n => n.endsWith('.gs')).sort((a, b) => (a !== 'Code.gs') - (b !== 'Code.gs') || (a < b ? -1 : a > b ? 1 : 0));
 const codeServeur = ordre(fs.readdirSync(serveur)).map(n => fs.readFileSync(path.join(serveur, n), 'utf8')).join('\n');
-const scenarios = require('./scenarios.js');
+const scenarios = require('./scenarios.js').filter((s, i) => i % parts === part);
 
 const ORIGINE = 'https://dionysos.test/';
 const API = /^https:\/\/script\.google\.com\/macros\//;
