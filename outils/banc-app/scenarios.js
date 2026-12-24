@@ -29,6 +29,19 @@ module.exports = [
     "var t = texteCaveV2(groupesCaveV2()); if (t.indexOf('Cellier — ') !== 0) throw new Error(t)",
     "basculerFiltreV2('caveV2', 'meuble')", "choisirFiltreV2('caveV2', 'meuble', 'À ranger')", "choisirFiltreV2('caveV2', 'meuble', '')",
     "fermerFiltresV2('caveV2')", "fermerCaveV2()"]],
+  // Un vin sans cépage (24 déc. 2026, l'utilisateur, sur aperçu : « 3 ») : en tête de la liste du crayon, « Chercher sur Vivino » (son
+  // nom dans la recherche), puis « Lire la capture » coche ce qui est lu (un cépage inconnu de la cave aussi) ; tout décoché, les deux
+  // choix reviennent ; enregistré, le vin quitte « Sans cépage ». Le texte lu sous ses formes : sur la ligne, coupé, en colonnes, rien.
+  ['cépages : Vivino et la capture', ["burgerV2Click('sanscepage')", "ouvrirFicheV2('0123456789012', 'sanscepage')", "ouvrirEditFicheV2()", "basculerListeEditV2('cepage')",
+    "window.open = function(u) { window.__ouvert = u; }; document.querySelector('#editV2-cepage-menu .item-liste').click(); if (window.__ouvert !== 'https://www.vivino.com/search/wines?q=Sans%20SAQ') throw new Error(window.__ouvert)",
+    { fichier: ['#editV2-capture', 'recu.png'] },
+    "var v = valeurEditV2('cepage'); if (v !== 'Cabernet-Sauvignon, Cabernet Franc, Négrette') throw new Error(v)",
+    "if (document.getElementById('editV2-capture')) throw new Error('les deux choix sont restés')",
+    "['Cabernet-Sauvignon', 'Cabernet Franc', 'Négrette'].forEach(function(c) { cocherListeEditV2('cepage', c); }); if (!document.getElementById('editV2-capture')) throw new Error('les deux choix ne reviennent pas')",
+    "[['E Cépages Cabernet Sauvignon, Cabernet Franc, Merlot\\n\\nÀ Région France / Bordeaux', 'Cabernet-Sauvignon, Cabernet Franc, Merlot'], ['Cépages : Shiraz/Syrah,\\nGarnacha 40 %', 'Syrah, Grenache'], " +
+      "['Domaine viticole\\nCépages\\nRégion\\nLouis Eschenauer\\nSyrah, Grenache\\nFrance / Bordeaux', 'Syrah, Grenache'], ['Grapes Touriga Nacional', 'Touriga Nacional'], ['Cépages populaires\\nRégion', ''], ['SAQ\\nTotal 70,40', ''], ['', '']]" +
+      ".forEach(function(t) { var r = cepagesDeCaptureV2(t[0]).join(', '); if (r !== t[1]) throw new Error(t[0] + ' → ' + r); })",
+    { fichier: ['#editV2-capture', 'recu.png'] }, "sauverEditFicheV2()", "fermerFicheV2()", "if (vinsSansCepageV2().some(function(w) { return w.Nom === 'Sans SAQ'; })) throw new Error('toujours sans cépage')", "fermerSansCepageV2()"]],
   ['à ranger et sans cépage',["burgerV2Click('emplacements')", "fermerEmpV2()", "burgerV2Click('sanscepage')", "fermerSansCepageV2()"]],
   ['fiche', ["burgerV2Click('cave')", "ouvrirFicheV2('" + UN + "', 'cave')", "basculerVoletsV2('ficheV2-selon-', 'som')", "basculerVoletsV2('ficheV2-selon-', 'cb')",
     "basculerVoletsV2('ficheV2-selon-', 'chartier')", "basculerVoletsV2('ficheV2-selon-', 'saq')", "toggleFavoriV2()", "ouvrirEditFicheV2()", "fermerEditFicheV2()",

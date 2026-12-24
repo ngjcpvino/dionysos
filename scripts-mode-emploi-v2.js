@@ -492,7 +492,7 @@ var VISITES_V2 = [
       { cible: "#burgerV2 [onclick*='sanscepage']", question: "Je veux compléter les vins sans cépage",
         texte: "Sans cépage. Les vins à compléter. Un point doré le rappelle, ici et à côté d'Outils, tant qu'il en reste." },
       { ecran: 'sanscepage', cible: "#sansCepageV2-cartes .carte",
-        texte: "Touche un vin, sa fiche s'ouvre. Le crayon, puis Cépages." },
+        texte: "Touche un vin, sa fiche s'ouvre. Le crayon, puis Cépages. Tu ne les connais pas ? « Chercher sur Vivino », une capture d'écran, puis « Lire la capture ». Je les coche." },
       { ecran: 'importachats', cible: "#importAchatsV2-texte", question: "Je veux retrouver tout ce que j'ai acheté à la SAQ",
         texte: "Importer des achats. Copie l'historique d'achat sur saq.com et colle-le ici. Les vins que je ne connais pas, je les ajoute. Chaque achat est compté. Les bouteilles ne bougent pas." },
       { ecran: 'valeur', cible: "#valeurV2-anneau", question: "Je veux savoir combien vaut la cave pour l'assureur",

@@ -1119,7 +1119,7 @@ function nouveauListeEditV2Html(champ) {
 function remplirCochesEditV2(champ) {
   var choisis = cepagesDuTexteV2(valeurEditV2(champ));
   var ligne = function(v, coche) { return ligneChoixPlacementV2(v, 'cocherListeEditV2(\'' + champ + '\', \'' + String(v).replace(/'/g, "\\'").replace(/"/g, '&quot;') + '\')', coche); };
-  document.getElementById('editV2-' + champ + '-menu').innerHTML = choisis.map(function(v) { return ligne(v, true); }).join('') +
+  document.getElementById('editV2-' + champ + '-menu').innerHTML = (choisis.length ? '' : choixVivinoHtmlV2()) + choisis.map(function(v) { return ligne(v, true); }).join('') +
     valeursEditV2(champ).filter(function(v) { return !choisis.some(function(c) { return memeCepageV2(c, v); }); }).map(function(v) { return ligne(v, false); }).join('') +
     nouveauListeEditV2Html(champ);
 }
@@ -1131,6 +1131,77 @@ function cocherListeEditV2(champ, nom, seulement) {
   majListeEditV2(champ, noms.join(', '));
   remplirCochesEditV2(champ);
 }
+// ===== Un vin sans cépage : Vivino, puis la capture (24 déc. 2026, l'utilisateur ; sur aperçu : « 3 », dans la liste) =====
+// Vivino refuse les robots : c'est lui qui y va et qui prend la capture d'écran ; Dionysos la lit (la lecture de la facture)
+// et coche. Les deux choix sont en tête de la liste tant qu'aucun cépage n'est coché ; rien ne s'écrit avant « Enregistrer ».
+function choixVivinoHtmlV2() {
+  return '<div class="item-liste" onclick="chercherVivinoV2()">Chercher sur Vivino</div>' +
+    '<div class="item-liste" onclick="document.getElementById(\'editV2-capture\').click()">Lire la capture</div>' +
+    '<input type="file" id="editV2-capture" accept="image/*" style="display:none;" onchange="lireCaptureCepagesV2(this)">';
+}
+// La recherche de Vivino sur ce vin ; le nom est aussi copié, si Vivino s'ouvre sur son accueil
+function chercherVivinoV2() {
+  var nom = valeurEditV2('nom').trim();
+  if (navigator.clipboard) navigator.clipboard.writeText(nom).catch(journaliserV2('Copier le nom du vin'));
+  window.open('https://www.vivino.com/search/wines?q=' + encodeURIComponent(nom), '_blank');
+}
+function lireCaptureCepagesV2(input) {
+  var fichier = input.files && input.files[0], cb = CURRENT_WINE_CODEBARRE;
+  if (!fichier) return;
+  input.value = '';   // la même capture peut être rechoisie
+  imageJpegV2(fichier).then(function(base64) {
+    return appelBackend('extraireRecuSAQ', { image: base64 }, { spinner: 'Lecture de la capture', timeout: 60000 });
+  }).then(function(res) {
+    verifierReponseV2(res);
+    if (cb !== CURRENT_WINE_CODEBARRE || document.getElementById('editFicheV2Overlay').style.display === 'none') return;
+    var noms = cepagesDeCaptureV2(res && res.texte);
+    if (!noms.length) { afficherMessage('Aucun cépage lu sur la capture'); return; }
+    noms.forEach(function(n) { cocherListeEditV2('cepage', n, true); });
+  }).catch(function(err) { messageErreurV2('Lecture de la capture : ' + causeV2(err)); });
+}
+// Une image choisie → un JPEG en base64 (le serveur lit des JPEG, une capture d'écran est un PNG), 2000 points au plus
+function imageJpegV2(fichier) {
+  return new Promise(function(ok, ko) {
+    var img = new Image(), url = URL.createObjectURL(fichier);
+    img.onload = function() {
+      var r = Math.min(1, 2000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.9).split(',')[1]);
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); ko(new Error('image illisible')); };
+    img.src = url;
+  });
+}
+// Le texte lu d'une page de Vivino → ses cépages, dans l'ordre. La ligne « Cépages » : la suite de la ligne, sinon la première ligne
+// dessous qui nomme un cépage connu (un nom inconnu à côté est gardé). Pas trouvé (le texte lu en colonnes) : une ligne qui ne
+// nomme que des cépages connus. Connu : ceux de la cave et les synonymes, sous leur nom commun.
+function cepagesDeCaptureV2(texte) {
+  var connus = [];
+  (ALL_DATA || []).forEach(function(i) { connus = connus.concat(cepagesDuTexteV2(i.Cepage)); });
+  Object.keys(SYNONYMES_CEPAGES_V2).forEach(function(c) { connus = connus.concat(c, SYNONYMES_CEPAGES_V2[c]); });
+  connus = menuCepagesV2(connus);
+  var connu = function(nom) {   // « Shiraz/Syrah » : l'un ou l'autre
+    return [nom].concat(nom.split('/')).map(function(n) { return connus.filter(function(c) { return memeCepageV2(c, n); })[0]; }).filter(Boolean)[0] || '';
+  };
+  var noms = function(ligne) { return cepagesDuTexteV2(ligne.replace(/[•·;]/g, ',')).map(function(n) { return n.replace(/^[\s.:]+|[\s.:]+$/g, ''); }).filter(Boolean); };
+  var estNom = function(n) { return /^[a-zà-ÿœ'’\/ -]{3,30}$/i.test(n); };
+  var garder = function(liste) { return liste.map(function(n) { return connu(n) || n; }); };
+  // (sur la ligne du titre, chaque nom commence par une majuscule : « Cépages populaires » n'en est pas un)
+  // une liste coupée au bout de la ligne (virgule) continue sur la suivante
+  var lignes = (texte || '').replace(/,\s*\n\s*/g, ', ').split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+  var titre = /^.{0,4}?(?:c[ée]pages?|grapes?)(?:\s*:\s*|\s+|$)/i;
+  var i = lignes.map(function(l) { return titre.test(l); }).indexOf(true);
+  if (i !== -1) {
+    var suite = noms(lignes[i].replace(titre, ''));
+    if (suite.length && suite.every(function(n) { return estNom(n) && /^[A-ZÀ-Ý]/.test(n); })) return garder(suite);
+    var dessous = lignes.slice(i + 1).map(noms).filter(function(l) { return l.every(estNom) && l.some(connu); })[0];
+    if (dessous) return garder(dessous);
+  }
+  return garder(lignes.map(noms).filter(function(l) { return l.length && l.every(connu); })[0] || []);
+}
+
 // Une liste à la fois : l'ouvrir referme les autres ; ses choix sont calculés à l'ouverture (le pays a pu changer)
 function basculerListeEditV2(champ) {
   var menu = document.getElementById('editV2-' + champ + '-menu');
