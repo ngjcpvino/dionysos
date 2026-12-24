@@ -29,11 +29,11 @@ module.exports = [
     "var t = texteCaveV2(groupesCaveV2()); if (t.indexOf('Cellier — ') !== 0) throw new Error(t)",
     "basculerFiltreV2('caveV2', 'meuble')", "choisirFiltreV2('caveV2', 'meuble', 'À ranger')", "choisirFiltreV2('caveV2', 'meuble', '')",
     "fermerFiltresV2('caveV2')", "fermerCaveV2()"]],
-  // Un vin sans cépage (24 déc. 2026, l'utilisateur, sur aperçu : « 3 ») : en tête de la liste du crayon, « Chercher sur Vivino » (son
-  // nom dans la recherche), puis « Lire la capture » coche ce qui est lu (un cépage inconnu de la cave aussi) ; tout décoché, les deux
+  // Un vin sans cépage (24 déc. 2026, l'utilisateur, sur aperçu : « 3 ») : en tête de la liste du crayon, « Chercher sur Vivino » (une
+  // recherche internet de son nom), puis « Lire la capture » coche ce qui est lu (un cépage inconnu de la cave aussi) ; tout décoché, les deux
   // choix reviennent ; enregistré, le vin quitte « Sans cépage ». Le texte lu sous ses formes : sur la ligne, coupé, en colonnes, rien.
   ['cépages : Vivino et la capture', ["burgerV2Click('sanscepage')", "ouvrirFicheV2('0123456789012', 'sanscepage')", "ouvrirEditFicheV2()", "basculerListeEditV2('cepage')",
-    "window.open = function(u) { window.__ouvert = u; }; document.querySelector('#editV2-cepage-menu .item-liste').click(); if (window.__ouvert !== 'https://www.vivino.com/search/wines?q=Sans%20SAQ') throw new Error(window.__ouvert)",
+    "window.open = function(u) { window.__ouvert = u; }; document.querySelector('#editV2-cepage-menu .item-liste').click(); if (window.__ouvert !== 'https://www.qwant.com/?q=Sans%20SAQ%20vivino') throw new Error(window.__ouvert)",
     { fichier: ['#editV2-capture', 'recu.png'] },
     "var v = valeurEditV2('cepage'); if (v !== 'Cabernet-Sauvignon, Cabernet Franc, Négrette') throw new Error(v)",
     "if (document.getElementById('editV2-capture')) throw new Error('les deux choix sont restés')",

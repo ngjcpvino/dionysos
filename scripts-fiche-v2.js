@@ -1139,11 +1139,12 @@ function choixVivinoHtmlV2() {
     '<div class="item-liste" onclick="document.getElementById(\'editV2-capture\').click()">Lire la capture</div>' +
     '<input type="file" id="editV2-capture" accept="image/*" style="display:none;" onchange="lireCaptureCepagesV2(this)">';
 }
-// La recherche de Vivino sur ce vin ; le nom est aussi copié, si Vivino s'ouvre sur son accueil
+// Une recherche internet (Qwant, son navigateur) du nom complet et de « vivino » : la recherche de Vivino même donnait « page
+// inexistante » (24 déc. 2026, l'utilisateur). Le nom est aussi copié
 function chercherVivinoV2() {
   var nom = valeurEditV2('nom').trim();
   if (navigator.clipboard) navigator.clipboard.writeText(nom).catch(journaliserV2('Copier le nom du vin'));
-  window.open('https://www.vivino.com/search/wines?q=' + encodeURIComponent(nom), '_blank');
+  window.open('https://www.qwant.com/?q=' + encodeURIComponent(nom + ' vivino'), '_blank');
 }
 function lireCaptureCepagesV2(input) {
   var fichier = input.files && input.files[0], cb = CURRENT_WINE_CODEBARRE;
