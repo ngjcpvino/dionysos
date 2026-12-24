@@ -611,9 +611,9 @@ var PANNEAUX_V2 = {
   },
   histo: {
     prefixe: 'histoV2',
-    etat: function() { return filtresHistoV2; }, vide: { mets: '', sortie: '', vin: '', note: '', couleur: '', cepage: '', pays: '', appellation: '', accord: '', pastille: '', acidite: '', cave: false },
-    rafraichir: function() { remplirFiltresHistoV2(); afficherHistoV2(); }, champs: ['histoV2-f-mets'],
-    filtres: [['sortie', 'Bu ou donné'], ['vin', 'Vin'], ['note', 'Appréciation'], ['couleur', 'Couleur'], ['cepage', 'Cépage'], ['pays', 'Pays'], ['appellation', 'Appellation'], ['accord', 'Accord'], ['pastille', 'Pastille de goût'], ['acidite', 'Acidité']],
+    etat: function() { return filtresHistoV2; }, vide: { mets: '', vin: '', sortie: '', note: '', couleur: '', cepage: '', pays: '', appellation: '', accord: '', pastille: '', acidite: '', cave: false },
+    rafraichir: function() { remplirFiltresHistoV2(); afficherHistoV2(); }, champs: ['histoV2-f-mets', 'histoV2-f-vin'], vinEcrit: true,
+    filtres: [['sortie', 'Bu ou donné'], ['note', 'Appréciation'], ['couleur', 'Couleur'], ['cepage', 'Cépage'], ['pays', 'Pays'], ['appellation', 'Appellation'], ['accord', 'Accord'], ['pastille', 'Pastille de goût'], ['acidite', 'Acidité']],
     apres: '<div class="panneau-separateur"></div>' +
            '<input type="text" id="histoV2-f-mets" class="champ-saisie" placeholder="Rechercher un mets" oninput="filtrerMetsHistoV2()">',
     apresReinit: '<div class="roundel" onclick="ouvrirHistoAjoutV2()"><span class="roundel-anneau"></span><span class="roundel-barre">Ajouter</span></div>'
@@ -621,8 +621,8 @@ var PANNEAUX_V2 = {
   histoachats: {
     prefixe: 'histoAchatsV2',
     etat: function() { return filtresHistoAchatsV2; }, vide: { vin: '', couleur: '', cepage: '', pays: '', appellation: '', accord: '', pastille: '', acidite: '' },
-    rafraichir: function() { rafraichirHistoAchatsV2(); },
-    filtres: [['vin', 'Vin'], ['couleur', 'Couleur'], ['cepage', 'Cépage'], ['pays', 'Pays'], ['appellation', 'Appellation'], ['accord', 'Accord'], ['pastille', 'Pastille de goût'], ['acidite', 'Acidité']]
+    rafraichir: function() { rafraichirHistoAchatsV2(); }, champs: ['histoAchatsV2-f-vin'], vinEcrit: true,
+    filtres: [['couleur', 'Couleur'], ['cepage', 'Cépage'], ['pays', 'Pays'], ['appellation', 'Appellation'], ['accord', 'Accord'], ['pastille', 'Pastille de goût'], ['acidite', 'Acidité']]
   },
   emp: {
     prefixe: 'empV2',
@@ -832,6 +832,40 @@ function remplirMenuFiltreV2(prefixe, cle, valeurs, montrer) {
   if (disp) disp.textContent = libelleChoixV2(cur, defaut, montrer);
 }
 
+// ===== Le filtre Vin s'écrit (24 déc. 2026, l'utilisateur : la liste « est longue longue » ; sur aperçu : « 1 ») =====
+// vinEcrit : une case en tête des filtres ; un bout du nom, un cépage, un pays, une région, et les vins qui répondent sortent
+// dessous (parmi ceux que laissent les autres filtres). Toucher : seulement / sauf / tous, comme partout. Case vidée : tous.
+var VINS_FILTRE_V2 = {};   // préfixe → [{ valeur, w }], les vins de la page
+function poserVinsFiltreV2(prefixe, vins) {
+  VINS_FILTRE_V2[prefixe] = vins;
+  var champ = document.getElementById(prefixe + '-f-vin'), cur = panneauV2(prefixe).etat().vin || '';
+  if ((champ.getAttribute('data-choix') || '') !== cur) { champ.setAttribute('data-choix', cur); champ.value = libelleChoixV2(cur, '', decodeHTML); }
+  rendreVinsFiltreV2(prefixe, true);
+}
+function ecrireVinFiltreV2(prefixe) {
+  var p = panneauV2(prefixe);
+  if (!document.getElementById(prefixe + '-f-vin').value.trim() && p.etat().vin) { p.etat().vin = ''; p.rafraichir(); return; }
+  rendreVinsFiltreV2(prefixe);
+}
+// ferme : redessiner sans ouvrir la liste
+function rendreVinsFiltreV2(prefixe, ferme) {
+  var cur = panneauV2(prefixe).etat().vin || '', menu = document.getElementById(prefixe + '-f-vin-menu');
+  var tape = document.getElementById(prefixe + '-f-vin').value.trim(), vins = VINS_FILTRE_V2[prefixe] || [];
+  var trouves = cur && tape === libelleChoixV2(cur, '', decodeHTML) ? vins.filter(function(v) { return v.valeur === valeurChoixV2(cur); })
+    : tape.length < 2 ? [] : vinsParMotsV2(vins, tape, function(v) { return v.w; }, function(v) { return v.valeur; }, true);
+  menu.innerHTML = trouves.map(function(v) {
+    return '<div class="item-liste' + classeChoixV2(v.valeur, cur) + '" onclick="choisirVinFiltreV2(\'' + prefixe + '\', ' + vins.indexOf(v) + ')">' + v.valeur +
+      '<span class="carte-sous">' + [v.w.Couleur, v.w.Pays].filter(Boolean).join(' • ') + '</span></div>';
+  }).join('') || '<div class="texte-secondaire">Aucun vin</div>';
+  if (ferme) return;
+  menu.classList.toggle('ouvert', tape.length >= 2);
+  annulerFermetureMenuV2(menu.id);
+}
+function choisirVinFiltreV2(prefixe, i) {
+  document.getElementById(prefixe + '-f-vin').blur();
+  choisirFiltreV2(prefixe, 'vin', VINS_FILTRE_V2[prefixe][i].valeur);
+}
+
 function construirePanneauxV2() {
   Object.keys(PANNEAUX_V2).forEach(function(k) {
     var p = PANNEAUX_V2[k];
@@ -839,6 +873,8 @@ function construirePanneauxV2() {
     if (!el) return;
     var html = p.avant || '';
     html += '<div class="titre-3">Filtrer</div>';
+    if (p.vinEcrit) html += '<input type="text" id="' + p.prefixe + '-f-vin" class="champ-saisie" placeholder="Chercher un vin" autocomplete="off" oninput="ecrireVinFiltreV2(\'' + p.prefixe + '\')" onfocus="this.select();rendreVinsFiltreV2(\'' + p.prefixe + '\')">' +
+      '<div id="' + p.prefixe + '-f-vin-menu" class="menu-liste"></div>';
     p.filtres.forEach(function(f) {
       html += '<div class="champ-cliquable" id="' + p.prefixe + '-f-' + f[0] + '-display" onclick="basculerFiltreV2(\'' + p.prefixe + '\', \'' + f[0] + '\')">' + f[1] + '</div>' +
               '<div id="' + p.prefixe + '-f-' + f[0] + '-menu" class="menu-liste"></div>';

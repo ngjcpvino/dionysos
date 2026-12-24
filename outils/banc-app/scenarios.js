@@ -92,9 +92,22 @@ module.exports = [
     "document.querySelectorAll('#histoAchatsV2-cartes .item-liste')[2].click()",
     "document.querySelectorAll('#histoAchatsV2-cartes .carte')[2].click()", "ALL_ACHATS = null; fermerFicheV2()",
     "if (document.getElementById('histoAchatsV2-2026-08-15').style.display !== 'block') throw new Error('la visite dépliée s\\'est repliée')",
-    "ouvrirFiltresV2('histoAchatsV2')", "basculerFiltreV2('histoAchatsV2', 'vin')", "choisirFiltreV2('histoAchatsV2', 'vin', 'Château Un')",
+    // le filtre Vin s'écrit (24 déc. 2026) : un bout du nom, puis le toucher
+    "ouvrirFiltresV2('histoAchatsV2')", { saisir: ['#histoAchatsV2-f-vin', 'chateau'] }, "ecrireVinFiltreV2('histoAchatsV2')", "document.querySelector('#histoAchatsV2-f-vin-menu .item-liste').click()",
     "var c = [].filter.call(document.querySelectorAll('#histoAchatsV2-cartes .carte'), function(e) { return e.offsetParent; }); if (c.length !== 2) throw new Error(c.length + ' cartes')",
     "ouvrirFiltresV2('histoAchatsV2')", "ALL_ACHATS = []; afficherHistoAchatsV2()", "fermerHistoAchatsV2()"]],
+  // Le filtre Vin s'écrit (24 déc. 2026, l'utilisateur, sur aperçu : « 1 ») : le nom, deux mots, une faute, rien ; seulement → sauf → tous ;
+  // la case vidée rend tous les vins ; un autre filtre réduit les vins proposés. La Cave et la Recherche pardonnent aussi une faute
+  ['chercher un vin en l\'écrivant', ["burgerV2Click('historique')", "ouvrirFiltresV2('histoV2')",
+    "window.sortis = function(p, t) { var c = document.getElementById(p + '-f-vin'); c.value = t; ecrireVinFiltreV2(p); return [].map.call(document.querySelectorAll('#' + p + '-f-vin-menu .item-liste'), function(e) { return e.firstChild.textContent; }).join(', '); }; " +
+      "[['un', 'Château Un'], ['france rouge', 'Château Un'], ['chataeu', 'Château Un'], ['zzzz', ''], ['b', '']].forEach(function(t) { var r = sortis('histoV2', t[0]); if (r !== t[1]) throw new Error(t[0] + ' → ' + r); })",
+    { saisir: ['#histoV2-f-vin', 'zzzz'] }, "ecrireVinFiltreV2('histoV2')", { saisir: ['#histoV2-f-vin', 'chat'] }, "ecrireVinFiltreV2('histoV2')",
+    "document.querySelector('#histoV2-f-vin-menu .item-liste').click(); if (filtresHistoV2.vin !== 'Château Un') throw new Error(filtresHistoV2.vin)",
+    "rendreVinsFiltreV2('histoV2'); document.querySelector('#histoV2-f-vin-menu .item-liste').click(); if (document.getElementById('histoV2-f-vin').value !== 'Sauf Château Un') throw new Error(document.getElementById('histoV2-f-vin').value)",
+    { saisir: ['#histoV2-f-vin', ''] }, "ecrireVinFiltreV2('histoV2'); if (filtresHistoV2.vin) throw new Error('le choix reste')",
+    "choisirFiltreV2('histoV2', 'couleur', 'Blanc'); if (sortis('histoV2', 'chateau')) throw new Error('un rouge parmi les blancs')", "reinitialiserFiltresV2('histoV2')", "fermerHistoV2()",
+    "burgerV2Click('cave')", { saisir: ['#caveV2-f-nom', 'chataeu'] }, "appliquerFiltresCaveV2(); if (groupesCaveV2().length !== 1) throw new Error('Cave : ' + groupesCaveV2().length)", "reinitialiserFiltresV2('caveV2')",
+    "ouvrirRechercheV2()", { saisir: ['#rechercheV2-champ', 'chataeu'] }, "lancerRechercheV2(); if (document.getElementById('rechercheV2-cartes').textContent.indexOf('Château Un') === -1) throw new Error('Recherche')", "fermerRechercheV2()"]],
   ['historique', ["burgerV2Click('historique')", "ouvrirFiltresV2('histoV2')", "basculerFiltreV2('histoV2', 'note')", "choisirFiltreV2('histoV2', 'note', '5 verres')",
     "reinitialiserFiltresV2('histoV2')", "fermerFiltresV2('histoV2')", "document.querySelector('#histoV2-cartes .histo-mets').click()", "choisirNoteHistoEditV2(4)",
     "sauverHistoEditV2()", "document.querySelector('#histoV2-cartes .histo-mets').click()",

@@ -5,8 +5,9 @@
 ============================================================ */
 
 // ==================== HISTORIQUE V2 ====================
-// Filtres : ce qui est propre à la page (Bu ou donné en premier, 21 nov. 2026 ; Vin, Appréciation), puis le vin, puis le goût — comme la Cave
-var libellesFiltreHistoV2 = { sortie: 'Bu ou donné', vin: 'Vin', note: 'Appréciation', couleur: 'Couleur', cepage: 'Cépage', pays: 'Pays', appellation: 'Appellation', accord: 'Accord', pastille: 'Pastille de goût', acidite: 'Acidité' };
+// Filtres : ce qui est propre à la page (Bu ou donné en premier, 21 nov. 2026 ; Appréciation), puis le vin, puis le goût — comme la
+// Cave. Le Vin, écrit en tête du panneau, vient en dernier dans la cascade : les autres choix réduisent les vins proposés.
+var libellesFiltreHistoV2 = { sortie: 'Bu ou donné', note: 'Appréciation', couleur: 'Couleur', cepage: 'Cépage', pays: 'Pays', appellation: 'Appellation', accord: 'Accord', pastille: 'Pastille de goût', acidite: 'Acidité', vin: 'Vin' };
 var filtresHistoV2 = filtresVidesV2('histoV2');
 var histoEditV2 = { row: 0, note: 0 };
 
@@ -70,7 +71,12 @@ function remplirMenusHistoV2(prefixe, entrees, f, cles) {
     return [cle, function(h) { return valeursFiltreHistoV2(cle, h, vinDe(h)); }, function(h, choix) { return passeFiltreHistoV2(cle, h, vinDe(h), choix); },
             cle === 'note' ? function(a, b) { return b - a; } : null];
   }));
-  cles.forEach(function(cle) { remplirMenuFiltreV2(prefixe, cle, listes[cle], cle === 'note' ? libelleNoteHistoV2 : null); });
+  var fiches = {};
+  entrees.forEach(function(h) { if (!fiches[h.nom]) fiches[h.nom] = vinDe(h); });
+  cles.forEach(function(cle) {
+    if (cle === 'vin') poserVinsFiltreV2(prefixe, listes.vin.map(function(v) { return { valeur: v, w: fiches[v] || {} }; }));
+    else remplirMenuFiltreV2(prefixe, cle, listes[cle], cle === 'note' ? libelleNoteHistoV2 : null);
+  });
 }
 function remplirFiltresHistoV2() {
   var f = filtresHistoV2;
@@ -148,7 +154,7 @@ function afficherHistoAchatsV2() {
   var f = filtresHistoAchatsV2, cles = Object.keys(f), vinDe = indexVinsHistoV2();
   // le nom de la fiche : un vin acheté deux fois sous deux écritures reste un seul choix au menu Vin
   var achats = (ALL_ACHATS || []).map(function(a) { return Object.assign({}, a, { nom: decodeHTML(vinDe(a).Nom || a.nom || '—') }); });
-  remplirMenusHistoV2('histoAchatsV2', achats, f, cles);
+  remplirMenusHistoV2('histoAchatsV2', achats, f, cles.filter(function(k) { return k !== 'vin'; }).concat('vin'));
   var filtre = cles.some(function(k) { return f[k]; });
   document.getElementById('histoAchatsV2-loupe').classList.toggle('actif', filtre);
 

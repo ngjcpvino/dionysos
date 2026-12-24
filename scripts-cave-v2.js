@@ -98,12 +98,14 @@ function groupesCaveV2() {
       passeFiltreV2(f.appellation, i.Appellation) &&
       passeFiltreV2(f.accords, i.Accords || '', contientChaineV2) &&
       passeFiltreV2(f.pastille, i['Pastille gout'], contientTexteV2) &&
-      passeFiltreV2(f.acidite, i['Acidité'], contientTexteV2) &&
-      (!nom || Object.keys(i).some(function(k) {
-        if (champsExclusCave[k]) return false;
-        return normaliserRechercheV2(i[k]).indexOf(nom) !== -1;
-      }));
+      passeFiltreV2(f.acidite, i['Acidité'], contientTexteV2);
   });
+  if (nom) {
+    var exacts = filtered.filter(function(i) {
+      return Object.keys(i).some(function(k) { return !champsExclusCave[k] && normaliserRechercheV2(i[k]).indexOf(nom) !== -1; });
+    });
+    filtered = exacts.length ? exacts : vinsParMotsV2(filtered, nom, function(i) { return i; }, null, true);   // mot par mot, puis une faute pardonnée
+  }
   var groups = grouperVinsV2(filtered);
   return f.dispo ? groups.filter(function(g) { return g.count > 0; }) : groups;
 }

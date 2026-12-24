@@ -49,6 +49,43 @@ function contientTexteV2(texte, morceau) {
   return normaliserRechercheV2(texte).indexOf(normaliserRechercheV2(morceau)) !== -1;
 }
 
+// Les vins qui répondent à ce qui est écrit, mot par mot (24 déc. 2026) : ceux dont le nom contient tous les mots, puis ceux où
+// chaque mot commence un mot du vin (producteur, couleur, cépage, pays, région, appellation) — « blanc portugal ». Aucun, et
+// fautes : une lettre de travers est pardonnée (presqueV2).
+function vinsParMotsV2(liste, tape, vinDe, nomDe, fautes) {
+  var enMots = function(t) { t = (t || '').toString(); return normaliserRechercheV2(t.indexOf('&') === -1 ? t : decodeHTML(t)).split(/[^a-z0-9]+/).filter(Boolean); };
+  var mots = enMots(tape);
+  if (!mots.length) return [];
+  var lus = liste.map(function(x) {
+    var w = vinDe(x) || {}, nom = enMots(nomDe ? nomDe(x) : w.Nom);
+    return { x: x, nom: nom, tout: nom.concat(enMots([w.Producteur, w.Couleur, w.Cepage, w.Pays, w.Region, w.Appellation].filter(Boolean).join(' '))) };
+  });
+  var tous = function(l, passe) { return mots.every(function(m) { return l.some(function(t) { return passe(m, t); }); }); };
+  var parNom = lus.filter(function(v) { return tous(v.nom, function(m, t) { return t.indexOf(m) !== -1; }); });
+  var debut = function(m, t) { return t.indexOf(m) === 0; };
+  var trouves = parNom.concat(lus.filter(function(v) { return parNom.indexOf(v) === -1 && tous(v.tout, debut); }));
+  if (!trouves.length && fautes) trouves = lus.filter(function(v) { return tous(v.tout, function(m, t) { return debut(m, t) || presqueV2(m, t); }); });
+  return trouves.map(function(v) { return v.x; });
+}
+// Le mot écrit est-il, à une faute près (deux dès 8 lettres), ce mot ou son début ? Une faute : une lettre de trop, oubliée,
+// changée, ou deux lettres inversées. Au moins 5 lettres, le même début
+function presqueV2(m, t) {
+  if (m.length < 5 || t.length < m.length - 1 || !(m[0] === t[0] || (m[0] === t[1] && m[1] === t[0]))) return false;
+  var avant2 = [], avant = [], j;
+  for (j = 0; j <= t.length; j++) avant.push(j);
+  for (var i = 1; i <= m.length; i++) {
+    var ligne = [i];
+    for (j = 1; j <= t.length; j++) {
+      var n = Math.min(avant[j] + 1, ligne[j - 1] + 1, avant[j - 1] + (m[i - 1] === t[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && m[i - 1] === t[j - 2] && m[i - 2] === t[j - 1]) n = Math.min(n, avant2[j - 2] + 1);
+      ligne.push(n);
+    }
+    avant2 = avant;
+    avant = ligne;
+  }
+  return Math.min.apply(null, avant) <= (m.length > 7 ? 2 : 1);
+}
+
 // Limite d'affichage par section : au-delà, le mot est trop large pour être utile.
 var MAX_SECTION_RECHERCHE_V2 = 50;
 // Section d'accords dépliée (par son titre) : elle survit aux frappes suivantes.
@@ -108,21 +145,25 @@ function lancerRechercheV2() {
     });
   }
   var champsExclus = { row: 1, bottle: 1, Statut: 1, Meuble: 1, Rangee: 1, Espace: 1, 'Date d\'ajout': 1, 'Date sortie': 1, Source: 1, 'Photo URL': 1 };
-  var trouves = (ALL_DATA || []).filter(function(i) {
+  var permis = (ALL_DATA || []).filter(function(i) {
     return (!saqSommelier || passeFiltreV2(f.sommelier, !!saqSommelier[(i['Code SAQ'] || '').toString().trim()], function(propose) { return propose; })) &&
       passeFiltreV2(f.couleur, i.Couleur) &&
       passeFiltreV2(f.cepage, i.Cepage, contientCepageV2) &&
       passeFiltreV2(f.pays, i.Pays) &&
       passeFiltreV2(f.appellation, i.Appellation) &&
       passeFiltreV2(f.accords, i.Accords || '', contientChaineV2) &&
-      passeFiltreV2(f.pastille, i['Pastille gout'], contientTexteV2) &&
-      (terme.length < 2 || Object.keys(i).some(function(k) {
-        if (champsExclus[k]) return false;
-        return normaliserRechercheV2(i[k]).indexOf(terme) !== -1;
-      }));
+      passeFiltreV2(f.pastille, i['Pastille gout'], contientTexteV2);
   });
-  var groups = grouperVinsV2(trouves);
-  if (f.cave) groups = groups.filter(function(g) { return g.count > 0; });
+  var trouves = terme.length < 2 ? permis : permis.filter(function(i) {
+    return Object.keys(i).some(function(k) { return !champsExclus[k] && normaliserRechercheV2(i[k]).indexOf(terme) !== -1; });
+  });
+  var lui = function(i) { return i; };
+  if (!trouves.length) trouves = vinsParMotsV2(permis, terme, lui);
+  var enGroupes = function(liste) { return grouperVinsV2(liste).filter(function(g) { return !f.cave || g.count > 0; }); };
+  var groups = enGroupes(trouves);
+  var sectionVins = function(gr) {
+    return { titre: 'Vins', pliable: false, total: gr.length, montres: gr.length, html: gr.map(function(g) { return carteGroupeVinV2(g, tapFicheV2(g.cb, 'recherche')); }).join('') };
+  };
 
   var sections = [];
   // --- Historique, en tête et ouverte d'office : ce que j'ai écrit en buvant (le plat), sous son vin (4 déc. 2026, l'utilisateur :
@@ -132,7 +173,7 @@ function lancerRechercheV2() {
     ajouterSectionRechercheV2(sections, 'Historique', groupesHistoV2(bus), function(g) { return groupeHistoV2(g, 'recherche'); });
   }
   if (groups.length) {
-    sections.push({ titre: 'Vins', pliable: false, total: groups.length, montres: groups.length, html: groups.map(function(g) { return carteGroupeVinV2(g, tapFicheV2(g.cb, 'recherche')); }).join('') });
+    sections.push(sectionVins(groups));
   }
 
   if (terme.length >= 2) {
@@ -182,6 +223,12 @@ function lancerRechercheV2() {
       parCb[cs].items.push(a);
     });
     ajouterSectionRechercheV2(sections, 'Curieux Bégin', Object.keys(parCb).map(function(k) { return parCb[k]; }), function(g) { return groupeCurieuxBeginV2(g, 'recherche'); });
+  }
+
+  // Rien nulle part : peut-être une faute dans le nom d'un vin
+  if (!sections.length && terme.length >= 2) {
+    var presque = enGroupes(vinsParMotsV2(permis, terme, lui, null, true));
+    if (presque.length) sections.push(sectionVins(presque));
   }
 
   var total = sections.reduce(function(n, sec) { return n + sec.total; }, 0);
