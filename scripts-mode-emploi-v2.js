@@ -190,7 +190,7 @@ var VISITES_V2 = [
       { cible: "#recuV2Container .titre-1",
         texte: "Tu es dans la Facture SAQ. Pour venir ici, le menu, Outils, puis Facture SAQ." },
       { cible: "#recuV2Container .roundel", question: "Je veux entrer la facture de la SAQ",
-        texte: "Prends la facture en photo. Je lis les vins. Tu valides chacun, et ses bouteilles entrent dans À ranger. « Bingo ! » si Curieux Bégin a proposé le vin." }
+        texte: "Prends la facture en photo. Je lis les vins, la succursale et la date. Tu valides chacun, et ses bouteilles entrent dans À ranger. « Bingo ! » si Curieux Bégin a proposé le vin." }
     ] },
     { titre: "Ajouter une bouteille", ecran: 'arrivee', suite: "Tout est rentré. Allons voir où dorment les bouteilles.", etapes: [
       { cible: "#arriveeV2-nom", question: "Je veux ajouter des bouteilles à la cave",

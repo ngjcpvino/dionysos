@@ -270,6 +270,17 @@ module.exports = [
   // 27 nov. 2026 (trois vins d'une Facture « introuvables ») : le 1er, déjà dans la cave, entre sans demander à la SAQ ; un vin
   // sans code-barres nulle part : « Pas de code-barres à la SAQ pour ce vin » ; un vin dont la SAQ refuse la page : le
   // catalogue donne sa fiche et son code-barres, il entre
+  // 24 déc. 2026 (l'utilisateur, sur aperçu : « 1 ») : la succursale et la date de la facture sous le titre ; corrigées au toucher, figées
+  // au premier vin entré ; l'achat s'inscrit à sa visite ; pas lues : la liste s'ouvre, la date du jour
+  ['facture : succursale et date', ["burgerV2Click('facture')", { fichier: ['#recuV2-fichier', 'recu.png'] },
+    "if (JSON.stringify(RECU_V2_VISITE) !== JSON.stringify({ jour: '2026-10-23', succursale: 'SAQ Laval' })) throw new Error(JSON.stringify(RECU_V2_VISITE))",
+    "ouvrirDateRecuV2()", "choisirDateRecuV2('2999-01-01'); if (RECU_V2_VISITE.jour !== '2026-10-23') throw new Error('une date à venir')", "choisirDateRecuV2('2026-10-22')",
+    "ouvrirSuccursaleRecuV2()", "choisirSuccursaleRecuV2('')", "ouvrirSuccursaleRecuV2()", "toutesSuccursalesRecuV2()", { saisir: ['#recuValidationV2-succ-filtre', 'joli'] },
+    "document.querySelector('#recuValidationV2-succ-liste .item-liste').click()", "if (RECU_V2_VISITE.succursale !== 'SAQ Joliette - Centre-ville') throw new Error(RECU_V2_VISITE.succursale)",
+    "confirmerRecuVinV2()", "ouvrirSuccursaleRecuV2(); if (document.querySelector('#recuValidationV2-succ-menu.ouvert')) throw new Error('la visite a changé après un vin')",
+    "fermerRecuV2()", "burgerV2Click('histoachats')", "if (document.getElementById('histoAchatsV2Container').textContent.indexOf('SAQ Joliette - Centre-ville') === -1) throw new Error('la succursale manque aux Achats')", "fermerHistoAchatsV2()",
+    "var vrai = appelBackend; window.appelBackend = function(a, d, o) { return a === 'extraireRecuSAQ' ? Promise.resolve({ success: true, items: [{ codeSAQ: '10002', nom: 'Blanc Deux', qte: 1 }], date: '', succursale: null }) : vrai(a, d, o); }; ouvrirRecuV2()",
+    { fichier: ['#recuV2-fichier', 'recu.png'] }, "if (!document.querySelector('#recuValidationV2-succ-menu.ouvert') || RECU_V2_VISITE.jour !== dateIsoV2()) throw new Error('la liste devait s\\'ouvrir')", "fermerRecuV2()"]],
   ['facture SAQ', ["burgerV2Click('facture')", { fichier: ['#recuV2-fichier', 'recu.png'] }, "confirmerRecuVinV2()",
     { saisir: ['#recuValidationV2-codesaq', '15528880'] }, "confirmerRecuVinV2()", { saisir: ['#recuValidationV2-codesaq', '15528870'] }, "confirmerRecuVinV2()",
     "passerRecuVinV2()", "fermerRecuV2()"]],

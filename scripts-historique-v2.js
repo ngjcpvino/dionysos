@@ -170,7 +170,7 @@ function afficherHistoAchatsV2() {
     }).join('');
 }
 
-// Une visite : sa date et son nombre de vins ; dépliée, la succursale (connue seulement par l'import de saq.com) et ses vins ;
+// Une visite : sa date et son nombre de vins ; dépliée, la succursale (l'import de saq.com, et la Facture depuis le 24 déc. 2026) et ses vins ;
 // « 2 btl » seulement quand il y en a plus d'une
 function visiteAchatsV2(jour, achats, vinDe, ouverte) {
   var succursales = valeursUniquesV2(achats, 'succursale').map(decodeHTML);

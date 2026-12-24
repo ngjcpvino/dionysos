@@ -891,11 +891,22 @@ var gererFavCibleV2 = '';
 
 function gererFavoritesV2(cible) {
   gererFavCibleV2 = cible;
-  if (toutesSuccursalesV2.length) { rendreGererFavoritesV2(); return; }
+  chargerToutesSuccursalesV2(rendreGererFavoritesV2);
+}
+
+// Toutes les succursales de la SAQ, demandées une fois, puis suite()
+function chargerToutesSuccursalesV2(suite) {
+  if (toutesSuccursalesV2.length) { suite(); return; }
   appelBackend('getToutesSuccursales', {}, { spinner: ' ' }).then(function(liste) {
     toutesSuccursalesV2 = liste || [];
-    rendreGererFavoritesV2();
+    suite();
   }).catch(function(err) { messageErreurV2('Liste des succursales indisponible : ' + causeV2(err)); });
+}
+
+// Les succursales dont la ville ou l'adresse contient ce qui est tapé (deux lettres au moins)
+function chercherSuccursalesV2(tape) {
+  var terme = normaliserRechercheV2((tape || '').trim());
+  return terme.length < 2 ? [] : toutesSuccursalesV2.filter(function(s) { return normaliserRechercheV2(s.ville + ' ' + s.adresse).indexOf(terme) !== -1; });
 }
 
 function rendreGererFavoritesV2() {
@@ -916,13 +927,9 @@ function filtrerGererFavoritesV2() {
   var div = document.getElementById('gererFavV2-liste');
   if (!div) return;
   var champ = document.getElementById('gererFavV2-filtre');
-  var terme = normaliserRechercheV2(champ ? champ.value.trim() : '');
-  if (terme.length < 2) { div.innerHTML = '<div class="texte-secondaire"></div>'; return; }
+  if (normaliserRechercheV2(champ ? champ.value.trim() : '').length < 2) { div.innerHTML = '<div class="texte-secondaire"></div>'; return; }
   var favNums = succursalesAchatV2.map(function(s) { return s.numero; });
-  div.innerHTML = toutesSuccursalesV2.filter(function(s) {
-    if (favNums.indexOf(s.numero) !== -1) return false;
-    return normaliserRechercheV2(s.ville + ' ' + s.adresse).indexOf(terme) !== -1;
- }).map(function(s) {
+  div.innerHTML = chercherSuccursalesV2(champ.value).filter(function(s) { return favNums.indexOf(s.numero) === -1; }).map(function(s) {
     var nom = (s.ville + ' — ' + s.adresse);
     return '<div class="item-liste" onclick="changerFavoriteV2(\'' + s.numero + '\', \'' + nom.replace(/'/g, "\\'") + '\')">+ ' + nom + '</div>';
   }).join('');
@@ -932,6 +939,7 @@ function filtrerGererFavoritesV2() {
 function changerFavoriteV2(numero, nom) {
   var appel = nom ? ['ajouterSuccursale', { nom: nom, numero: numero }, 'Ajout'] : ['supprimerSuccursale', { numero: numero }, 'Retrait'];
   appelBackend(appel[0], appel[1], { spinner: appel[2] }).then(function() {
+    SUCC_FAV_NOMS_V2 = null;
     succursalesAchatV2 = succursalesAchatV2.filter(function(s) { return s.numero !== numero; });
     if (nom) succursalesAchatV2.push({ nom: nom, numero: numero });
     rendreGererFavoritesV2();
@@ -949,6 +957,9 @@ var RECU_V2_ITEMS = [];
 var RECU_V2_INDEX = 0;
 var RECU_V2_BINGOS = 0;   // vins de la facture proposés dans Curieux Bégin (« Facture traitée — 2 bingos »)
 var RECU_V2_ENTRES = [];  // les vins entrés, pour le ticket sous la validation : { nom, codeSAQ, qte, couleur, photo }
+
+var RECU_V2_VISITE = { jour: '', succursale: '' };   // la visite de la facture : sa date, le nom de la succursale
+var SUCC_FAV_NOMS_V2 = null;   // les favorites sous leur nom des Achats : [{ numero, nom }]
 
 function ouvrirRecuV2() {
   document.getElementById('recuV2-fichier').value = '';
@@ -994,8 +1005,11 @@ function traiterPhotoRecuV2(input) {
       RECU_V2_ITEMS = res.items;
       RECU_V2_INDEX = 0;
       RECU_V2_ENTRES = [];
+      RECU_V2_VISITE = { jour: res.date || dateIsoV2(), succursale: (res.succursale && res.succursale.nom) || '' };
       document.getElementById('recuV2Container').style.display = 'none';
       document.getElementById('recuValidationV2Container').style.display = 'flex';
+      afficherVisiteRecuV2();
+      if (!RECU_V2_VISITE.succursale) ouvrirSuccursaleRecuV2();
       afficherProchainRecuVinV2();
     }).catch(function(err) {
       messageErreurV2('Erreur de lecture de la facture : ' + causeV2(err));
@@ -1003,6 +1017,73 @@ function traiterPhotoRecuV2(input) {
     });
   };
   lecteur.readAsDataURL(fichier);
+}
+
+// ===== La succursale et la date de la facture (24 déc. 2026, l'utilisateur ; sur aperçu : « 1 », deux lignes sous le titre) =====
+// Lues par le serveur ; toucher une ligne la corrige, jusqu'au premier vin entré (toute la visite garde un seul endroit, un seul
+// jour). Pas lue : la liste s'ouvre toute seule, les favorites d'abord ; « Aucune » laisse vide. Rien ne bloque l'entrée des vins.
+function afficherVisiteRecuV2(texte) {
+  document.getElementById('recuValidationV2-succ').textContent = texte || RECU_V2_VISITE.succursale || 'Choisis la succursale';
+  document.getElementById('recuValidationV2-date').textContent = jourV2(RECU_V2_VISITE.jour, true);
+  document.getElementById('recuValidationV2-succ-menu').classList.remove('ouvert');
+  document.getElementById('recuValidationV2-jour').style.display = 'none';
+}
+function visiteRecuFigeeV2() {
+  if (RECU_V2_ENTRES.length) afficherMessage('Un vin est déjà entré avec cette visite');
+  return RECU_V2_ENTRES.length > 0;
+}
+function ouvrirDateRecuV2() {
+  if (visiteRecuFigeeV2()) return;
+  var champ = document.getElementById('recuValidationV2-jour');
+  champ.max = dateIsoV2();
+  champ.value = RECU_V2_VISITE.jour;
+  champ.style.display = champ.style.display === 'none' ? '' : 'none';
+}
+function choisirDateRecuV2(jour) {
+  if (!jour) return;
+  if (jour > dateIsoV2()) { afficherMessage('Cette date est à venir'); return; }
+  RECU_V2_VISITE.jour = jour;
+  afficherVisiteRecuV2();
+}
+function ouvrirSuccursaleRecuV2() {
+  if (visiteRecuFigeeV2()) return;
+  var menu = document.getElementById('recuValidationV2-succ-menu');
+  if (menu.classList.contains('ouvert')) { menu.classList.remove('ouvert'); return; }
+  menu.classList.add('ouvert');
+  rendreSuccursalesRecuV2();
+  if (SUCC_FAV_NOMS_V2) return;
+  appelBackend('nomsSuccursales', {}, { spinner: '', timeout: 60000 }).then(function(liste) {
+    SUCC_FAV_NOMS_V2 = (liste || []).sort(function(a, b) { return a.nom.localeCompare(b.nom); });
+    if (!document.getElementById('recuValidationV2-succ-filtre')) rendreSuccursalesRecuV2();   // il cherche déjà une ville : la laisser
+  }).catch(journaliserV2('Succursales de la facture'));
+}
+function rendreSuccursalesRecuV2() {
+  var ligne = function(texte, clic) { return '<div class="item-liste" onclick="' + clic + '">' + texte + '</div>'; };
+  document.getElementById('recuValidationV2-succ-menu').innerHTML = ligne('Aucune', "choisirSuccursaleRecuV2('')") +
+    (SUCC_FAV_NOMS_V2 || []).map(function(s) { return ligne(s.nom, "choisirSuccursaleRecuV2('" + s.numero + "')"); }).join('') +
+    ligne('Toutes les succursales…', 'toutesSuccursalesRecuV2()');
+}
+// Toutes : chercher par la ville (la liste de « Gérer les favorites »)
+function toutesSuccursalesRecuV2() {
+  chargerToutesSuccursalesV2(function() {
+    var menu = document.getElementById('recuValidationV2-succ-menu');
+    menu.innerHTML = '<input type="text" id="recuValidationV2-succ-filtre" class="champ-saisie" placeholder="Chercher une ville" oninput="filtrerSuccursalesRecuV2()"><div id="recuValidationV2-succ-liste"></div>';
+  });
+}
+function filtrerSuccursalesRecuV2() {
+  document.getElementById('recuValidationV2-succ-liste').innerHTML = chercherSuccursalesV2(document.getElementById('recuValidationV2-succ-filtre').value).map(function(s) {
+    return '<div class="item-liste" onclick="choisirSuccursaleRecuV2(\'' + s.numero + '\')">' + s.ville + ' — ' + s.adresse + '</div>';
+  }).join('');
+}
+function choisirSuccursaleRecuV2(numero) {
+  RECU_V2_VISITE.succursale = '';
+  if (!numero) { afficherVisiteRecuV2('Aucune succursale'); return; }
+  var fav = (SUCC_FAV_NOMS_V2 || []).filter(function(s) { return s.numero === numero; })[0];
+  if (fav) { RECU_V2_VISITE.succursale = fav.nom; afficherVisiteRecuV2(); return; }
+  appelBackend('nomsSuccursales', { numero: numero }, { spinner: 'Succursale', timeout: 60000 }).then(function(liste) {
+    RECU_V2_VISITE.succursale = (liste && liste[0] && liste[0].nom) || '';
+    afficherVisiteRecuV2();
+  }).catch(signalerErreurV2);
 }
 
 // Après le dernier vin, l'écran reste sur le ticket complet (le ✕ le ferme) ; rien d'entré → il se ferme sur le message
@@ -1074,7 +1155,7 @@ function confirmerRecuVinV2() {
       if (cause && !/^Code HTTP: 404$/.test(cause)) logErreurV2('Facture, SAQ : ' + cause, 'facture', codeSAQ);
       return;
     }
-    return appelBackend('ajouterVinAvecBouteilles', { codebarre: codeCUP, codeSAQ: codeSAQ, note: '', bouteilles: JSON.stringify(bouteilles), nom: '', source: 'Facture' }, { spinner: 'Ajout' }).then(function(res) {
+    return appelBackend('ajouterVinAvecBouteilles', { codebarre: codeCUP, codeSAQ: codeSAQ, note: '', bouteilles: JSON.stringify(bouteilles), nom: '', source: 'Facture', jour: RECU_V2_VISITE.jour, succursale: RECU_V2_VISITE.succursale }, { spinner: 'Ajout' }).then(function(res) {
       if (!res || !res.success) {
         statutEl.textContent = (res && res.message) || 'Erreur d\'ajout';
         return;

@@ -681,6 +681,11 @@
   <div class="modal-v2-content modale-haut">
     <button class="btn-fermer" onclick="fermerRecuV2()">✕</button>
     <h2 id="recuValidationV2-titre" class="titre-1">Valider l'achat</h2>
+    <div class="texte-secondaire"><span id="recuValidationV2-succ" onclick="ouvrirSuccursaleRecuV2()"></span><br><span id="recuValidationV2-date" onclick="ouvrirDateRecuV2()"></span></div>
+    <div class="bloc-form">
+      <div id="recuValidationV2-succ-menu" class="menu-liste"></div>
+      <input type="date" id="recuValidationV2-jour" class="champ-saisie" style="display:none;" onchange="choisirDateRecuV2(this.value)">
+    </div>
     <div id="recuValidationV2-compte" class="texte-secondaire"></div>
     <div id="recuValidationV2-saisie" class="bloc-form colonne-centree">
       <input type="text" id="recuValidationV2-nom" class="champ-saisie" placeholder="Nom du vin">
